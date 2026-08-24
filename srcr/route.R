@@ -1,5 +1,9 @@
 #' Route
 #'
+#' @param path `character` path
+#' @param method `character` method
+#' @param handler `function` handler
+#'
 #' @export
 Route <- S7::new_class(
   "Route",
@@ -11,6 +15,11 @@ Route <- S7::new_class(
   )
 )
 
+#' Routes
+#'
+#' @param routes `list` of [Route] objects
+#'
+#' @export
 Routes <- S7::new_class(
   "Routes",
   package = "mongoose",
@@ -33,13 +42,41 @@ S7::method(add, list(Routes, Route)) <- function(x, route) {
   x
 }
 
+#' Handlers
+#'
+#' @param x A Routes object
+#' @param ... Passed to methods.
+#'
+#' @name handlers
+#' @export
 get <- S7::new_generic("get", "x")
+
+#' @rdname handlers
+#' @export
 post <- S7::new_generic("post", "x")
+
+#' @rdname handlers
+#' @export
 put <- S7::new_generic("put", "x")
+
+#' @rdname handlers
+#' @export
 delete <- S7::new_generic("delete", "x")
+
+#' @rdname handlers
+#' @export
 patch <- S7::new_generic("patch", "x")
+
+#' @rdname handlers
+#' @export
 head <- S7::new_generic("head", "x")
+
+#' @rdname handlers
+#' @export
 options <- S7::new_generic("options", "x")
+
+#' @rdname handlers
+#' @export
 all <- S7::new_generic("all", "x")
 
 GET <- function(path, handler) {

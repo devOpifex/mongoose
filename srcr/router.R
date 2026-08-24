@@ -1,5 +1,8 @@
 #' Router
 #'
+#' @param base_path `character` base path
+#' @param routes [Routes] of routes
+#'
 #' @export
 Router <- S7::new_class(
   "Router",
