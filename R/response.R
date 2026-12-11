@@ -1,11 +1,10 @@
-# Wrap a user handler so C always gets the same shape back:
-# list(status = <int>, headers = <chr "Name: value\r\n...">, body = <raw>)
 wrap_handler <- function(handler) {
   force(handler)
-  function(req) as_response(handler(req))
+  function(req) {
+    names(req$headers) <- tolower(names(req$headers))
+    as_response(handler(req))
+  }
 }
-# Normalise what a handler returns. The body always ends up raw, so binary
-# content passes through untouched and C sends exactly length(body) bytes.
 as_response <- function(x) {
   if (is.raw(x)) {
     type <- "application/octet-stream"

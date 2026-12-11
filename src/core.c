@@ -2,8 +2,7 @@
 #include "handler.h"
 #include <R.h>
 
-// routes = list(method = <chr>, path = <chr>, handler = <list of fn>), built
-// by flatten_routes() from already-validated S7 objects: no re-checking here.
+// built by flatten_routes from R S7 object
 static app_t app_from_sexp(SEXP routes) {
   SEXP methods = VECTOR_ELT(routes, 0);
   SEXP paths = VECTOR_ELT(routes, 1);
@@ -25,7 +24,6 @@ static void free_server(server_t *srv) {
   free(srv);
 }
 
-// Fetch the server behind an external pointer, NULL if already stopped
 static server_t *get_server(SEXP ptr) {
   if (TYPEOF(ptr) != EXTPTRSXP) {
     Rf_error("expected an external pointer to a mongoose server");
@@ -33,7 +31,6 @@ static server_t *get_server(SEXP ptr) {
   return (server_t *) R_ExternalPtrAddr(ptr);
 }
 
-// Finalizer and stop_: free the server, clear the pointer; safe to repeat
 static void finalize_server(SEXP ptr) {
   server_t *srv = (server_t *) R_ExternalPtrAddr(ptr);
   if (srv == NULL) {
@@ -60,7 +57,7 @@ SEXP start_(SEXP url, SEXP routes) {
     Rf_error("failed to listen on %s", CHAR(STRING_ELT(url, 0)));
   }
 
-  // protected slot = routes: keeps the handlers and CHAR() strings alive
+  // we don't want R to free that while server runs
   SEXP ptr = PROTECT(R_MakeExternalPtr(srv, R_NilValue, routes));
   R_RegisterCFinalizerEx(ptr, finalize_server, TRUE);
   UNPROTECT(1);
@@ -74,7 +71,7 @@ SEXP poll_(SEXP ptr, SEXP ms) {
   }
   mg_mgr_poll(&srv->mgr, Rf_asInteger(ms));
   // R only checks for Ctrl+C every ~1000 evaluations (~100s at 100ms/poll).
-  // Safe to jump from here: nothing is held, and run()'s on.exit calls stop_.
+  // safe to jump from here: nothing is held, and run()'s on.exit calls stop_.
   R_CheckUserInterrupt();
   return R_NilValue;
 }
