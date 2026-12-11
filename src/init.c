@@ -1,20 +1,25 @@
 #include <R.h>
 #include <Rinternals.h>
+#include <R_ext/Rdynload.h>
 
-extern SEXP run_();
+extern SEXP start_(SEXP url);
+extern SEXP poll_(SEXP ptr, SEXP ms);
+extern SEXP stop_(SEXP ptr);
 
 static const R_CallMethodDef CallEntries[] = {
-  {"run_", (DL_FUNC) &run_, 0},
-  {NULL , NULL, 0}
+  {"start_", (DL_FUNC) &start_, 1},
+  {"poll_",  (DL_FUNC) &poll_,  2},
+  {"stop_",  (DL_FUNC) &stop_,  1},
+  {NULL, NULL, 0}
 };
 
 void R_init_mongoose(DllInfo *dll) {
   R_registerRoutines(
-    dll,      // DllInfo
-    NULL,      // .C
+    dll,          // DllInfo
+    NULL,         // .C
     CallEntries,  // .Call
-    NULL,      // Fortran
-    NULL       // External
+    NULL,         // Fortran
+    NULL          // External
   );
   R_useDynamicSymbols(dll, FALSE);
 }
