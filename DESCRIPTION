@@ -7,7 +7,6 @@ Description: What the package does (one paragraph).
 License: GPL (>= 2)
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
-RoxygenNote: 8.0.0
 Imports:
   S7
 Collate:
@@ -17,3 +16,4 @@ Collate:
   'router.R'
   'app.R'
   'run.R'
+Config/roxygen2/version: 8.1.1

@@ -52,6 +52,9 @@ SEXP poll_(SEXP ptr, SEXP ms) {
     Rf_error("server is stopped");
   }
   mg_mgr_poll(mgr, Rf_asInteger(ms));
+  // R only checks for Ctrl+C every ~1000 evaluations (~100s at 100ms/poll).
+  // Safe to jump from here: nothing is held, and run()'s on.exit calls stop_.
+  R_CheckUserInterrupt();
   return R_NilValue;
 }
 
