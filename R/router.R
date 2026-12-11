@@ -13,5 +13,6 @@ Router <- S7::new_class(
   )
 )
 S7::method(add, list(Router, Route)) <- function(x, route) {
-  x$routes <- add(x$routes, route)
+  x@routes <- add(x@routes, route)
+  x
 }
