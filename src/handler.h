@@ -7,9 +7,13 @@
 
 // Points into the R routes list, which the external pointer's protected
 // slot keeps alive: no copies, nothing to free per route.
+// Most :params one route can have; the Route validator enforces it in R
+#define MAX_PARAMS 15
+
 typedef struct {
   const char *method;  // "GET", ..., or "ALL"
-  const char *path;    // mg_match pattern
+  const char *path;    // mg_match pattern, each :param turned into *
+  int n_params;        // number of :params, counted in R
   SEXP handler;        // R function
 } route_t;
 

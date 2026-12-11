@@ -1,7 +1,11 @@
-wrap_handler <- function(handler) {
+wrap_handler <- function(handler, params = character()) {
   force(handler)
+  force(params)
   function(req) {
     names(req$headers) <- tolower(names(req$headers))
+    # C sends the :param values in path order; name them, e.g. req$params$id
+    names(req$params) <- params
+    req$params <- as.list(req$params)
     as_response(handler(req))
   }
 }

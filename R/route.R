@@ -14,16 +14,49 @@ Route <- S7::new_class(
     handler = S7::class_function
   ),
   validator = function(self) {
-    methods <- c("GET", "POST", "PUT", "DELETE", "PATCH", "HEAD", "OPTIONS", "ALL")
-    if (length(self@path) != 1L || is.na(self@path) || !startsWith(self@path, "/")) {
+    methods <- c(
+      "GET",
+      "POST",
+      "PUT",
+      "DELETE",
+      "PATCH",
+      "HEAD",
+      "OPTIONS",
+      "ALL"
+    )
+    if (
+      length(self@path) != 1L || is.na(self@path) || !startsWith(self@path, "/")
+    ) {
       return("@path must be a single string starting with '/'")
     }
     if (length(self@method) != 1L || !self@method %in% methods) {
       return(paste0("@method must be one of ", paste(methods, collapse = ", ")))
     }
+    # mongoose pattern characters: would desync the :param count sent to C
+    if (grepl("[*#?]", self@path)) {
+      return("@path may not contain *, # or ?")
+    }
+    if (length(params(self)) > 15L) {
+      return("@path may have at most 15 :params")
+    }
+    if (anyDuplicated(params(self))) {
+      return("@path :param names must be unique")
+    }
     NULL
   }
 )
+# Names of the route's :params, e.g. "/users/:id/posts/:post" -> c("id", "post").
+# A param is a whole segment starting with ":".
+params <- S7::new_generic("params", "x")
+S7::method(params, Route) <- function(x) {
+  m <- regmatches(x@path, gregexpr("(?<=/):[^/]+", x@path, perl = TRUE))[[1L]]
+  substring(m, 2L)
+}
+# The route's mongoose pattern: "/users/:id" -> "/users/*" (one path segment)
+pattern <- S7::new_generic("pattern", "x")
+S7::method(pattern, Route) <- function(x) {
+  gsub("(?<=/):[^/]+", "*", x@path, perl = TRUE)
+}
 #' Routes
 #'
 #' @param routes `list` of [Route] objects

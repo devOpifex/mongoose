@@ -1,15 +1,27 @@
 #include <string.h>
 #include "handler.h"
 
-// First route whose method and path match wins; NULL if none
-static const route_t *find_route(const app_t *app, struct mg_http_message *hm) {
+// A :param must capture something: /users/ does not match /users/:id.
+// This depends on the request, so it can't be checked in R up front.
+static int params_ok(const route_t *r, const struct mg_str *caps) {
+  for (int i = 0; i < r->n_params; i++) {
+    if (caps[i].len == 0) return 0;
+  }
+  return 1;
+}
+
+// First route whose method and path match wins; NULL if none.
+// On a match, caps[0 .. n_params - 1] hold the :param values.
+static const route_t *find_route(const app_t *app, struct mg_http_message *hm,
+                                 struct mg_str *caps) {
   for (int i = 0; i < app->n_routes; i++) {
     const route_t *r = &app->routes[i];
     int method_ok = strcmp(r->method, "ALL") == 0 ||
                     mg_strcmp(hm->method, mg_str(r->method)) == 0;
-    if (method_ok && mg_match(hm->uri, mg_str(r->path), NULL)) {
-      return r;
-    }
+    if (!method_ok) continue;
+    if (!mg_match(hm->uri, mg_str(r->path), caps)) continue;
+    if (!params_ok(r, caps)) continue;
+    return r;
   }
   return NULL;
 }
@@ -22,8 +34,15 @@ static SEXP mkstr(struct mg_str s) {
   return out;
 }
 
-// req = list(method, path, query, headers = named chr, body)
-static SEXP build_request(struct mg_http_message *hm) {
+// req = list(method, path, query, headers = named chr, body, params = chr);
+// params are unnamed here, wrap_handler names them in R
+static SEXP build_request(struct mg_http_message *hm, const struct mg_str *caps,
+                          int n_params) {
+  SEXP params = PROTECT(Rf_allocVector(STRSXP, n_params));
+  for (int i = 0; i < n_params; i++) {
+    SET_STRING_ELT(params, i, Rf_mkCharLenCE(caps[i].buf, (int) caps[i].len, CE_UTF8));
+  }
+
   int n = 0;
   while (n < MG_MAX_HTTP_HEADERS && hm->headers[n].name.len > 0) {
     n++;
@@ -38,14 +57,15 @@ static SEXP build_request(struct mg_http_message *hm) {
   }
   Rf_setAttrib(hvals, R_NamesSymbol, hnames);
 
-  const char *names[] = {"method", "path", "query", "headers", "body", ""};
+  const char *names[] = {"method", "path", "query", "headers", "body", "params", ""};
   SEXP req = PROTECT(Rf_mkNamed(VECSXP, names));
   SET_VECTOR_ELT(req, 0, mkstr(hm->method));
   SET_VECTOR_ELT(req, 1, mkstr(hm->uri));
   SET_VECTOR_ELT(req, 2, mkstr(hm->query));
   SET_VECTOR_ELT(req, 3, hvals);
   SET_VECTOR_ELT(req, 4, mkstr(hm->body));
-  UNPROTECT(3);
+  SET_VECTOR_ELT(req, 5, params);
+  UNPROTECT(4);
   return req;
 }
 
@@ -85,6 +105,7 @@ typedef struct {
   struct mg_connection *c;
   struct mg_http_message *hm;
   const route_t *route;
+  const struct mg_str *caps;
 } request_t;
 
 // Runs under R_ToplevelExec: an R error (or interrupt) anywhere in here
@@ -94,7 +115,7 @@ static void handle_request(void *data) {
   request_t *rq = (request_t *) data;
 
   // The R wrapper (wrap_handler) guarantees list(status, headers, body = raw)
-  SEXP req = PROTECT(build_request(rq->hm));
+  SEXP req = PROTECT(build_request(rq->hm, rq->caps, rq->route->n_params));
   SEXP call = PROTECT(Rf_lang2(rq->route->handler, req));
   SEXP res = PROTECT(Rf_eval(call, R_GlobalEnv));
   if (TYPEOF(res) != VECSXP || Rf_length(res) != 3 ||
@@ -117,13 +138,15 @@ void ev_handler(struct mg_connection *c, int ev, void *ev_data) {
   server_t *srv = (server_t *) c->fn_data;
   struct mg_http_message *hm = (struct mg_http_message *) ev_data;
 
-  const route_t *route = find_route(&srv->app, hm);
+  // mg_match writes one entry per * plus a terminator
+  struct mg_str caps[MAX_PARAMS + 1];
+  const route_t *route = find_route(&srv->app, hm, caps);
   if (route == NULL) {
     mg_http_reply(c, 404, "", "Not found\n");
     return;
   }
 
-  request_t rq = {c, hm, route};
+  request_t rq = {c, hm, route, caps};
   if (!R_ToplevelExec(handle_request, &rq)) {
     mg_http_reply(c, 500, "", "Internal server error\n");
   }

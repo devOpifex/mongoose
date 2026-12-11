@@ -7,6 +7,7 @@ static app_t app_from_sexp(SEXP routes) {
   SEXP methods = VECTOR_ELT(routes, 0);
   SEXP paths = VECTOR_ELT(routes, 1);
   SEXP handlers = VECTOR_ELT(routes, 2);
+  SEXP n_params = VECTOR_ELT(routes, 3);
 
   app_t app = {.n_routes = Rf_length(methods)};
   app.routes = calloc(app.n_routes > 0 ? app.n_routes : 1, sizeof(route_t));
@@ -14,6 +15,7 @@ static app_t app_from_sexp(SEXP routes) {
     app.routes[i].method = CHAR(STRING_ELT(methods, i));
     app.routes[i].path = CHAR(STRING_ELT(paths, i));
     app.routes[i].handler = VECTOR_ELT(handlers, i);
+    app.routes[i].n_params = INTEGER(n_params)[i];
   }
   return app;
 }

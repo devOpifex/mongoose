@@ -1,0 +1,43 @@
+# Manual test server.
+#
+#   Rscript test.R            (or source("test.R") from an R session)
+#   Ctrl+C stops the server.
+#
+#   curl localhost:3000/api/hello
+#   curl -X POST -d 'hi there' localhost:3000/api/echo
+#   curl -i localhost:3000/api/json
+#   curl localhost:3000/api/users/42
+#   curl -i localhost:3000/api/error
+#   curl -i localhost:3000/api/nope        # 404
+#
+# The step comments say from which step of PLAN.md each route works.
+
+pkgload::load_all(quiet = TRUE)
+
+routes <- Routes() |>
+  # step 3: plain string -> 200 text/plain
+  get("/hello", \(req) "Hello from R!") |>
+  # step 4: request body echoed back
+  post("/echo", \(req) req$body) |>
+  # step 4: request details
+  get("/whoami", \(req) {
+    paste("You sent", req$method, req$path, "with query", req$query)
+  }) |>
+  # step 5: custom status + headers
+  get("/json", \(req) {
+    list(
+      status = 201L,
+      headers = c("Content-Type" = "application/json"),
+      body = '{"ok":true}'
+    )
+  }) |>
+  # step 5: raw body
+  get("/bytes", \(req) as.raw(c(0x48, 0x69, 0x0a))) |>
+  # step 6: path parameters
+  get("/users/:id", \(req) paste("User", req$params$id)) |>
+  # step 3: R error -> 500, server keeps running
+  get("/error", \(req) stop("boom"))
+
+app <- App(routes = Router(base_path = "/api", routes = routes))
+
+run(app, port = 3000L)
