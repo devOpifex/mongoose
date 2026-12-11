@@ -2,12 +2,12 @@
 #include <Rinternals.h>
 #include <R_ext/Rdynload.h>
 
-extern SEXP start_(SEXP url);
+extern SEXP start_(SEXP url, SEXP routes);
 extern SEXP poll_(SEXP ptr, SEXP ms);
 extern SEXP stop_(SEXP ptr);
 
 static const R_CallMethodDef CallEntries[] = {
-  {"start_", (DL_FUNC) &start_, 1},
+  {"start_", (DL_FUNC) &start_, 2},
   {"poll_",  (DL_FUNC) &poll_,  2},
   {"stop_",  (DL_FUNC) &stop_,  1},
   {NULL, NULL, 0}

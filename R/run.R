@@ -2,16 +2,29 @@
 #'
 #' Start the server and block until interrupted (Ctrl+C).
 #'
+#' @param app [App] to serve
 #' @param host `character` address to listen on
 #' @param port `integer` port to listen on
 #'
 #' @export
-run <- function(host = "127.0.0.1", port = 8000L) {
+run <- function(app, host = "127.0.0.1", port = 8000L) {
+  stopifnot(S7::S7_inherits(app, App))
   url <- sprintf("http://%s:%d", host, as.integer(port))
-  mgr <- .Call(start_, url)
+  mgr <- .Call(start_, url, flatten_routes(app))
   on.exit(.Call(stop_, mgr), add = TRUE)
   message("Listening on ", url)
   repeat {
     .Call(poll_, mgr, 100L)
   }
+}
+# Turn the App into the plain list C reads: parallel method and path
+# vectors plus a list of handlers, with the router's base path applied
+flatten_routes <- function(app) {
+  router <- app@routes
+  routes <- router@routes@routes
+  list(
+    method = vapply(routes, \(r) r@method, character(1)),
+    path = vapply(routes, \(r) paste0(router@base_path, r@path), character(1)),
+    handler = lapply(routes, \(r) wrap_handler(r@handler))
+  )
 }

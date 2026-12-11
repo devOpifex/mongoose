@@ -1,2 +1,29 @@
+#ifndef MONGOOSE_R_HANDLER_H
+#define MONGOOSE_R_HANDLER_H
+
+#define R_NO_REMAP
+#include <Rinternals.h>
+#include "mongoose.h"
+
+// Points into the R routes list, which the external pointer's protected
+// slot keeps alive: no copies, nothing to free per route.
+typedef struct {
+  const char *method;  // "GET", ..., or "ALL"
+  const char *path;    // mg_match pattern
+  SEXP handler;        // R function
+} route_t;
+
+// The C-side app: only what mongoose needs from the R App
+typedef struct {
+  route_t *routes;
+  int n_routes;
+} app_t;
+
+typedef struct {
+  struct mg_mgr mgr;
+  app_t app;
+} server_t;
 
 void ev_handler(struct mg_connection *c, int ev, void *ev_data);
+
+#endif

@@ -12,7 +12,17 @@ Route <- S7::new_class(
     path = S7::class_character,
     method = S7::class_character,
     handler = S7::class_function
-  )
+  ),
+  validator = function(self) {
+    methods <- c("GET", "POST", "PUT", "DELETE", "PATCH", "HEAD", "OPTIONS", "ALL")
+    if (length(self@path) != 1L || is.na(self@path) || !startsWith(self@path, "/")) {
+      return("@path must be a single string starting with '/'")
+    }
+    if (length(self@method) != 1L || !self@method %in% methods) {
+      return(paste0("@method must be one of ", paste(methods, collapse = ", ")))
+    }
+    NULL
+  }
 )
 
 #' Routes

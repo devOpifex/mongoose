@@ -4,9 +4,11 @@
 \alias{run}
 \title{Run}
 \usage{
-run(host = "127.0.0.1", port = 8000L)
+run(app, host = "127.0.0.1", port = 8000L)
 }
 \arguments{
+\item{app}{\link{App} to serve}
+
 \item{host}{\code{character} address to listen on}
 
 \item{port}{\code{integer} port to listen on}
