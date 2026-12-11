@@ -5,18 +5,35 @@ wrap_handler <- function(handler) {
     as_response(handler(req))
   }
 }
+# A handler returns a string, a raw vector, or list(status, headers, body)
 as_response <- function(x) {
-  if (is.raw(x)) {
+  if (!is.list(x)) {
+    x <- list(body = x)
+  }
+  body <- x$body %||% raw()
+  if (is.raw(body)) {
     type <- "application/octet-stream"
-  } else if (is.character(x) && length(x) == 1L && !is.na(x)) {
+  } else if (is.character(body) && length(body) == 1L && !is.na(body)) {
     type <- "text/plain; charset=utf-8"
-    x <- charToRaw(enc2utf8(x))
+    body <- charToRaw(enc2utf8(body))
   } else {
     stop("body must be a single string or a raw vector")
   }
+  status <- x$status %||% 200L
+  if (length(status) != 1L || is.na(status) || status < 100 || status > 599) {
+    stop("status must be a single HTTP status code (100-599)")
+  }
+  headers <- x$headers %||% character()
+  if (length(headers) && (!is.character(headers) || is.null(names(headers)))) {
+    stop("headers must be a named character vector")
+  }
+  # Default Content-Type from the body, unless the handler set one
+  if (!"content-type" %in% tolower(names(headers))) {
+    headers <- c("Content-Type" = type, headers)
+  }
   list(
-    status = 200L,
-    headers = paste0("Content-Type: ", type, "\r\n"),
-    body = x
+    status = as.integer(status),
+    headers = paste0(names(headers), ": ", headers, "\r\n", collapse = ""),
+    body = body
   )
 }

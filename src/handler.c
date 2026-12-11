@@ -49,6 +49,38 @@ static SEXP build_request(struct mg_http_message *hm) {
   return req;
 }
 
+// mongoose's own status text helper is static, so keep a short list;
+// an empty reason phrase is valid HTTP/1.1 for anything not listed
+static const char *status_text(int status) {
+  if (status == 200) return "OK";
+  if (status == 201) return "Created";
+  if (status == 202) return "Accepted";
+  if (status == 204) return "No Content";
+  if (status == 301) return "Moved Permanently";
+  if (status == 302) return "Found";
+  if (status == 304) return "Not Modified";
+  if (status == 400) return "Bad Request";
+  if (status == 401) return "Unauthorized";
+  if (status == 403) return "Forbidden";
+  if (status == 404) return "Not Found";
+  if (status == 405) return "Method Not Allowed";
+  if (status == 409) return "Conflict";
+  if (status == 422) return "Unprocessable Content";
+  if (status == 500) return "Internal Server Error";
+  if (status == 503) return "Service Unavailable";
+  return "";
+}
+
+// Binary-safe reply: mg_http_reply formats the body with printf, which stops
+// at the first NUL byte, so write the head ourselves and mg_send the bytes
+static void send_response(struct mg_connection *c, int status, const char *headers,
+                          const void *body, size_t len) {
+  mg_printf(c, "HTTP/1.1 %d %s\r\n%sContent-Length: %lu\r\n\r\n", status,
+            status_text(status), headers, (unsigned long) len);
+  mg_send(c, body, len);
+  c->is_resp = 0;  // response complete: mongoose may parse the next request
+}
+
 typedef struct {
   struct mg_connection *c;
   struct mg_http_message *hm;
@@ -57,7 +89,7 @@ typedef struct {
 
 // Runs under R_ToplevelExec: an R error (or interrupt) anywhere in here
 // lands back in ev_handler as FALSE instead of jumping out of mongoose.
-// mg_http_reply is the last call, so a reply is never sent twice.
+// send_response is the last call, so a reply is never sent twice.
 static void handle_request(void *data) {
   request_t *rq = (request_t *) data;
 
@@ -73,9 +105,7 @@ static void handle_request(void *data) {
   int status = Rf_asInteger(VECTOR_ELT(res, 0));
   const char *headers = CHAR(STRING_ELT(VECTOR_ELT(res, 1), 0));
   SEXP body = VECTOR_ELT(res, 2);
-  // %.*s copies exactly len bytes, NULs included; mg_http_reply sets Content-Length
-  mg_http_reply(rq->c, status, headers, "%.*s", (int) XLENGTH(body),
-                (const char *) RAW(body));
+  send_response(rq->c, status, headers, RAW(body), (size_t) XLENGTH(body));
   UNPROTECT(3);
 }
 
