@@ -3,8 +3,7 @@
 #' Start the server and block until interrupted (Ctrl+C).
 #'
 #' @param x [App] to serve
-#' @param host `character` address to listen on
-#' @param port `integer` port to listen on
+#' @param ... Passed to methods.
 #'
 #' @export
 run := S7::new_generic("x")

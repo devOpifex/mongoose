@@ -9,9 +9,7 @@ run(x, ...)
 \arguments{
 \item{x}{\link{App} to serve}
 
-\item{host}{\code{character} address to listen on}
-
-\item{port}{\code{integer} port to listen on}
+\item{...}{Passed to methods.}
 }
 \description{
 Start the server and block until interrupted (Ctrl+C).
