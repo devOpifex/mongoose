@@ -9,23 +9,26 @@ wrap_handler <- function(handler, params = character()) {
     as_response(handler(req))
   }
 }
-# A handler returns a string, a raw vector, or list(status, headers, body)
+# a handler returns a string, a raw vector, or list(status, headers, body)
 as_response <- function(x) {
   if (!is.list(x)) {
     x <- list(body = x)
   }
   body <- x$body %||% raw()
+  type <- NULL
   if (is.raw(body)) {
     type <- "application/octet-stream"
-  } else if (is.character(body) && length(body) == 1L && !is.na(body)) {
+  }
+  if (is.character(body) && length(body) == 1L && !is.na(body)) {
     type <- "text/plain; charset=utf-8"
     body <- charToRaw(enc2utf8(body))
-  } else {
-    stop("body must be a single string or a raw vector")
+  }
+  if (is.null(type)) {
+    stop("body must be a `character` vector of length 1 or a `raw` vector")
   }
   status <- x$status %||% 200L
-  if (length(status) != 1L || is.na(status) || status < 100 || status > 599) {
-    stop("status must be a single HTTP status code (100-599)")
+  if (length(status) != 1L || is.na(status)) {
+    stop("status must be a single HTTP status code")
   }
   headers <- x$headers %||% character()
   if (length(headers) && (!is.character(headers) || is.null(names(headers)))) {

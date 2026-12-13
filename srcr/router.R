@@ -4,8 +4,7 @@
 #' @param routes [Routes] of routes
 #'
 #' @export
-Router <- S7::new_class(
-  "Router",
+Router := S7::new_class(
   package = "mongoose",
   properties = list(
     base_path = S7::class_character,

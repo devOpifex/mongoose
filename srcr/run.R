@@ -2,16 +2,16 @@
 #'
 #' Start the server and block until interrupted (Ctrl+C).
 #'
-#' @param app [App] to serve
+#' @param x [App] to serve
 #' @param host `character` address to listen on
 #' @param port `integer` port to listen on
 #'
 #' @export
-run <- function(app, host = "127.0.0.1", port = 8000L) {
-  stopifnot(S7::S7_inherits(app, App))
+run := S7::new_generic("x")
 
+S7::method(run, App) <- function(x, host = "127.0.0.1", port = 8000L) {
   url <- sprintf("http://%s:%d", host, as.integer(port))
-  mgr <- .Call(start_, url, flatten_routes(app))
+  mgr <- .Call(start_, url, flatten_routes(x))
   on.exit(.Call(stop_, mgr), add = TRUE)
 
   message("Listening on ", url)

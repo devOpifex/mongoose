@@ -5,8 +5,7 @@
 #' @param handler `function` handler
 #'
 #' @export
-Route <- S7::new_class(
-  "Route",
+Route := S7::new_class(
   package = "mongoose",
   properties = list(
     path = S7::class_character,
@@ -53,7 +52,7 @@ S7::method(params, Route) <- function(x) {
   substring(m, 2L)
 }
 # The route's mongoose pattern: "/users/:id" -> "/users/*" (one path segment)
-pattern <- S7::new_generic("pattern", "x")
+pattern := S7::new_generic("x")
 S7::method(pattern, Route) <- function(x) {
   gsub("(?<=/):[^/]+", "*", x@path, perl = TRUE)
 }
@@ -62,8 +61,7 @@ S7::method(pattern, Route) <- function(x) {
 #' @param routes `list` of [Route] objects
 #'
 #' @export
-Routes <- S7::new_class(
-  "Routes",
+Routes := S7::new_class(
   package = "mongoose",
   properties = list(
     routes = S7::class_list
@@ -87,28 +85,28 @@ S7::method(add, list(Routes, Route)) <- function(x, route) {
 #'
 #' @name handlers
 #' @export
-get <- S7::new_generic("get", "x")
+get := S7::new_generic("x")
 #' @rdname handlers
 #' @export
-post <- S7::new_generic("post", "x")
+post := S7::new_generic("x")
 #' @rdname handlers
 #' @export
-put <- S7::new_generic("put", "x")
+put := S7::new_generic("x")
 #' @rdname handlers
 #' @export
-delete <- S7::new_generic("delete", "x")
+delete := S7::new_generic("x")
 #' @rdname handlers
 #' @export
-patch <- S7::new_generic("patch", "x")
+patch := S7::new_generic("x")
 #' @rdname handlers
 #' @export
-head <- S7::new_generic("head", "x")
+head := S7::new_generic("x")
 #' @rdname handlers
 #' @export
-options <- S7::new_generic("options", "x")
+options := S7::new_generic("x")
 #' @rdname handlers
 #' @export
-all <- S7::new_generic("all", "x")
+all := S7::new_generic("x")
 GET <- function(path, handler) {
   Route(path = path, method = "GET", handler = handler)
 }
