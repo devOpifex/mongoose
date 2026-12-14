@@ -92,11 +92,17 @@ static const char *status_text(int status) {
 }
 
 // Binary-safe reply: mg_http_reply formats the body with printf, which stops
-// at the first NUL byte, so write the head ourselves and mg_send the bytes
-static void send_response(struct mg_connection *c, int status, const char *headers,
+// at the first NUL byte, so write the head ourselves and mg_send the bytes.
+// headers is a named character vector, validated by the R Response class.
+static void send_response(struct mg_connection *c, int status, SEXP headers,
                           const void *body, size_t len) {
-  mg_printf(c, "HTTP/1.1 %d %s\r\n%sContent-Length: %lu\r\n\r\n", status,
-            status_text(status), headers, (unsigned long) len);
+  mg_printf(c, "HTTP/1.1 %d %s\r\n", status, status_text(status));
+  SEXP names = Rf_getAttrib(headers, R_NamesSymbol);
+  for (R_xlen_t i = 0; i < XLENGTH(headers); i++) {
+    mg_printf(c, "%s: %s\r\n", Rf_translateCharUTF8(STRING_ELT(names, i)),
+              Rf_translateCharUTF8(STRING_ELT(headers, i)));
+  }
+  mg_printf(c, "Content-Length: %lu\r\n\r\n", (unsigned long) len);
   mg_send(c, body, len);
   c->is_resp = 0;  // response complete: mongoose may parse the next request
 }
@@ -114,19 +120,35 @@ typedef struct {
 static void handle_request(void *data) {
   request_t *rq = (request_t *) data;
 
-  // The R wrapper (wrap_handler) guarantees list(status, headers, body = raw)
+  // The R wrapper (wrap_handler) guarantees a Response: its S7 properties are
+  // attributes, checked by the class validator. Re-check the types C relies on.
   SEXP req = PROTECT(build_request(rq->hm, rq->caps, rq->route->n_params));
   SEXP call = PROTECT(Rf_lang2(rq->route->handler, req));
   SEXP res = PROTECT(Rf_eval(call, R_GlobalEnv));
-  if (TYPEOF(res) != VECSXP || Rf_length(res) != 3 ||
-      !Rf_isString(VECTOR_ELT(res, 1)) || TYPEOF(VECTOR_ELT(res, 2)) != RAWSXP) {
+  SEXP status = Rf_getAttrib(res, Rf_install("status"));
+  SEXP headers = Rf_getAttrib(res, Rf_install("headers"));
+  SEXP body = Rf_getAttrib(res, Rf_install("body"));
+  int is_str = TYPEOF(body) == STRSXP && XLENGTH(body) == 1 &&
+               STRING_ELT(body, 0) != NA_STRING;
+  if (TYPEOF(status) != INTSXP || XLENGTH(status) != 1 ||
+      TYPEOF(headers) != STRSXP ||
+      (XLENGTH(headers) > 0 && Rf_isNull(Rf_getAttrib(headers, R_NamesSymbol))) ||
+      (!is_str && TYPEOF(body) != RAWSXP)) {
     Rf_error("invalid response");
   }
 
-  int status = Rf_asInteger(VECTOR_ELT(res, 0));
-  const char *headers = CHAR(STRING_ELT(VECTOR_ELT(res, 1), 0));
-  SEXP body = VECTOR_ELT(res, 2);
-  send_response(rq->c, status, headers, RAW(body), (size_t) XLENGTH(body));
+  // A string body is sent as UTF-8; R strings never hold a NUL, so strlen is
+  // its full length
+  const void *buf;
+  size_t len;
+  if (is_str) {
+    buf = Rf_translateCharUTF8(STRING_ELT(body, 0));
+    len = strlen((const char *) buf);
+  } else {
+    buf = RAW(body);
+    len = (size_t) XLENGTH(body);
+  }
+  send_response(rq->c, INTEGER(status)[0], headers, buf, len);
   UNPROTECT(3);
 }
 

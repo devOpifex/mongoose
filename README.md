@@ -23,20 +23,20 @@ A small web server with a few routes:
 library(mongoose)
 
 routes <- Routes() |>
-  get("/hello", \(req) "Hello from R!") |>
-  post("/echo", \(req) req$body) |>
+  get("/hello", \(req) Response("Hello from R!")) |>
+  post("/echo", \(req) Response(req$body)) |>
   get("/whoami", \(req) {
-    paste("You sent", req$method, req$path, "with query", req$query)
+    Response(paste("You sent", req$method, req$path, "with query", req$query))
   }) |>
   get("/json", \(req) {
-    list(
+    Response(
+      '{"ok":true}',
       status = 201L,
-      headers = c("Content-Type" = "application/json"),
-      body = '{"ok":true}'
+      headers = c("Content-Type" = "application/json")
     )
   }) |>
-  get("/bytes", \(req) as.raw(c(0x48, 0x69, 0x0a))) |>
-  get("/users/:id", \(req) paste("User", req$params$id)) |>
+  get("/bytes", \(req) Response(as.raw(c(0x48, 0x69, 0x0a)))) |>
+  get("/users/:id", \(req) Response(paste("User", req$params$id))) |>
   get("/error", \(req) stop("boom"))
 
 app <- App(routes = routes)
@@ -45,6 +45,38 @@ run(app, port = 3000L)
 ```
 
 `run()` blocks until you press Ctrl+C.
+
+## Responses
+
+Every handler takes the request and returns a `Response`:
+
+```r
+Response(body = raw(), status = 200L, headers = character())
+```
+
+- `body` is a single string, sent as UTF-8, or a `raw` vector.
+- `status` is an HTTP status code between 100 and 599.
+- `headers` is a named `character` vector. Repeat a name to send a header more
+  than once.
+
+When `headers` has no `Content-Type` and `body` is not empty, it defaults to
+`text/plain; charset=utf-8` for a string and `application/octet-stream` for a
+`raw` vector. The server always sets `Content-Length`, so `headers` may not.
+
+```r
+routes <- Routes() |>
+  get("/login", \(req) {
+    Response(
+      "Logged in",
+      headers = c("Set-Cookie" = "session=abc", "Set-Cookie" = "theme=dark")
+    )
+  }) |>
+  get("/old", \(req) Response(status = 301L, headers = c(Location = "/new"))) |>
+  delete("/users/:id", \(req) Response(status = 204L))
+```
+
+A handler that errors, or returns anything other than a `Response`, gets a
+`500 Internal Server Error`; the server keeps running.
 
 ## Static files
 
