@@ -15,8 +15,7 @@ string for text frames, a \code{raw} vector for binary frames.}
 \item{on_open}{\code{function} called with the upgrade request: a \code{list} with
 \code{method}, \code{path}, \code{query}, \code{headers} (names as sent) and \code{body}.}
 
-\item{path}{\code{character} path to upgrade, e.g. \code{"/ws"}; not under the
-router's base path.}
+\item{path}{\code{character} path to upgrade, e.g. \code{"/ws"}.}
 
 \item{...}{Passed to methods.}
 }

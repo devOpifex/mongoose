@@ -1,6 +1,6 @@
 #' Application
 #'
-#' @param routes [Router] of routes
+#' @param routes [Routes] of routes
 #' @param static `list` set by [static()]
 #' @param websocket `list` set by [websocket()]
 #'
@@ -8,7 +8,7 @@
 App := S7::new_class(
   package = "mongoose",
   properties = list(
-    routes = Router,
+    routes = Routes,
     static = S7::class_list,
     websocket = S7::class_list
   )

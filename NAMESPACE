@@ -2,7 +2,6 @@
 
 export(App)
 export(Route)
-export(Router)
 export(Routes)
 export(add)
 export(all)

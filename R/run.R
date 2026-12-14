@@ -25,18 +25,13 @@ S7::method(run, App) <- function(x, host = "127.0.0.1", port = 8000L) {
   }
 }
 # Turn the App into the plain list C reads: parallel method, path and
-# n_params vectors plus a list of handlers, with the router's base path
-# applied and :params turned into mongoose * patterns
+# n_params vectors plus a list of handlers, with :params turned into
+# mongoose * patterns
 flatten_routes <- function(app) {
-  router <- app@routes
-  routes <- router@routes@routes
+  routes <- app@routes@routes
   list(
     method = vapply(routes, \(r) r@method, character(1)),
-    path = vapply(
-      routes,
-      \(r) paste0(router@base_path, pattern(r)),
-      character(1)
-    ),
+    path = vapply(routes, pattern, character(1)),
     handler = lapply(routes, \(r) wrap_handler(r@handler, params(r))),
     n_params = vapply(routes, \(r) length(params(r)), integer(1))
   )

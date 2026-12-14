@@ -7,8 +7,7 @@
 #'   string for text frames, a `raw` vector for binary frames.
 #' @param on_open `function` called with the upgrade request: a `list` with
 #'   `method`, `path`, `query`, `headers` (names as sent) and `body`.
-#' @param path `character` path to upgrade, e.g. `"/ws"`; not under the
-#'   router's base path.
+#' @param path `character` path to upgrade, e.g. `"/ws"`.
 #' @param ... Passed to methods.
 #'
 #' @export

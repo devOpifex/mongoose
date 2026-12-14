@@ -10,10 +10,7 @@ start_mongoose <- function(port) {
     function(port) {
       library(mongoose)
       routes <- Routes() |> get("/hello", \(req) "Hello from R!")
-      run(
-        App(routes = Router(base_path = "/api", routes = routes)),
-        port = port
-      )
+      run(App(routes = routes), port = port)
     },
     args = list(port = port)
   )
@@ -26,7 +23,7 @@ start_httpuv <- function(port) {
         "127.0.0.1",
         port,
         list(call = function(req) {
-          if (req$REQUEST_METHOD == "GET" && req$PATH_INFO == "/api/hello") {
+          if (req$REQUEST_METHOD == "GET" && req$PATH_INFO == "/hello") {
             list(
               status = 200L,
               headers = list("Content-Type" = "text/plain"),
@@ -109,8 +106,8 @@ hammer <- function(
 servers <- list(mongoose = start_mongoose(3001L), httpuv = start_httpuv(3002L))
 
 urls <- c(
-  mongoose = "http://127.0.0.1:3001/api/hello",
-  httpuv = "http://127.0.0.1:3002/api/hello"
+  mongoose = "http://127.0.0.1:3001/hello",
+  httpuv = "http://127.0.0.1:3002/hello"
 )
 invisible(lapply(urls, wait_for))
 invisible(lapply(urls, hammer, n = 100L, quiet = TRUE)) # warm up

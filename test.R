@@ -3,12 +3,12 @@
 #   Rscript test.R            (or source("test.R") from an R session)
 #   Ctrl+C stops the server.
 #
-#   curl localhost:3000/api/hello
-#   curl -X POST -d 'hi there' localhost:3000/api/echo
-#   curl -i localhost:3000/api/json
-#   curl localhost:3000/api/users/42
-#   curl -i localhost:3000/api/error
-#   curl -i localhost:3000/api/nope        # 404
+#   curl localhost:3000/hello
+#   curl -X POST -d 'hi there' localhost:3000/echo
+#   curl -i localhost:3000/json
+#   curl localhost:3000/users/42
+#   curl -i localhost:3000/error
+#   curl -i localhost:3000/nope            # 404
 #   curl -i localhost:3000/static/app.css  # dev/www/static/app.css
 #   curl -i localhost:3000/static/         # dev/www/static/index.html
 #   websocat ws://localhost:3000/ws        # type a line: on_message prints it
@@ -41,7 +41,7 @@ routes <- Routes() |>
   # step 3: R error -> 500, server keeps running
   get("/error", \(req) stop("boom"))
 
-app <- App(routes = Router(base_path = "/api", routes = routes)) |>
+app <- App(routes = routes) |>
   # /static/... is served from dev/www/static/...
   static("dev/www") |>
   websocket(

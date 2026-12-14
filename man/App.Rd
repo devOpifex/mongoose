@@ -4,10 +4,10 @@
 \alias{App}
 \title{Application}
 \usage{
-App(routes = Router(), static = list(), websocket = list())
+App(routes = Routes(), static = list(), websocket = list())
 }
 \arguments{
-\item{routes}{\link{Router} of routes}
+\item{routes}{\link{Routes} of routes}
 
 \item{static}{\code{list} set by \code{\link[=static]{static()}}}
 

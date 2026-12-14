@@ -4,7 +4,7 @@
 <!-- badges: start -->
 <!-- badges: end -->
 
-The goal of mongoose is to ...
+{mongoose} is a webserver for R built on mongoose.c
 
 ## Installation
 
@@ -17,7 +17,7 @@ pak::pak("devOpifex/mongoose")
 
 ## Example
 
-A small web server with a few routes, all served under `/api`:
+A small web server with a few routes:
 
 ```r
 library(mongoose)
@@ -39,7 +39,7 @@ routes <- Routes() |>
   get("/users/:id", \(req) paste("User", req$params$id)) |>
   get("/error", \(req) stop("boom"))
 
-app <- App(routes = Router(base_path = "/api", routes = routes))
+app <- App(routes = routes)
 
 run(app, port = 3000L)
 ```
@@ -53,7 +53,7 @@ The full request path is looked up under the directory, so
 `/static/app.css` is read from `www/static/app.css`:
 
 ```r
-app <- App(routes = Router(base_path = "/api", routes = routes)) |>
+app <- App(routes = routes) |>
   static("www", target = "static")
 ```
 
@@ -62,15 +62,19 @@ A request for a directory serves its `index.html`. Directories are never listed.
 
 ## Websocket
 
-`websocket()` upgrades requests to `path` (default `/ws`, not under the
-router's base path) and runs R callbacks: `on_open` with the upgrade request,
+`websocket()` upgrades requests to `path` (default `/ws`) and runs R
+callbacks: `on_open` with the upgrade request,
 `on_message` with each message, a `character` string for text frames and a
 `raw` vector for binary ones. Nothing is sent back to the client.
 
 ```r
-app <- App(routes = Router(base_path = "/api", routes = routes)) |>
+app <- App(routes = routes) |>
   websocket(
     on_open = \(req) message("websocket open on ", req$path),
     on_message = \(msg) print(msg)
   )
 ```
+
+-----------------------
+
+Built with [builder](https://builder.opifex.org)
