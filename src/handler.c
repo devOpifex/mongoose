@@ -131,33 +131,41 @@ static void handle_request(void *data) {
 }
 
 typedef struct {
-  SEXP fn;     // R callback
-  int ev;      // MG_EV_WS_OPEN or MG_EV_WS_MSG
+  server_t *srv;
+  struct mg_connection *c;
+  SEXP fn;     // R callback, wrapped by wrap_ws: fn(server, id, ...)
+  int ev;      // MG_EV_WS_OPEN, MG_EV_WS_MSG or MG_EV_CLOSE
   void *data;  // the event's ev_data
 } ws_event_t;
 
-// Runs under R_ToplevelExec, like handle_request; return value ignored
+// Runs under R_ToplevelExec, like handle_request; return value ignored.
+// Calls fn(server, id, arg), or fn(server, id) on close.
 static void handle_ws_event(void *data) {
   ws_event_t *we = (ws_event_t *) data;
-  SEXP arg;
+  SEXP id = PROTECT(Rf_ScalarReal((double) we->c->id));
+  SEXP arg = R_NilValue;
   if (we->ev == MG_EV_WS_OPEN) {
-    arg = PROTECT(build_request((struct mg_http_message *) we->data, NULL, 0));
-  } else {
+    arg = build_request((struct mg_http_message *) we->data, NULL, 0);
+  } else if (we->ev == MG_EV_WS_MSG) {
     struct mg_ws_message *wm = (struct mg_ws_message *) we->data;
     if ((wm->flags & 15) == WEBSOCKET_OP_TEXT) {
-      arg = PROTECT(mkstr(wm->data));
+      arg = mkstr(wm->data);
     } else {
-      arg = PROTECT(Rf_allocVector(RAWSXP, (R_xlen_t) wm->data.len));
+      arg = Rf_allocVector(RAWSXP, (R_xlen_t) wm->data.len);
       if (wm->data.len > 0) memcpy(RAW(arg), wm->data.buf, wm->data.len);
     }
   }
-  SEXP call = PROTECT(Rf_lang2(we->fn, arg));
+  PROTECT(arg);
+  SEXP call = PROTECT(we->ev == MG_EV_CLOSE
+                          ? Rf_lang3(we->fn, we->srv->self, id)
+                          : Rf_lang4(we->fn, we->srv->self, id, arg));
   Rf_eval(call, R_GlobalEnv);
-  UNPROTECT(2);
+  UNPROTECT(3);
 }
 
-static void ws_event(SEXP fn, int ev, void *ev_data) {
-  ws_event_t we = {fn, ev, ev_data};
+static void ws_event(server_t *srv, struct mg_connection *c, SEXP fn, int ev,
+                     void *ev_data) {
+  ws_event_t we = {srv, c, fn, ev, ev_data};
   R_ToplevelExec(handle_ws_event, &we);  // R prints the error, if any
 }
 
@@ -167,11 +175,18 @@ void ev_handler(struct mg_connection *c, int ev, void *ev_data) {
 
   // only upgraded connections get these, which needs ws->path set
   if (ev == MG_EV_WS_OPEN) {
-    ws_event(ws->on_open, ev, ev_data);
+    ws_event(srv, c, ws->on_open, ev, ev_data);
     return;
   }
   if (ev == MG_EV_WS_MSG) {
-    ws_event(ws->on_message, ev, ev_data);
+    ws_event(srv, c, ws->on_message, ev, ev_data);
+    return;
+  }
+  // every connection closes, only upgraded ones are reported
+  if (ev == MG_EV_CLOSE) {
+    if (c->is_websocket && !srv->stopping) {
+      ws_event(srv, c, ws->on_close, ev, NULL);
+    }
     return;
   }
   if (ev != MG_EV_HTTP_MSG) {

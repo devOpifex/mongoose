@@ -63,15 +63,32 @@ A request for a directory serves its `index.html`. Directories are never listed.
 ## Websocket
 
 `websocket()` upgrades requests to `path` (default `/ws`) and runs R
-callbacks: `on_open` with the upgrade request,
-`on_message` with each message, a `character` string for text frames and a
-`raw` vector for binary ones. Nothing is sent back to the client.
+callbacks, each given the client's `Connection` first:
+`on_open(ws, req)` with the upgrade request,
+`on_message(ws, msg)` with each message, a `character` string for text frames
+and a `raw` vector for binary ones, and `on_close(ws)` when the client leaves.
+`send(ws, msg)` replies: a string sends a text frame, a `raw` vector a binary
+one. It returns `FALSE` if the client is gone.
 
 ```r
 app <- App(routes = routes) |>
   websocket(
-    on_open = \(req) message("websocket open on ", req$path),
-    on_message = \(msg) print(msg)
+    on_open = \(ws, req) message("websocket ", ws@id, " open on ", req$path),
+    on_message = \(ws, msg) send(ws, msg), # echo
+    on_close = \(ws) message("websocket ", ws@id, " closed")
+  )
+```
+
+A `Connection` holds the client's id, so it can be kept, e.g. to broadcast:
+
+```r
+clients <- new.env()
+
+app <- App(routes = routes) |>
+  websocket(
+    on_open = \(ws, req) assign(format(ws@id), ws, envir = clients),
+    on_message = \(ws, msg) for (client in as.list(clients)) send(client, msg),
+    on_close = \(ws) rm(list = format(ws@id), envir = clients)
   )
 ```
 

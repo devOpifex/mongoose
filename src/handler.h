@@ -24,8 +24,9 @@ typedef struct {
 
 typedef struct {
   const char *path;  // upgrade path, e.g. "/ws"
-  SEXP on_open;      // R function(req)
-  SEXP on_message;   // R function(msg)
+  SEXP on_open;      // R function(server, id, req)
+  SEXP on_message;   // R function(server, id, msg)
+  SEXP on_close;     // R function(server, id)
 } websocket_t;
 
 // The C-side app: only what mongoose needs from the R App
@@ -39,6 +40,9 @@ typedef struct {
 typedef struct {
   struct mg_mgr mgr;
   app_t app;
+  SEXP self;     // the extptr wrapping this server, handed to ws callbacks;
+                 // not protected (no cycle): run() and Connections hold it
+  int stopping;  // set while mg_mgr_free closes everything: no R callbacks
 } server_t;
 
 void ev_handler(struct mg_connection *c, int ev, void *ev_data);

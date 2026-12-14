@@ -4,16 +4,19 @@
 \alias{websocket}
 \title{Websocket}
 \usage{
-websocket(x, on_message, on_open = noop, path = "/ws", ...)
+websocket(x, on_message, on_open = noop, on_close = noop, path = "/ws", ...)
 }
 \arguments{
 \item{x}{\link{App}}
 
-\item{on_message}{\code{function} called with each message: a \code{character}
-string for text frames, a \code{raw} vector for binary frames.}
+\item{on_message}{\verb{function(ws, msg)} called with each message: a
+\code{character} string for text frames, a \code{raw} vector for binary frames.}
 
-\item{on_open}{\code{function} called with the upgrade request: a \code{list} with
-\code{method}, \code{path}, \code{query}, \code{headers} (names as sent) and \code{body}.}
+\item{on_open}{\verb{function(ws, req)} called with the upgrade request: a \code{list}
+with \code{method}, \code{path}, \code{query}, \code{headers} (names as sent) and \code{body}.}
+
+\item{on_close}{\verb{function(ws)} called when the client disconnects. Not
+called when the server itself stops.}
 
 \item{path}{\code{character} path to upgrade, e.g. \code{"/ws"}.}
 
@@ -21,4 +24,5 @@ string for text frames, a \code{raw} vector for binary frames.}
 }
 \description{
 Upgrade requests to \code{path} to a websocket and run R callbacks on its events.
+Every callback gets the \link{Connection} first: reply with \code{\link[=send]{send()}}.
 }

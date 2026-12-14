@@ -24,16 +24,18 @@ static app_t app_from_sexp(SEXP x) {
     app.static_files.root_dir = CHAR(STRING_ELT(VECTOR_ELT(statics, 0), 0));
     app.static_files.target = CHAR(STRING_ELT(VECTOR_ELT(statics, 1), 0));
   }
-  // list(path, on_open, on_message); kept alive by the extptr's protected app
-  if (Rf_length(ws) == 3) {
+  // list(path, on_open, on_message, on_close); kept alive by the extptr's protected app
+  if (Rf_length(ws) == 4) {
     app.websocket.path = CHAR(STRING_ELT(VECTOR_ELT(ws, 0), 0));
     app.websocket.on_open = VECTOR_ELT(ws, 1);
     app.websocket.on_message = VECTOR_ELT(ws, 2);
+    app.websocket.on_close = VECTOR_ELT(ws, 3);
   }
   return app;
 }
 
 static void free_server(server_t *srv) {
+  srv->stopping = 1;       // mg_mgr_free fires MG_EV_CLOSE: skip on_close
   mg_mgr_free(&srv->mgr);  // closes sockets: frees the port
   free(srv->app.routes);
   free(srv);
@@ -75,6 +77,7 @@ SEXP start_(SEXP url, SEXP app) {
   // we don't want R to free that while server runs
   SEXP ptr = PROTECT(R_MakeExternalPtr(srv, R_NilValue, app));
   R_RegisterCFinalizerEx(ptr, finalize_server, TRUE);
+  srv->self = ptr;
   UNPROTECT(1);
   return ptr;
 }
@@ -95,4 +98,29 @@ SEXP stop_(SEXP ptr) {
   get_server(ptr);
   finalize_server(ptr);
   return R_NilValue;
+}
+
+// Queue a websocket frame for connection `id`: text for a string, binary for
+// raw. TRUE if queued, FALSE if no such open websocket (client left).
+// mongoose flushes it on the next poll.
+SEXP ws_send_(SEXP ptr, SEXP id, SEXP data) {
+  server_t *srv = get_server(ptr);
+  if (srv == NULL) {
+    Rf_error("server is stopped");
+  }
+  if (TYPEOF(data) != RAWSXP && (!Rf_isString(data) || Rf_length(data) != 1)) {
+    Rf_error("`message` must be a single string or a raw vector");
+  }
+  unsigned long want = (unsigned long) Rf_asReal(id);
+  for (struct mg_connection *c = srv->mgr.conns; c != NULL; c = c->next) {
+    if (c->id != want || !c->is_websocket || c->is_closing) continue;
+    if (TYPEOF(data) == RAWSXP) {
+      mg_ws_send(c, RAW(data), (size_t) XLENGTH(data), WEBSOCKET_OP_BINARY);
+    } else {
+      SEXP s = STRING_ELT(data, 0);  // UTF-8: send() calls enc2utf8
+      mg_ws_send(c, CHAR(s), (size_t) LENGTH(s), WEBSOCKET_OP_TEXT);
+    }
+    return Rf_ScalarLogical(TRUE);
+  }
+  return Rf_ScalarLogical(FALSE);
 }

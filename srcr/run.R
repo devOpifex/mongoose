@@ -16,7 +16,7 @@ S7::method(run, App) <- function(x, host = "127.0.0.1", port = 8000L) {
     list(
       routes = flatten_routes(x),
       static = x@static,
-      websocket = x@websocket
+      websocket = wrap_websocket(x@websocket)
     )
   )
   on.exit(.Call(stop_, mgr), add = TRUE)
@@ -39,4 +39,21 @@ flatten_routes <- function(app) {
     handler = lapply(routes, \(r) wrap_handler(r@handler, params(r))),
     n_params = vapply(routes, \(r) length(params(r)), integer(1))
   )
+}
+
+# C calls each websocket callback as fn(server, id, ...): turn server and id
+# into the Connection the user's callback gets first
+wrap_websocket <- function(ws) {
+  if (!length(ws)) {
+    return(ws)
+  }
+  for (name in c("on_open", "on_message", "on_close")) {
+    ws[[name]] <- wrap_ws(ws[[name]])
+  }
+  ws
+}
+
+wrap_ws <- function(fn) {
+  force(fn)
+  function(server, id, ...) fn(Connection(id = id, server = server), ...)
 }
