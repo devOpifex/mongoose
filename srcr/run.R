@@ -10,7 +10,7 @@ run := S7::new_generic("x")
 
 S7::method(run, App) <- function(x, host = "127.0.0.1", port = 8000L) {
   url <- sprintf("http://%s:%d", host, as.integer(port))
-  mgr <- .Call(start_, url, flatten_routes(x))
+  mgr <- .Call(start_, url, list(routes = flatten_routes(x), static = x@static))
   on.exit(.Call(stop_, mgr), add = TRUE)
 
   message("Listening on ", url)

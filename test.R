@@ -9,6 +9,8 @@
 #   curl localhost:3000/api/users/42
 #   curl -i localhost:3000/api/error
 #   curl -i localhost:3000/api/nope        # 404
+#   curl -i localhost:3000/static/app.css  # dev/www/static/app.css
+#   curl -i localhost:3000/static/         # dev/www/static/index.html
 #
 # The step comments say from which step of PLAN.md each route works.
 
@@ -38,6 +40,8 @@ routes <- Routes() |>
   # step 3: R error -> 500, server keeps running
   get("/error", \(req) stop("boom"))
 
-app <- App(routes = Router(base_path = "/api", routes = routes))
+app <- App(routes = Router(base_path = "/api", routes = routes)) |>
+  # /static/... is served from dev/www/static/...
+  static("dev/www")
 
 run(app, port = 3000L)

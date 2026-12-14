@@ -2,7 +2,7 @@
 #include <Rinternals.h>
 #include <R_ext/Rdynload.h>
 
-extern SEXP start_(SEXP url, SEXP routes);
+extern SEXP start_(SEXP url, SEXP app);
 extern SEXP poll_(SEXP ptr, SEXP ms);
 extern SEXP stop_(SEXP ptr);
 

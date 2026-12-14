@@ -2,8 +2,10 @@
 #include "handler.h"
 #include <R.h>
 
-// built by flatten_routes from R S7 object
-static app_t app_from_sexp(SEXP routes) {
+// built in run() from the R S7 object: list(routes, static)
+static app_t app_from_sexp(SEXP x) {
+  SEXP routes = VECTOR_ELT(x, 0);
+  SEXP statics = VECTOR_ELT(x, 1);
   SEXP methods = VECTOR_ELT(routes, 0);
   SEXP paths = VECTOR_ELT(routes, 1);
   SEXP handlers = VECTOR_ELT(routes, 2);
@@ -16,6 +18,10 @@ static app_t app_from_sexp(SEXP routes) {
     app.routes[i].path = CHAR(STRING_ELT(paths, i));
     app.routes[i].handler = VECTOR_ELT(handlers, i);
     app.routes[i].n_params = INTEGER(n_params)[i];
+  }
+  if (Rf_length(statics) == 2) {
+    app.static_files.root_dir = CHAR(STRING_ELT(VECTOR_ELT(statics, 0), 0));
+    app.static_files.target = CHAR(STRING_ELT(VECTOR_ELT(statics, 1), 0));
   }
   return app;
 }
@@ -42,7 +48,7 @@ static void finalize_server(SEXP ptr) {
   R_ClearExternalPtr(ptr);
 }
 
-SEXP start_(SEXP url, SEXP routes) {
+SEXP start_(SEXP url, SEXP app) {
   if (!Rf_isString(url) || Rf_length(url) != 1) {
     Rf_error("`url` must be a single string");
   }
@@ -51,7 +57,7 @@ SEXP start_(SEXP url, SEXP routes) {
   if (srv == NULL) {
     Rf_error("failed to allocate mongoose server");
   }
-  srv->app = app_from_sexp(routes);
+  srv->app = app_from_sexp(app);
   mg_mgr_init(&srv->mgr);
 
   if (mg_http_listen(&srv->mgr, CHAR(STRING_ELT(url, 0)), ev_handler, srv) == NULL) {
@@ -60,7 +66,7 @@ SEXP start_(SEXP url, SEXP routes) {
   }
 
   // we don't want R to free that while server runs
-  SEXP ptr = PROTECT(R_MakeExternalPtr(srv, R_NilValue, routes));
+  SEXP ptr = PROTECT(R_MakeExternalPtr(srv, R_NilValue, app));
   R_RegisterCFinalizerEx(ptr, finalize_server, TRUE);
   UNPROTECT(1);
   return ptr;

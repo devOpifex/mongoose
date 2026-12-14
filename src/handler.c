@@ -142,6 +142,12 @@ void ev_handler(struct mg_connection *c, int ev, void *ev_data) {
   struct mg_str caps[MAX_PARAMS + 1];
   const route_t *route = find_route(&srv->app, hm, caps);
   if (route == NULL) {
+    const static_t *st = &srv->app.static_files;
+    if (st->root_dir != NULL && mg_match(hm->uri, mg_str(st->target), NULL)) {
+      struct mg_http_serve_opts opts = {.root_dir = st->root_dir};
+      mg_http_serve_dir(c, hm, &opts);
+      return;
+    }
     mg_http_reply(c, 404, "", "Not found\n");
     return;
   }

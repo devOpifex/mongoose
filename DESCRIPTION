@@ -17,6 +17,7 @@ Collate:
   'route.R'
   'router.R'
   'app.R'
+  'static.R'
   'response.R'
   'run.R'
 Config/roxygen2/version: 8.1.1

@@ -17,10 +17,16 @@ typedef struct {
   SEXP handler;        // R function
 } route_t;
 
+typedef struct {
+  const char *root_dir;  // directory, passed to mg_http_serve_dir
+  const char *target;    // mg_match pattern, e.g. "/static/#"
+} static_t;
+
 // The C-side app: only what mongoose needs from the R App
 typedef struct {
   route_t *routes;
   int n_routes;
+  static_t static_files;  // root_dir NULL when no static() was set
 } app_t;
 
 typedef struct {
