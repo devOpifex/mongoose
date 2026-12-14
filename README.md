@@ -59,3 +59,18 @@ app <- App(routes = Router(base_path = "/api", routes = routes)) |>
 
 A request for a directory serves its `index.html`. Directories are never listed.
 
+
+## Websocket
+
+`websocket()` upgrades requests to `path` (default `/ws`, not under the
+router's base path) and runs R callbacks: `on_open` with the upgrade request,
+`on_message` with each message, a `character` string for text frames and a
+`raw` vector for binary ones. Nothing is sent back to the client.
+
+```r
+app <- App(routes = Router(base_path = "/api", routes = routes)) |>
+  websocket(
+    on_open = \(req) message("websocket open on ", req$path),
+    on_message = \(msg) print(msg)
+  )
+```

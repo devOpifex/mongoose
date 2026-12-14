@@ -22,5 +22,5 @@ S7::method(static, App) <- function(x, directory, target = "static") {
     root_dir = normalizePath(directory, winslash = "/"),
     target = paste0("/", gsub("^/+|/+$", "", target), "/#")
   )
-  x
+  invisible(x)
 }

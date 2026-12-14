@@ -2,12 +2,14 @@
 #'
 #' @param routes [Router] of routes
 #' @param static `list` set by [static()]
+#' @param websocket `list` set by [websocket()]
 #'
 #' @export
 App := S7::new_class(
   package = "mongoose",
   properties = list(
     routes = Router,
-    static = S7::class_list
+    static = S7::class_list,
+    websocket = S7::class_list
   )
 )

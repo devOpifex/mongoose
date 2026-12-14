@@ -11,6 +11,7 @@
 #   curl -i localhost:3000/api/nope        # 404
 #   curl -i localhost:3000/static/app.css  # dev/www/static/app.css
 #   curl -i localhost:3000/static/         # dev/www/static/index.html
+#   websocat ws://localhost:3000/ws        # type a line: on_message prints it
 #
 # The step comments say from which step of PLAN.md each route works.
 
@@ -42,6 +43,10 @@ routes <- Routes() |>
 
 app <- App(routes = Router(base_path = "/api", routes = routes)) |>
   # /static/... is served from dev/www/static/...
-  static("dev/www")
+  static("dev/www") |>
+  websocket(
+    on_open = \(req) message("websocket open on ", req$path),
+    on_message = \(msg) print(msg)
+  )
 
 run(app, port = 3000L)

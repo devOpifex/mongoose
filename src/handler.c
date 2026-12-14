@@ -130,13 +130,60 @@ static void handle_request(void *data) {
   UNPROTECT(3);
 }
 
+typedef struct {
+  SEXP fn;     // R callback
+  int ev;      // MG_EV_WS_OPEN or MG_EV_WS_MSG
+  void *data;  // the event's ev_data
+} ws_event_t;
+
+// Runs under R_ToplevelExec, like handle_request; return value ignored
+static void handle_ws_event(void *data) {
+  ws_event_t *we = (ws_event_t *) data;
+  SEXP arg;
+  if (we->ev == MG_EV_WS_OPEN) {
+    arg = PROTECT(build_request((struct mg_http_message *) we->data, NULL, 0));
+  } else {
+    struct mg_ws_message *wm = (struct mg_ws_message *) we->data;
+    if ((wm->flags & 15) == WEBSOCKET_OP_TEXT) {
+      arg = PROTECT(mkstr(wm->data));
+    } else {
+      arg = PROTECT(Rf_allocVector(RAWSXP, (R_xlen_t) wm->data.len));
+      if (wm->data.len > 0) memcpy(RAW(arg), wm->data.buf, wm->data.len);
+    }
+  }
+  SEXP call = PROTECT(Rf_lang2(we->fn, arg));
+  Rf_eval(call, R_GlobalEnv);
+  UNPROTECT(2);
+}
+
+static void ws_event(SEXP fn, int ev, void *ev_data) {
+  ws_event_t we = {fn, ev, ev_data};
+  R_ToplevelExec(handle_ws_event, &we);  // R prints the error, if any
+}
+
 void ev_handler(struct mg_connection *c, int ev, void *ev_data) {
+  server_t *srv = (server_t *) c->fn_data;
+  const websocket_t *ws = &srv->app.websocket;
+
+  // only upgraded connections get these, which needs ws->path set
+  if (ev == MG_EV_WS_OPEN) {
+    ws_event(ws->on_open, ev, ev_data);
+    return;
+  }
+  if (ev == MG_EV_WS_MSG) {
+    ws_event(ws->on_message, ev, ev_data);
+    return;
+  }
   if (ev != MG_EV_HTTP_MSG) {
     return;
   }
 
-  server_t *srv = (server_t *) c->fn_data;
   struct mg_http_message *hm = (struct mg_http_message *) ev_data;
+
+  if (ws->path != NULL && mg_match(hm->uri, mg_str(ws->path), NULL)) {
+    mg_ws_upgrade(c, hm, NULL);  // fires MG_EV_WS_OPEN on success
+    return;
+  }
 
   // mg_match writes one entry per * plus a terminator
   struct mg_str caps[MAX_PARAMS + 1];

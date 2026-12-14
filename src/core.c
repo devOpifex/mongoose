@@ -2,10 +2,11 @@
 #include "handler.h"
 #include <R.h>
 
-// built in run() from the R S7 object: list(routes, static)
+// built in run() from the R S7 object: list(routes, static, websocket)
 static app_t app_from_sexp(SEXP x) {
   SEXP routes = VECTOR_ELT(x, 0);
   SEXP statics = VECTOR_ELT(x, 1);
+  SEXP ws = VECTOR_ELT(x, 2);
   SEXP methods = VECTOR_ELT(routes, 0);
   SEXP paths = VECTOR_ELT(routes, 1);
   SEXP handlers = VECTOR_ELT(routes, 2);
@@ -22,6 +23,12 @@ static app_t app_from_sexp(SEXP x) {
   if (Rf_length(statics) == 2) {
     app.static_files.root_dir = CHAR(STRING_ELT(VECTOR_ELT(statics, 0), 0));
     app.static_files.target = CHAR(STRING_ELT(VECTOR_ELT(statics, 1), 0));
+  }
+  // list(path, on_open, on_message); kept alive by the extptr's protected app
+  if (Rf_length(ws) == 3) {
+    app.websocket.path = CHAR(STRING_ELT(VECTOR_ELT(ws, 0), 0));
+    app.websocket.on_open = VECTOR_ELT(ws, 1);
+    app.websocket.on_message = VECTOR_ELT(ws, 2);
   }
   return app;
 }

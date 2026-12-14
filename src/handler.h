@@ -22,11 +22,18 @@ typedef struct {
   const char *target;    // mg_match pattern, e.g. "/static/#"
 } static_t;
 
+typedef struct {
+  const char *path;  // upgrade path, e.g. "/ws"
+  SEXP on_open;      // R function(req)
+  SEXP on_message;   // R function(msg)
+} websocket_t;
+
 // The C-side app: only what mongoose needs from the R App
 typedef struct {
   route_t *routes;
   int n_routes;
   static_t static_files;  // root_dir NULL when no static() was set
+  websocket_t websocket;  // path NULL when no websocket() was set
 } app_t;
 
 typedef struct {
