@@ -52,5 +52,6 @@ typedef struct {
 
 void ev_handler(struct mg_connection *c, int ev, void *ev_data);
 int has_deferred(server_t *srv);
+SEXP mkstr(struct mg_str s);
 
 #endif

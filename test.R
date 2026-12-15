@@ -12,6 +12,34 @@ routes <- Routes() |>
   get("/quick", \(req) Response("Instant")) |>
   get("/hello", \(req) Response("Hello from R!")) |>
   post("/echo", \(req) Response(req$body)) |>
+  # html form (htmltools) that posts multipart/form-data to /multipart
+  get("/form", \(req) {
+    page <- htmltools::tags$html(
+      htmltools::tags$body(
+        htmltools::tags$h1("Upload"),
+        htmltools::tags$form(
+          action = "/multipart",
+          method = "post",
+          enctype = "multipart/form-data",
+          htmltools::tags$label("Name", htmltools::tags$input(type = "text", name = "name")),
+          htmltools::tags$br(),
+          htmltools::tags$label("File", htmltools::tags$input(type = "file", name = "file")),
+          htmltools::tags$br(),
+          htmltools::tags$button(type = "submit", "Send")
+        )
+      )
+    )
+    Response(
+      paste0("<!DOCTYPE html>\n", as.character(page)),
+      headers = c("Content-Type" = "text/html; charset=utf-8")
+    )
+  }) |>
+  post("/multipart", \(req) {
+    Response(paste(capture.output(str(parse_multipart(req))), collapse = "\n"))
+  }) |>
+  post("/urlencoded", \(req) {
+    Response(paste(capture.output(str(parse_urlencoded(req))), collapse = "\n"))
+  }) |>
   get("/whoami", \(req) {
     Response(paste("You sent", req$method, req$path, "with query", req$query))
   }) |>

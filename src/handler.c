@@ -27,7 +27,7 @@ static const route_t *find_route(const app_t *app, struct mg_http_message *hm,
 }
 
 // Protect the CHARSXP before ScalarString allocates
-static SEXP mkstr(struct mg_str s) {
+SEXP mkstr(struct mg_str s) {
   SEXP ch = PROTECT(Rf_mkCharLenCE(s.buf, (int) s.len, CE_UTF8));
   SEXP out = Rf_ScalarString(ch);
   UNPROTECT(1);
