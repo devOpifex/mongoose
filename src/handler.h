@@ -14,7 +14,7 @@ typedef struct {
   const char *method;  // "GET", ..., or "ALL"
   const char *path;    // mg_match pattern, each :param turned into *
   int n_params;        // number of :params, counted in R
-  SEXP handler;        // R function
+  SEXP handler;        // R function(server, id, req), from wrap_handler
 } route_t;
 
 typedef struct {
@@ -45,6 +45,12 @@ typedef struct {
   int stopping;  // set while mg_mgr_free closes everything: no R callbacks
 } server_t;
 
+// Flags in c->data[0] of an HTTP connection whose reply waits on a promise.
+// mongoose only uses the end of c->data (static file sizes) for routes' conns.
+#define CONN_DEFERRED 1  // reply pending: http_reply_ sends it
+#define CONN_CLOSE 2     // client sent Connection: close, drain after reply
+
 void ev_handler(struct mg_connection *c, int ev, void *ev_data);
+int has_deferred(server_t *srv);
 
 #endif

@@ -1,6 +1,6 @@
 #' Response
 #'
-#' What every route handler returns.
+#' What every route handler returns, directly or as a promise.
 #'
 #' @param body `character` string or `raw` vector. A string is sent as UTF-8.
 #' @param status `integer` HTTP status code.
@@ -67,19 +67,51 @@ Response := S7::new_class(
   }
 )
 
+# C calls each handler as fn(server, id, req). A Response is sent at once.
+# A promise (anything promises::is.promising(), e.g. a mirai or a
+# coro::async() result) must resolve to a Response: wrap_handler returns NULL
+# so C sends nothing yet, and sends the reply with http_reply_ once it settles.
 wrap_handler <- function(handler, params = character()) {
   force(handler)
   force(params)
 
-  function(req) {
+  function(server, id, req) {
     names(req$headers) <- tolower(names(req$headers))
     # C sends the :param values in path order; name them, e.g. req$params$id
     names(req$params) <- params
     req$params <- as.list(req$params)
     res <- handler(req)
-    if (!S7::S7_inherits(res, Response)) {
-      stop("handler must return a <Response>")
+    if (S7::S7_inherits(res, Response)) {
+      return(res)
     }
-    res
+    if (!is_promising(res)) {
+      stop("handler must return a <Response> or a promise of one")
+    }
+
+    promises::then(
+      promises::as.promise(res),
+      onFulfilled = function(res) {
+        if (!S7::S7_inherits(res, Response)) {
+          stop("handler's promise must resolve to a <Response>")
+        }
+        .Call(http_reply_, server, id, res)
+      }
+    ) |>
+      promises::catch(function(e) {
+        # we are going to need proper logging eventually
+        cat("Error in handler: ", conditionMessage(e), "\n", file = stderr())
+        .Call(
+          http_reply_,
+          server,
+          id,
+          Response("Internal server error\n", 500L)
+        )
+      })
+    NULL
   }
+}
+
+# promises is only needed when a handler returns something async
+is_promising <- function(x) {
+  requireNamespace("promises", quietly = TRUE) && promises::is.promising(x)
 }

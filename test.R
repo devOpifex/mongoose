@@ -1,36 +1,20 @@
-# Manual test server.
-#
-#   Rscript test.R            (or source("test.R") from an R session)
-#   Ctrl+C stops the server.
-#
-#   curl localhost:3000/hello
-#   curl -X POST -d 'hi there' localhost:3000/echo
-#   curl -i localhost:3000/json
-#   curl -i localhost:3000/cookies         # two Set-Cookie headers
-#   curl -i localhost:3000/empty           # 204, no Content-Type
-#   curl -i localhost:3000/redirect        # 301 to /hello
-#   curl localhost:3000/users/42
-#   curl -i localhost:3000/error
-#   curl -i localhost:3000/not-response    # 500: handler returned a string
-#   curl -i localhost:3000/nope            # 404
-#   curl -i localhost:3000/static/app.css  # dev/www/static/app.css
-#   curl -i localhost:3000/static/         # dev/www/static/index.html
-#   websocat ws://localhost:3000/ws        # type a line: echoed back
-#
-# The step comments say from which step of PLAN.md each route works.
-
 pkgload::load_all(quiet = TRUE)
 
+mirai::daemons(4L)
+
 routes <- Routes() |>
-  # step 3: plain string -> 200 text/plain
+  get("/slow", \(req) {
+    mirai::mirai({
+      Sys.sleep(5L)
+      mongoose::Response("5 seconds")
+    })
+  }) |>
+  get("/quick", \(req) Response("Instant")) |>
   get("/hello", \(req) Response("Hello from R!")) |>
-  # step 4: request body echoed back
   post("/echo", \(req) Response(req$body)) |>
-  # step 4: request details
   get("/whoami", \(req) {
     Response(paste("You sent", req$method, req$path, "with query", req$query))
   }) |>
-  # step 5: custom status + headers
   get("/json", \(req) {
     Response(
       '{"ok":true}',
@@ -66,6 +50,10 @@ app <- App(routes = routes) |>
     on_open = \(ws, req) message("websocket ", ws@id, " open on ", req$path),
     on_message = \(ws, msg) send(ws, msg), # echo
     on_close = \(ws) message("websocket ", ws@id, " closed")
-  )
+  ) |>
+  on_stop(\() {
+    cat("Cleaning up\n")
+    mirai::daemons(0L)
+  })
 
 run(app, port = 3000L)

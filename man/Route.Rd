@@ -11,7 +11,9 @@ Route(path = character(0), method = character(0), handler = function() NULL)
 
 \item{method}{\code{character} method}
 
-\item{handler}{\code{function} handler}
+\item{handler}{\code{function} taking the request, returning a \link{Response} or a
+promise of one: anything \code{\link[promises:is.promising]{promises::is.promising()}} accepts, such as a
+\code{mirai::mirai()} or a \code{coro::async()} function's result.}
 }
 \description{
 Route

@@ -2,7 +2,9 @@
 #'
 #' @param path `character` path
 #' @param method `character` method
-#' @param handler `function` handler
+#' @param handler `function` taking the request, returning a [Response] or a
+#'   promise of one: anything [promises::is.promising()] accepts, such as a
+#'   `mirai::mirai()` or a `coro::async()` function's result.
 #'
 #' @export
 Route := S7::new_class(

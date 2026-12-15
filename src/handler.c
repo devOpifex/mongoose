@@ -107,24 +107,10 @@ static void send_response(struct mg_connection *c, int status, SEXP headers,
   c->is_resp = 0;  // response complete: mongoose may parse the next request
 }
 
-typedef struct {
-  struct mg_connection *c;
-  struct mg_http_message *hm;
-  const route_t *route;
-  const struct mg_str *caps;
-} request_t;
-
-// Runs under R_ToplevelExec: an R error (or interrupt) anywhere in here
-// lands back in ev_handler as FALSE instead of jumping out of mongoose.
-// send_response is the last call, so a reply is never sent twice.
-static void handle_request(void *data) {
-  request_t *rq = (request_t *) data;
-
-  // The R wrapper (wrap_handler) guarantees a Response: its S7 properties are
-  // attributes, checked by the class validator. Re-check the types C relies on.
-  SEXP req = PROTECT(build_request(rq->hm, rq->caps, rq->route->n_params));
-  SEXP call = PROTECT(Rf_lang2(rq->route->handler, req));
-  SEXP res = PROTECT(Rf_eval(call, R_GlobalEnv));
+// Validate an R Response and send it. The R wrapper (wrap_handler) guarantees
+// a Response: its S7 properties are attributes, checked by the class
+// validator. Re-check the types C relies on; Rf_error if they are wrong.
+static void send_r_response(struct mg_connection *c, SEXP res) {
   SEXP status = Rf_getAttrib(res, Rf_install("status"));
   SEXP headers = Rf_getAttrib(res, Rf_install("headers"));
   SEXP body = Rf_getAttrib(res, Rf_install("body"));
@@ -148,8 +134,70 @@ static void handle_request(void *data) {
     buf = RAW(body);
     len = (size_t) XLENGTH(body);
   }
-  send_response(rq->c, INTEGER(status)[0], headers, buf, len);
-  UNPROTECT(3);
+  send_response(c, INTEGER(status)[0], headers, buf, len);
+}
+
+typedef struct {
+  server_t *srv;
+  struct mg_connection *c;
+  struct mg_http_message *hm;
+  const route_t *route;
+  const struct mg_str *caps;
+} request_t;
+
+// Runs under R_ToplevelExec: an R error (or interrupt) anywhere in here
+// lands back in ev_handler as FALSE instead of jumping out of mongoose.
+// send_r_response is the last call, so a reply is never sent twice.
+static void handle_request(void *data) {
+  request_t *rq = (request_t *) data;
+  struct mg_connection *c = rq->c;
+
+  SEXP req = PROTECT(build_request(rq->hm, rq->caps, rq->route->n_params));
+  SEXP id = PROTECT(Rf_ScalarReal((double) c->id));
+  SEXP call = PROTECT(Rf_lang4(rq->route->handler, rq->srv->self, id, req));
+  SEXP res = PROTECT(Rf_eval(call, R_GlobalEnv));
+
+  if (Rf_isNull(res)) {
+    // The handler returned a promise: wrap_handler replies later via
+    // http_reply_. c->is_resp stays set, so mongoose holds any pipelined
+    // request until then. hm is gone by then: note Connection: close now.
+    struct mg_str *cc = mg_http_get_header(rq->hm, "Connection");
+    c->data[0] = CONN_DEFERRED;
+    if (cc != NULL && mg_strcasecmp(*cc, mg_str("close")) == 0) {
+      c->data[0] |= CONN_CLOSE;
+    }
+  } else {
+    send_r_response(c, res);
+  }
+  UNPROTECT(4);
+}
+
+// Send the deferred reply of connection `id`: res is a Response. TRUE if
+// sent, FALSE if the client left in the meantime.
+SEXP http_reply_(SEXP ptr, SEXP id, SEXP res) {
+  server_t *srv = (server_t *) R_ExternalPtrAddr(ptr);
+  if (srv == NULL) {
+    return Rf_ScalarLogical(FALSE);  // server stopped while waiting
+  }
+  unsigned long want = (unsigned long) Rf_asReal(id);
+  for (struct mg_connection *c = srv->mgr.conns; c != NULL; c = c->next) {
+    if (c->id != want || c->is_closing || !(c->data[0] & CONN_DEFERRED)) {
+      continue;
+    }
+    send_r_response(c, res);
+    if (c->data[0] & CONN_CLOSE) c->is_draining = 1;
+    c->data[0] = 0;
+    return Rf_ScalarLogical(TRUE);
+  }
+  return Rf_ScalarLogical(FALSE);
+}
+
+// Is any reply still waiting on a promise?
+int has_deferred(server_t *srv) {
+  for (struct mg_connection *c = srv->mgr.conns; c != NULL; c = c->next) {
+    if (c->data[0] & CONN_DEFERRED) return 1;
+  }
+  return 0;
 }
 
 typedef struct {
@@ -236,7 +284,7 @@ void ev_handler(struct mg_connection *c, int ev, void *ev_data) {
     return;
   }
 
-  request_t rq = {c, hm, route, caps};
+  request_t rq = {srv, c, hm, route, caps};
   if (!R_ToplevelExec(handle_request, &rq)) {
     mg_http_reply(c, 500, "", "Internal server error\n");
   }

@@ -4,7 +4,12 @@
 \alias{App}
 \title{Application}
 \usage{
-App(routes = Routes(), static = list(), websocket = list())
+App(
+  routes = Routes(),
+  static = list(),
+  websocket = list(),
+  on_stop = function() NULL
+)
 }
 \arguments{
 \item{routes}{\link{Routes} of routes}
@@ -12,6 +17,8 @@ App(routes = Routes(), static = list(), websocket = list())
 \item{static}{\code{list} set by \code{\link[=static]{static()}}}
 
 \item{websocket}{\code{list} set by \code{\link[=websocket]{websocket()}}}
+
+\item{on_stop}{\code{function} set by \code{\link[=on_stop]{on_stop()}}}
 }
 \description{
 Application

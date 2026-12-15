@@ -20,10 +20,20 @@ S7::method(run, App) <- function(x, host = "127.0.0.1", port = 8000L) {
     )
   )
   on.exit(.Call(stop_, mgr), add = TRUE)
+  # added after stop_, so it runs once the port is free
+  on.exit(x@on_stop(), add = TRUE)
 
-  message("Listening on ", url)
+  cat("Listening on ", url, "\n")
+  # the loop keeps R busy, so later never runs its callbacks on its own:
+  # run them each turn, this is where promise handlers send their replies
+  run_later <- if (requireNamespace("later", quietly = TRUE)) {
+    function() later::run_now(0)
+  } else {
+    function() invisible()
+  }
   repeat {
     .Call(poll_, mgr, 100L)
+    run_later()
   }
 }
 

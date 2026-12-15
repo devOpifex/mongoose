@@ -17,5 +17,5 @@ and \code{body} is not empty, it defaults to \verb{text/plain; charset=utf-8} fo
 string and \code{application/octet-stream} for a \code{raw} vector.}
 }
 \description{
-What every route handler returns.
+What every route handler returns, directly or as a promise.
 }

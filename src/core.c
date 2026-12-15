@@ -87,7 +87,11 @@ SEXP poll_(SEXP ptr, SEXP ms) {
   if (srv == NULL) {
     Rf_error("server is stopped");
   }
-  mg_mgr_poll(&srv->mgr, Rf_asInteger(ms));
+  // A pending reply is sent from R (a promise callback, run by later after
+  // this returns): wait less on sockets so it goes out sooner.
+  int wait = Rf_asInteger(ms);
+  if (has_deferred(srv) && wait > 5) wait = 5;
+  mg_mgr_poll(&srv->mgr, wait);
   // R only checks for Ctrl+C every ~1000 evaluations (~100s at 100ms/poll).
   // safe to jump from here: nothing is held, and run()'s on.exit calls stop_.
   R_CheckUserInterrupt();
