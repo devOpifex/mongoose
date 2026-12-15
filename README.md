@@ -105,9 +105,9 @@ one. It returns `FALSE` if the client is gone.
 ```r
 app <- App(routes = routes) |>
   websocket(
-    on_open = \(ws, req) message("websocket ", ws@id, " open on ", req$path),
-    on_message = \(ws, msg) send(ws, msg), # echo
-    on_close = \(ws) message("websocket ", ws@id, " closed")
+    on_open = \(ws, req) cat("client", ws@id, "connected on", req$path, "\n"),
+    on_message = \(ws, msg) send(ws, msg), # echo the message back
+    on_close = \(ws) cat("client", ws@id, "disconnected\n")
   )
 ```
 
