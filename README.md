@@ -46,6 +46,16 @@ run(app, port = 3000L)
 
 `run()` blocks until you press Ctrl+C.
 
+## Requests
+
+A handler gets the request as a `list`:
+
+- `method`, `path` and `query` are strings.
+- `headers` is a named `character` vector, names lowercased.
+- `body` is a `raw` vector, as sent: it may be binary. Use `rawToChar()` for
+  text, e.g. `jsonlite::fromJSON(rawToChar(req$body))`.
+- `params` is a `list` of the path's `:param` values, e.g. `req$params$id`.
+
 ## Responses
 
 Every handler takes the request and returns a `Response`:

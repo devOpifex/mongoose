@@ -13,7 +13,10 @@ Route(path = character(0), method = character(0), handler = function() NULL)
 
 \item{handler}{\code{function} taking the request, returning a \link{Response} or a
 promise of one: anything \code{\link[promises:is.promising]{promises::is.promising()}} accepts, such as a
-\code{mirai::mirai()} or a \code{coro::async()} function's result.}
+\code{mirai::mirai()} or a \code{coro::async()} function's result. The request is
+a \code{list} with \code{method}, \code{path}, \code{query}, \code{headers} (named \code{character},
+lowercase names), \code{body} (a \code{raw} vector: use \code{rawToChar()} for text) and
+\code{params} (a \code{list} of the path's \verb{:param} values).}
 }
 \description{
 Route

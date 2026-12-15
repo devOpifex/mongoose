@@ -13,7 +13,7 @@ websocket(x, on_message, on_open = noop, on_close = noop, path = "/ws", ...)
 \code{character} string for text frames, a \code{raw} vector for binary frames.}
 
 \item{on_open}{\verb{function(ws, req)} called with the upgrade request: a \code{list}
-with \code{method}, \code{path}, \code{query}, \code{headers} (names as sent) and \code{body}.}
+with \code{method}, \code{path}, \code{query}, \code{headers} (names as sent) and \code{body} (\code{raw}).}
 
 \item{on_close}{\verb{function(ws)} called when the client disconnects. Not
 called when the server itself stops.}

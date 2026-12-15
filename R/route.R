@@ -4,7 +4,10 @@
 #' @param method `character` method
 #' @param handler `function` taking the request, returning a [Response] or a
 #'   promise of one: anything [promises::is.promising()] accepts, such as a
-#'   `mirai::mirai()` or a `coro::async()` function's result.
+#'   `mirai::mirai()` or a `coro::async()` function's result. The request is
+#'   a `list` with `method`, `path`, `query`, `headers` (named `character`,
+#'   lowercase names), `body` (a `raw` vector: use `rawToChar()` for text) and
+#'   `params` (a `list` of the path's `:param` values).
 #'
 #' @export
 Route := S7::new_class(

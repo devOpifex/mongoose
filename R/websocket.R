@@ -7,7 +7,7 @@
 #' @param on_message `function(ws, msg)` called with each message: a
 #'   `character` string for text frames, a `raw` vector for binary frames.
 #' @param on_open `function(ws, req)` called with the upgrade request: a `list`
-#'   with `method`, `path`, `query`, `headers` (names as sent) and `body`.
+#'   with `method`, `path`, `query`, `headers` (names as sent) and `body` (`raw`).
 #' @param on_close `function(ws)` called when the client disconnects. Not
 #'   called when the server itself stops.
 #' @param path `character` path to upgrade, e.g. `"/ws"`.

@@ -34,8 +34,10 @@ static SEXP mkstr(struct mg_str s) {
   return out;
 }
 
-// req = list(method, path, query, headers = named chr, body, params = chr);
+// req = list(method, path, query, headers = named chr, body = raw, params = chr);
 // params are unnamed here, wrap_handler names them in R
+// body is raw, not a string: it may hold NUL bytes (which mkCharLenCE errors
+// on) or bytes that are not UTF-8 (uploads, protobuf, gzip, ...)
 static SEXP build_request(struct mg_http_message *hm, const struct mg_str *caps,
                           int n_params) {
   SEXP params = PROTECT(Rf_allocVector(STRSXP, n_params));
@@ -63,7 +65,10 @@ static SEXP build_request(struct mg_http_message *hm, const struct mg_str *caps,
   SET_VECTOR_ELT(req, 1, mkstr(hm->uri));
   SET_VECTOR_ELT(req, 2, mkstr(hm->query));
   SET_VECTOR_ELT(req, 3, hvals);
-  SET_VECTOR_ELT(req, 4, mkstr(hm->body));
+  SEXP body = PROTECT(Rf_allocVector(RAWSXP, (R_xlen_t) hm->body.len));
+  if (hm->body.len > 0) memcpy(RAW(body), hm->body.buf, hm->body.len);
+  SET_VECTOR_ELT(req, 4, body);
+  UNPROTECT(1);
   SET_VECTOR_ELT(req, 5, params);
   UNPROTECT(4);
   return req;
