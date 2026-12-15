@@ -1,4 +1,5 @@
 pkgload::load_all(quiet = TRUE)
+library(htmltools)
 
 mirai::daemons(4L)
 
@@ -12,30 +13,45 @@ routes <- Routes() |>
   get("/quick", \(req) Response("Instant")) |>
   get("/hello", \(req) Response("Hello from R!")) |>
   post("/echo", \(req) Response(req$body)) |>
-  # html form (htmltools) that posts multipart/form-data to /multipart
+  # htmltools: tags are rendered by Response(), and a full document gets its
+  # htmlDependencies in <head> (here app.css, inlined)
   get("/form", \(req) {
-    page <- htmltools::tags$html(
-      htmltools::tags$body(
-        htmltools::tags$h1("Upload"),
-        htmltools::tags$form(
-          action = "/multipart",
-          method = "post",
-          enctype = "multipart/form-data",
-          htmltools::tags$label("Name", htmltools::tags$input(type = "text", name = "name")),
-          htmltools::tags$br(),
-          htmltools::tags$label("File", htmltools::tags$input(type = "file", name = "file")),
-          htmltools::tags$br(),
-          htmltools::tags$button(type = "submit", "Send")
+    css <- htmlDependency(
+      "app",
+      "1.0.0",
+      src = c(file = normalizePath("dev/www/static")),
+      stylesheet = "app.css"
+    )
+    Response(
+      tags$html(
+        tags$body(
+          css,
+          tags$h1("Upload"),
+          tags$form(
+            action = "/multipart",
+            method = "post",
+            enctype = "multipart/form-data",
+            tags$label("Name", tags$input(type = "text", name = "name")),
+            tags$br(),
+            tags$label("File", tags$input(type = "file", name = "file")),
+            tags$br(),
+            tags$button(type = "submit", "Send")
+          ),
+          tags$h1("No file"),
+          tags$form(
+            action = "/urlencoded",
+            method = "post",
+            tags$label("Name", tags$input(type = "text", name = "name")),
+            tags$br(),
+            tags$button(type = "submit", "Send")
+          )
         )
       )
     )
-    Response(
-      paste0("<!DOCTYPE html>\n", as.character(page)),
-      headers = c("Content-Type" = "text/html; charset=utf-8")
-    )
   }) |>
   post("/multipart", \(req) {
-    Response(paste(capture.output(str(parse_multipart(req))), collapse = "\n"))
+    form <- parse_multipart(req)
+    Response(tags$pre(paste(capture.output(str(form)), collapse = "\n")))
   }) |>
   post("/urlencoded", \(req) {
     Response(paste(capture.output(str(parse_urlencoded(req))), collapse = "\n"))

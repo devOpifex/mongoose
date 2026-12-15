@@ -64,13 +64,15 @@ Every handler takes the request and returns a `Response`:
 Response(body = raw(), status = 200L, headers = character())
 ```
 
-- `body` is a single string, sent as UTF-8, or a `raw` vector.
+- `body` is a single string, sent as UTF-8, a `raw` vector, or
+  [htmltools](https://rstudio.github.io/htmltools/) tags (see below).
 - `status` is an HTTP status code between 100 and 599.
 - `headers` is a named `character` vector. Repeat a name to send a header more
   than once.
 
 When `headers` has no `Content-Type` and `body` is not empty, it defaults to
-`text/plain; charset=utf-8` for a string and `application/octet-stream` for a
+`text/html; charset=utf-8` for htmltools tags, `text/plain; charset=utf-8` for
+a string and `application/octet-stream` for a
 `raw` vector. The server always sets `Content-Length`, so `headers` may not.
 
 ```r
@@ -87,6 +89,44 @@ routes <- Routes() |>
 
 A handler that errors, or returns anything other than a `Response`, gets a
 `500 Internal Server Error`; the server keeps running.
+
+### HTML
+
+`Response()` renders htmltools tags (`tags$...`, `tagList()`, `HTML()`)
+itself: do not use `as.character()`, it drops their `htmlDependencies`. A full
+document, one with an `<html>` tag, gets its dependencies in `<head>`: local
+scripts and stylesheets are inlined, remote ones linked. A fragment is
+rendered without them.
+
+A form that uploads a file, read back with `parse_multipart()`
+(`parse_urlencoded()` reads a form sent without `enctype`):
+
+```r
+library(htmltools)
+
+routes <- Routes() |>
+  get("/form", \(req) {
+    Response(
+      tags$html(
+        tags$body(
+          tags$form(
+            action = "/upload",
+            method = "post",
+            enctype = "multipart/form-data",
+            tags$input(type = "text", name = "name"),
+            tags$input(type = "file", name = "file"),
+            tags$button(type = "submit", "Send")
+          )
+        )
+      )
+    )
+  }) |>
+  post("/upload", \(req) {
+    form <- parse_multipart(req)
+    # form$name is a string, form$file a list with filename and data (raw)
+    Response(tags$p("Got", form$file$filename, "from", form$name))
+  })
+```
 
 ## Static files
 

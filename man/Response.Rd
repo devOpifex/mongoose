@@ -7,14 +7,18 @@
 Response(body = raw(), status = 200L, headers = character())
 }
 \arguments{
-\item{body}{\code{character} string or \code{raw} vector. A string is sent as UTF-8.}
+\item{body}{\code{character} string, \code{raw} vector, or htmltools tags
+(\link[htmltools:tags]{htmltools::tags}, \code{\link[htmltools:tagList]{htmltools::tagList()}}, \code{\link[htmltools:HTML]{htmltools::HTML()}}). A
+string is sent as UTF-8. Tags are rendered to HTML; a full document (with
+an \verb{<html>} tag) gets its \code{htmlDependencies} written into its \verb{<head>}.}
 
 \item{status}{\code{integer} HTTP status code.}
 
 \item{headers}{Named \code{character} vector of response headers.
 \code{Content-Length} is set by the server. When \code{Content-Type} is not given
-and \code{body} is not empty, it defaults to \verb{text/plain; charset=utf-8} for a
-string and \code{application/octet-stream} for a \code{raw} vector.}
+and \code{body} is not empty, it defaults to \verb{text/html; charset=utf-8} for
+htmltools tags, \verb{text/plain; charset=utf-8} for a string and
+\code{application/octet-stream} for a \code{raw} vector.}
 }
 \description{
 What every route handler returns, directly or as a promise.
