@@ -73,19 +73,54 @@ Response := S7::new_class(
     NULL
   }
 )
-# C calls each handler as fn(server, id, req). A Response is sent at once.
+# C calls each handler as fn(server, id, req), after the app's middleware
+# (see middleware()). A Response is sent at once.
 # A promise (anything promises::is.promising(), e.g. a mirai or a
 # coro::async() result) must resolve to a Response: wrap_handler returns NULL
 # so C sends nothing yet, and sends the reply with http_reply_ once it settles.
-wrap_handler <- function(handler, params = character()) {
+wrap_handler <- function(handler, params = character(), middleware = list()) {
   force(handler)
   force(params)
+  force(middleware)
+  # Run middleware i onwards, then the handler: a Response or a promise of one
+  step <- function(i, req) {
+    while (i <= length(middleware)) {
+      mw <- middleware[[i]]
+      if (matches_prefix(req$path, mw$path)) {
+        return(proceed(mw$fn(req), i, req))
+      }
+      i <- i + 1L
+    }
+    handler(req)
+  }
+  # What middleware i returned decides what runs next
+  proceed <- function(out, i, req) {
+    if (S7::S7_inherits(out, Response)) {
+      return(out)
+    }
+    if (is.null(out)) {
+      return(step(i + 1L, req))
+    }
+    if (is_promising(out)) {
+      return(promises::then(
+        promises::as.promise(out),
+        onFulfilled = function(o) proceed(o, i, req)
+      ))
+    }
+    if (is.list(out)) {
+      return(step(i + 1L, out))
+    }
+    stop(
+      "middleware must return a <Response>, NULL, the request ",
+      "or a promise of one"
+    )
+  }
   function(server, id, req) {
     names(req$headers) <- tolower(names(req$headers))
     # C sends the :param values in path order; name them, e.g. req$params$id
     names(req$params) <- params
     req$params <- as.list(req$params)
-    res <- handler(req)
+    res <- step(1L, req)
     if (S7::S7_inherits(res, Response)) {
       return(res)
     }

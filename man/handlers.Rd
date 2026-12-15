@@ -2,37 +2,43 @@
 % Please edit documentation in R/route.R
 \name{handlers}
 \alias{handlers}
-\alias{get}
-\alias{post}
-\alias{put}
-\alias{delete}
-\alias{patch}
-\alias{head}
-\alias{options}
-\alias{all}
+\alias{GET}
+\alias{POST}
+\alias{PUT}
+\alias{DELETE}
+\alias{PATCH}
+\alias{HEAD}
+\alias{OPTIONS}
+\alias{ALL}
 \title{Handlers}
 \usage{
-get(x, ...)
+GET(x, path, handler, ...)
 
-post(x, ...)
+POST(x, path, handler, ...)
 
-put(x, ...)
+PUT(x, path, handler, ...)
 
-delete(x, ...)
+DELETE(x, path, handler, ...)
 
-patch(x, ...)
+PATCH(x, path, handler, ...)
 
-head(x, ...)
+HEAD(x, path, handler, ...)
 
-options(x, ...)
+OPTIONS(x, path, handler, ...)
 
-all(x, ...)
+ALL(x, path, handler, ...)
 }
 \arguments{
-\item{x}{A Routes object}
+\item{x}{A \link{Routes} object}
+
+\item{path}{\code{character} path, see \link{Route}}
+
+\item{handler}{\verb{function(req)}, see \link{Route}}
 
 \item{...}{Passed to methods.}
 }
 \description{
-Handlers
+Add a \link{Route} for one HTTP method; \code{ALL} matches any method. Named after
+the methods, in capitals, so they do not mask base R's \code{get()}, \code{head()},
+\code{options()} or \code{all()}.
 }

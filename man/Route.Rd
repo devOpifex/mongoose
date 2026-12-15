@@ -17,7 +17,8 @@ promise of one: anything \code{\link[promises:is.promising]{promises::is.promisi
 a \code{list} with \code{method}, \code{path}, \code{query}, \code{headers} (named \code{character},
 lowercase names), \code{body} (a \code{raw} vector: use \code{rawToChar()} for text,
 \code{\link[=parse_multipart]{parse_multipart()}} or \code{\link[=parse_urlencoded]{parse_urlencoded()}} for forms) and \code{params} (a
-\code{list} of the path's \verb{:param} values).}
+\code{list} of the path's \verb{:param} values), plus any fields \code{\link[=middleware]{middleware()}}
+middleware added.}
 }
 \description{
 Route

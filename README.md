@@ -23,21 +23,21 @@ A small web server with a few routes:
 library(mongoose)
 
 routes <- Routes() |>
-  get("/hello", \(req) Response("Hello from R!")) |>
-  post("/echo", \(req) Response(req$body)) |>
-  get("/whoami", \(req) {
+  GET("/hello", \(req) Response("Hello from R!")) |>
+  POST("/echo", \(req) Response(req$body)) |>
+  GET("/whoami", \(req) {
     Response(paste("You sent", req$method, req$path, "with query", req$query))
   }) |>
-  get("/json", \(req) {
+  GET("/json", \(req) {
     Response(
       '{"ok":true}',
       status = 201L,
       headers = c("Content-Type" = "application/json")
     )
   }) |>
-  get("/bytes", \(req) Response(as.raw(c(0x48, 0x69, 0x0a)))) |>
-  get("/users/:id", \(req) Response(paste("User", req$params$id))) |>
-  get("/error", \(req) stop("boom"))
+  GET("/bytes", \(req) Response(as.raw(c(0x48, 0x69, 0x0a)))) |>
+  GET("/users/:id", \(req) Response(paste("User", req$params$id))) |>
+  GET("/error", \(req) stop("boom"))
 
 app <- App(routes = routes)
 
@@ -77,14 +77,14 @@ a string and `application/octet-stream` for a
 
 ```r
 routes <- Routes() |>
-  get("/login", \(req) {
+  GET("/login", \(req) {
     Response(
       "Logged in",
       headers = c("Set-Cookie" = "session=abc", "Set-Cookie" = "theme=dark")
     )
   }) |>
-  get("/old", \(req) Response(status = 301L, headers = c(Location = "/new"))) |>
-  delete("/users/:id", \(req) Response(status = 204L))
+  GET("/old", \(req) Response(status = 301L, headers = c(Location = "/new"))) |>
+  DELETE("/users/:id", \(req) Response(status = 204L))
 ```
 
 A handler that errors, or returns anything other than a `Response`, gets a
@@ -105,7 +105,7 @@ A form that uploads a file, read back with `parse_multipart()`
 library(htmltools)
 
 routes <- Routes() |>
-  get("/form", \(req) {
+  GET("/form", \(req) {
     Response(
       tags$html(
         tags$body(
@@ -121,10 +121,33 @@ routes <- Routes() |>
       )
     )
   }) |>
-  post("/upload", \(req) {
+  POST("/upload", \(req) {
     form <- parse_multipart(req)
     # form$name is a string, form$file a list with filename and data (raw)
     Response(tags$p("Got", form$file$filename, "from", form$name))
+  })
+```
+
+## Middleware
+
+`middleware()` runs a handler before the routes, in the order added. It takes the
+request like any handler and returns a `Response` to answer right away,
+`NULL` to go on, or the request, changed, to go on with it (or a promise of
+any of these). `path` limits it to a prefix. Middleware only run for requests
+that match a route, not static files or 404s.
+
+```r
+app <- App(routes = routes) |>
+  middleware(\(req) {
+    cat(req$method, req$path, "\n")
+    NULL
+  }) |>
+  middleware(\(req) {
+    if (is.na(req$headers["x-token"])) Response("Unauthorized", 401L)
+  }, path = "/users") |>
+  middleware(\(req) {
+    req$user <- "alice"
+    req
   })
 ```
 

@@ -8,7 +8,8 @@
 #'   a `list` with `method`, `path`, `query`, `headers` (named `character`,
 #'   lowercase names), `body` (a `raw` vector: use `rawToChar()` for text,
 #'   [parse_multipart()] or [parse_urlencoded()] for forms) and `params` (a
-#'   `list` of the path's `:param` values).
+#'   `list` of the path's `:param` values), plus any fields [middleware()]
+#'   middleware added.
 #'
 #' @export
 Route := S7::new_class(
@@ -86,86 +87,60 @@ S7::method(add, list(Routes, Route)) <- function(x, route) {
 }
 #' Handlers
 #'
-#' @param x A Routes object
+#' Add a [Route] for one HTTP method; `ALL` matches any method. Named after
+#' the methods, in capitals, so they do not mask base R's `get()`, `head()`,
+#' `options()` or `all()`.
+#'
+#' @param x A [Routes] object
+#' @param path `character` path, see [Route]
+#' @param handler `function(req)`, see [Route]
 #' @param ... Passed to methods.
 #'
 #' @name handlers
 #' @export
-get := S7::new_generic("x")
+GET := S7::new_generic("x", function(x, path, handler, ...) S7::S7_dispatch())
 #' @rdname handlers
 #' @export
-post := S7::new_generic("x")
+POST := S7::new_generic("x", function(x, path, handler, ...) S7::S7_dispatch())
 #' @rdname handlers
 #' @export
-put := S7::new_generic("x")
+PUT := S7::new_generic("x", function(x, path, handler, ...) S7::S7_dispatch())
 #' @rdname handlers
 #' @export
-delete := S7::new_generic("x")
+DELETE := S7::new_generic("x", function(x, path, handler, ...) S7::S7_dispatch())
 #' @rdname handlers
 #' @export
-patch := S7::new_generic("x")
+PATCH := S7::new_generic("x", function(x, path, handler, ...) S7::S7_dispatch())
 #' @rdname handlers
 #' @export
-head := S7::new_generic("x")
+HEAD := S7::new_generic("x", function(x, path, handler, ...) S7::S7_dispatch())
 #' @rdname handlers
 #' @export
-options := S7::new_generic("x")
+OPTIONS := S7::new_generic("x", function(x, path, handler, ...) S7::S7_dispatch())
 #' @rdname handlers
 #' @export
-all := S7::new_generic("x")
-GET <- function(path, handler) {
-  Route(path = path, method = "GET", handler = handler)
+ALL := S7::new_generic("x", function(x, path, handler, ...) S7::S7_dispatch())
+S7::method(GET, Routes) <- function(x, path, handler) {
+  add(x, Route(path = path, method = "GET", handler = handler))
 }
-POST <- function(path, handler) {
-  Route(path = path, method = "POST", handler = handler)
+S7::method(POST, Routes) <- function(x, path, handler) {
+  add(x, Route(path = path, method = "POST", handler = handler))
 }
-PUT <- function(path, handler) {
-  Route(path = path, method = "PUT", handler = handler)
+S7::method(PUT, Routes) <- function(x, path, handler) {
+  add(x, Route(path = path, method = "PUT", handler = handler))
 }
-DELETE <- function(path, handler) {
-  Route(path = path, method = "DELETE", handler = handler)
+S7::method(DELETE, Routes) <- function(x, path, handler) {
+  add(x, Route(path = path, method = "DELETE", handler = handler))
 }
-PATCH <- function(path, handler) {
-  Route(path = path, method = "PATCH", handler = handler)
+S7::method(PATCH, Routes) <- function(x, path, handler) {
+  add(x, Route(path = path, method = "PATCH", handler = handler))
 }
-HEAD <- function(path, handler) {
-  Route(path = path, method = "HEAD", handler = handler)
+S7::method(HEAD, Routes) <- function(x, path, handler) {
+  add(x, Route(path = path, method = "HEAD", handler = handler))
 }
-OPTIONS <- function(path, handler) {
-  Route(path = path, method = "OPTIONS", handler = handler)
+S7::method(OPTIONS, Routes) <- function(x, path, handler) {
+  add(x, Route(path = path, method = "OPTIONS", handler = handler))
 }
-ALL <- function(path, handler) {
-  Route(path = path, method = "ALL", handler = handler)
-}
-S7::method(get, Routes) <- function(x, path, handler) {
-  x@routes <- append(x@routes, GET(path, handler))
-  x
-}
-S7::method(post, Routes) <- function(x, path, handler) {
-  x@routes <- append(x@routes, POST(path, handler))
-  x
-}
-S7::method(put, Routes) <- function(x, path, handler) {
-  x@routes <- append(x@routes, PUT(path, handler))
-  x
-}
-S7::method(delete, Routes) <- function(x, path, handler) {
-  x@routes <- append(x@routes, DELETE(path, handler))
-  x
-}
-S7::method(patch, Routes) <- function(x, path, handler) {
-  x@routes <- append(x@routes, PATCH(path, handler))
-  x
-}
-S7::method(head, Routes) <- function(x, path, handler) {
-  x@routes <- append(x@routes, HEAD(path, handler))
-  x
-}
-S7::method(options, Routes) <- function(x, path, handler) {
-  x@routes <- append(x@routes, OPTIONS(path, handler))
-  x
-}
-S7::method(all, Routes) <- function(x, path, handler) {
-  x@routes <- append(x@routes, ALL(path, handler))
-  x
+S7::method(ALL, Routes) <- function(x, path, handler) {
+  add(x, Route(path = path, method = "ALL", handler = handler))
 }

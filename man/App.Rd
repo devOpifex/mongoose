@@ -8,7 +8,8 @@ App(
   routes = Routes(),
   static = list(),
   websocket = list(),
-  on_stop = function() NULL
+  on_stop = function() NULL,
+  middleware = list()
 )
 }
 \arguments{
@@ -19,6 +20,8 @@ App(
 \item{websocket}{\code{list} set by \code{\link[=websocket]{websocket()}}}
 
 \item{on_stop}{\code{function} set by \code{\link[=on_stop]{on_stop()}}}
+
+\item{middleware}{\code{list} set by \code{\link[=middleware]{middleware()}}}
 }
 \description{
 Application

@@ -9,7 +9,7 @@ start_mongoose <- function(port) {
   callr::r_bg(
     function(port) {
       library(mongoose)
-      routes <- Routes() |> get("/hello", \(req) "Hello from R!")
+      routes <- Routes() |> GET("/hello", \(req) "Hello from R!")
       run(App(routes = routes), port = port)
     },
     args = list(port = port)
