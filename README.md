@@ -56,6 +56,8 @@ A handler gets the request as a `list`:
   text, e.g. `jsonlite::fromJSON(rawToChar(req$body))`.
 - `params` is a `list` of the path's `:param` values, e.g. `req$params$id`.
 
+`parse_cookies(req)` reads the `Cookie` header, see [Cookies](#cookies).
+
 ## Responses
 
 Every handler takes the request and returns a `Response`:
@@ -68,7 +70,7 @@ Response(body = raw(), status = 200L, headers = character())
   [htmltools](https://rstudio.github.io/htmltools/) tags (see below).
 - `status` is an HTTP status code between 100 and 599.
 - `headers` is a named `character` vector. Repeat a name to send a header more
-  than once.
+  than once. Use `set_cookie()` for cookies, see [Cookies](#cookies).
 
 When `headers` has no `Content-Type` and `body` is not empty, it defaults to
 `text/html; charset=utf-8` for htmltools tags, `text/plain; charset=utf-8` for
@@ -77,12 +79,6 @@ a string and `application/octet-stream` for a
 
 ```r
 routes <- Routes() |>
-  GET("/login", \(req) {
-    Response(
-      "Logged in",
-      headers = c("Set-Cookie" = "session=abc", "Set-Cookie" = "theme=dark")
-    )
-  }) |>
   GET("/old", \(req) Response(status = 301L, headers = c(Location = "/new"))) |>
   DELETE("/users/:id", \(req) Response(status = 204L))
 ```
@@ -125,6 +121,38 @@ routes <- Routes() |>
     form <- parse_multipart(req)
     # form$name is a string, form$file a list with filename and data (raw)
     Response(tags$p("Got", form$file$filename, "from", form$name))
+  })
+```
+
+## Cookies
+
+`parse_cookies(req)` returns the cookies the request sent as a named `list` of
+strings (empty when there are none), values percent-decoded.
+
+`set_cookie(response, name, value, ...)` adds a `Set-Cookie` header to a
+`Response` and returns it, so calls chain, one per cookie. The value is
+percent-encoded, so it may hold any character. Attributes are `max_age`
+(seconds; `0` deletes the cookie), `expires` (a `POSIXct` or `Date`), `path`,
+`domain`, `secure`, `http_only` and `same_site` (`"Lax"`, the default,
+`"Strict"` or `"None"`, which needs `secure = TRUE`).
+
+```r
+routes <- Routes() |>
+  GET("/login", \(req) {
+    Response("Logged in") |>
+      set_cookie("session", "abc123", path = "/", http_only = TRUE) |>
+      set_cookie("theme", "dark", max_age = 60 * 60 * 24 * 30)
+  }) |>
+  GET("/me", \(req) {
+    cookies <- parse_cookies(req)
+    if (is.null(cookies$session)) {
+      return(Response("Not logged in", 401L))
+    }
+    Response(paste("Session", cookies$session, "theme", cookies$theme))
+  }) |>
+  GET("/logout", \(req) {
+    Response("Logged out") |>
+      set_cookie("session", path = "/", max_age = 0)
   })
 ```
 

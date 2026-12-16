@@ -11,7 +11,8 @@
 #'   `Content-Length` is set by the server. When `Content-Type` is not given
 #'   and `body` is not empty, it defaults to `text/html; charset=utf-8` for
 #'   htmltools tags, `text/plain; charset=utf-8` for a string and
-#'   `application/octet-stream` for a `raw` vector.
+#'   `application/octet-stream` for a `raw` vector. Use [set_cookie()] to
+#'   add `Set-Cookie` headers.
 #'
 #' @export
 Response := S7::new_class(

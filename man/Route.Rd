@@ -15,8 +15,9 @@ Route(path = character(0), method = character(0), handler = function() NULL)
 promise of one: anything \code{\link[promises:is.promising]{promises::is.promising()}} accepts, such as a
 \code{mirai::mirai()} or a \code{coro::async()} function's result. The request is
 a \code{list} with \code{method}, \code{path}, \code{query}, \code{headers} (named \code{character},
-lowercase names), \code{body} (a \code{raw} vector: use \code{rawToChar()} for text,
-\code{\link[=parse_multipart]{parse_multipart()}} or \code{\link[=parse_urlencoded]{parse_urlencoded()}} for forms) and \code{params} (a
+lowercase names; \code{\link[=parse_cookies]{parse_cookies()}} reads the \code{cookie} one), \code{body} (a
+\code{raw} vector: use \code{rawToChar()} for text, \code{\link[=parse_multipart]{parse_multipart()}} or
+\code{\link[=parse_urlencoded]{parse_urlencoded()}} for forms) and \code{params} (a
 \code{list} of the path's \verb{:param} values), plus any fields \code{\link[=middleware]{middleware()}}
 middleware added.}
 }

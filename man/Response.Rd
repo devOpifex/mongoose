@@ -18,7 +18,8 @@ an \verb{<html>} tag) gets its \code{htmlDependencies} written into its \verb{<h
 \code{Content-Length} is set by the server. When \code{Content-Type} is not given
 and \code{body} is not empty, it defaults to \verb{text/html; charset=utf-8} for
 htmltools tags, \verb{text/plain; charset=utf-8} for a string and
-\code{application/octet-stream} for a \code{raw} vector.}
+\code{application/octet-stream} for a \code{raw} vector. Use \code{\link[=set_cookie]{set_cookie()}} to
+add \code{Set-Cookie} headers.}
 }
 \description{
 What every route handler returns, directly or as a promise.

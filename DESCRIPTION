@@ -1,16 +1,26 @@
 Package: mongoose
-Title: What the Package Does (One Line, Title Case)
-Version: 0.0.0.9000
+Title: Mongoose Web Server for R
+Version: 0.0.1.9000
 Authors@R: 
-    person("First", "Last", , "first.last@example.com", role = c("aut", "cre"))
-Description: What the package does (one paragraph).
+  c(
+    person(given = "John",
+           family = "Coene",
+           role = c("aut", "cre"),
+           email = "jcoenep@gmail.com"),
+    person(family = "Opifex",
+           role = c("cph", "fnd"),
+           email = "john@opifex.org")
+  )
+Description: Create HTTP 2.0 webservers.
 License: GPL (>= 2)
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 Depends:
   R (>= 4.4.0)
 Imports:
-  S7
+  S7,
+  stats,
+  utils
 Suggests:
   later,
   promises,
@@ -30,4 +40,5 @@ Collate:
   'run.R'
   'websocket.R'
   'form.R'
+  'cookie.R'
 Config/roxygen2/version: 8.1.1

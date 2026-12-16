@@ -70,12 +70,26 @@ routes <- Routes() |>
   GET("/bytes", \(req) Response(as.raw(c(0x48, 0x69, 0x0a)))) |>
   # step 6: path parameters
   GET("/users/:id", \(req) Response(paste("User", req$params$id))) |>
-  # repeated header names are all sent
+  # cookies: set_cookie() adds one Set-Cookie header per call
   GET("/cookies", \(req) {
-    Response(
-      "cookies set",
-      headers = c("Set-Cookie" = "a=1", "Set-Cookie" = "b=2")
-    )
+    Response("cookies set") |>
+      set_cookie("a", "1", path = "/", http_only = TRUE) |>
+      set_cookie("b", "hello world; x", max_age = 3600)
+  }) |>
+  # parse_cookies() reads them back, values decoded
+  GET("/cookies/read", \(req) {
+    Response(paste(capture.output(str(parse_cookies(req))), collapse = "\n"))
+  }) |>
+  # a counter kept in the browser: reload to see it go up
+  GET("/visits", \(req) {
+    n <- as.integer(parse_cookies(req)$visits %||% "0") + 1L
+    Response(paste("Visit number", n)) |>
+      set_cookie("visits", as.character(n), path = "/", max_age = 86400)
+  }) |>
+  # max_age = 0 deletes a cookie
+  GET("/visits/reset", \(req) {
+    Response("Counter reset") |>
+      set_cookie("visits", path = "/", max_age = 0)
   }) |>
   # empty body: no default Content-Type
   GET("/empty", \(req) Response(status = 204L)) |>
