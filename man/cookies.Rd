@@ -21,20 +21,16 @@ set_cookie(x, name, value = "", ...)
 \item{value}{\code{character} value, percent-encoded (\code{parse_cookies()}
 decodes it).}
 
-\item{...}{Passed to methods.}
-
-\item{max_age}{Seconds until the cookie expires; \code{0} deletes it.}
-
-\item{expires}{\code{POSIXct} or \code{Date} when the cookie expires.}
-
-\item{path, domain}{\code{character} scope of the cookie.}
-
-\item{secure}{Only send the cookie over HTTPS.}
-
-\item{http_only}{Hide the cookie from JavaScript.}
-
-\item{same_site}{One of \code{"Lax"} (default), \code{"Strict"} or \code{"None"}
+\item{...}{Options of the \link{Response} method:
+\describe{
+\item{\code{max_age}}{Seconds until the cookie expires; \code{0} deletes it.}
+\item{\code{expires}}{\code{POSIXct} or \code{Date} when the cookie expires.}
+\item{\code{path}, \code{domain}}{\code{character} scope of the cookie.}
+\item{\code{secure}}{Only send the cookie over HTTPS (default \code{FALSE}).}
+\item{\code{http_only}}{Hide the cookie from JavaScript (default \code{FALSE}).}
+\item{\code{same_site}}{One of \code{"Lax"} (default), \code{"Strict"} or \code{"None"}
 (requires \code{secure = TRUE}).}
+}}
 }
 \value{
 \code{parse_cookies()}: a named \code{list} of strings, one per cookie in the

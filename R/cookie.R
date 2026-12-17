@@ -10,14 +10,16 @@
 #'   ``!#$%&'*+-.^_`|~``.
 #' @param value `character` value, percent-encoded (`parse_cookies()`
 #'   decodes it).
-#' @param max_age Seconds until the cookie expires; `0` deletes it.
-#' @param expires `POSIXct` or `Date` when the cookie expires.
-#' @param path,domain `character` scope of the cookie.
-#' @param secure Only send the cookie over HTTPS.
-#' @param http_only Hide the cookie from JavaScript.
-#' @param same_site One of `"Lax"` (default), `"Strict"` or `"None"`
-#'   (requires `secure = TRUE`).
-#' @param ... Passed to methods.
+#' @param ... Options of the [Response] method:
+#'   \describe{
+#'     \item{`max_age`}{Seconds until the cookie expires; `0` deletes it.}
+#'     \item{`expires`}{`POSIXct` or `Date` when the cookie expires.}
+#'     \item{`path`, `domain`}{`character` scope of the cookie.}
+#'     \item{`secure`}{Only send the cookie over HTTPS (default `FALSE`).}
+#'     \item{`http_only`}{Hide the cookie from JavaScript (default `FALSE`).}
+#'     \item{`same_site`}{One of `"Lax"` (default), `"Strict"` or `"None"`
+#'       (requires `secure = TRUE`).}
+#'   }
 #'
 #' @return `parse_cookies()`: a named `list` of strings, one per cookie in the
 #'   order sent (`$` gives the first of a repeated name), empty when there are
@@ -69,7 +71,7 @@ cookie_decode <- function(x) {
 }
 #' @rdname cookies
 #' @export
-set_cookie := S7::new_generic(
+set_cookie :=S7::new_generic(
   "x",
   function(x, name, value = "", ...) S7::S7_dispatch()
 )
