@@ -84,10 +84,16 @@ Response := S7::new_class(
 # A promise (anything promises::is.promising(), e.g. a mirai or a
 # coro::async() result) must resolve to a Response: wrap_handler returns NULL
 # so C sends nothing yet, and sends the reply with http_reply_ once it settles.
-wrap_handler <- function(handler, params = character(), middleware = list()) {
+wrap_handler <- function(
+  handler,
+  params = character(),
+  middleware = list(),
+  topics = new.env(parent = emptyenv())
+) {
   force(handler)
   force(params)
   force(middleware)
+  force(topics)
 
   # Run middleware i onwards, then the handler: a Response or a promise of one
   step <- function(i, req) {
@@ -129,6 +135,8 @@ wrap_handler <- function(handler, params = character(), middleware = list()) {
     # C sends the :param values in path order; name them, e.g. req$params$id
     names(req$params) <- params
     req$params <- as.list(req$params)
+    # so handlers (and middleware) can publish() to websocket topics
+    req$server <- Server(ptr = server, topics = topics)
     res <- step(1L, req)
     if (S7::S7_inherits(res, Response)) {
       return(res)

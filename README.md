@@ -212,16 +212,25 @@ app <- App(routes = routes) |>
   )
 ```
 
-A `Connection` holds the client's id, so it can be kept, e.g. to broadcast:
+### Topics
+
+`subscribe(ws, topic)` adds a client to one or more topics, and
+`unsubscribe(ws, topic)` removes it. Clients are removed from all topics
+when they disconnect. `publish(x, topic, msg)` sends to every subscriber,
+the sender included, and returns how many clients it reached. `x` can be a
+`Connection`, or `req$server` in a route handler:
 
 ```r
-clients <- new.env()
+routes <- Routes() |>
+  POST("/announce", \(req) {
+    n <- publish(req$server, "chat", rawToChar(req$body))
+    Response(paste("sent to", n, "clients"))
+  })
 
 app <- App(routes = routes) |>
   websocket(
-    on_open = \(ws, req) assign(format(ws@id), ws, envir = clients),
-    on_message = \(ws, msg) for (client in as.list(clients)) send(client, msg),
-    on_close = \(ws) rm(list = format(ws@id), envir = clients)
+    on_open = \(ws, req) subscribe(ws, "chat"),
+    on_message = \(ws, msg) publish(ws, "chat", msg)
   )
 ```
 

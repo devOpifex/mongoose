@@ -9,13 +9,15 @@
 run := S7::new_generic("x")
 S7::method(run, App) <- function(x, host = "127.0.0.1", port = 8000L) {
   url <- sprintf("http://%s:%d", host, as.integer(port))
+  # topic -> connection ids, shared by every Server handle of this run
+  topics <- new.env(parent = emptyenv())
   mgr <- .Call(
     start_,
     url,
     list(
-      routes = flatten_routes(x),
+      routes = flatten_routes(x, topics),
       static = x@static,
-      websocket = wrap_websocket(x@websocket)
+      websocket = wrap_websocket(x@websocket, topics)
     )
   )
   on.exit(.Call(stop_, mgr), add = TRUE)
@@ -37,7 +39,7 @@ S7::method(run, App) <- function(x, host = "127.0.0.1", port = 8000L) {
 # Turn the App into the plain list C reads: parallel method, path and
 # n_params vectors plus a list of handlers, with :params turned into
 # mongoose * patterns
-flatten_routes <- function(app) {
+flatten_routes <- function(app, topics) {
   routes <- app@routes@routes
   middleware <- app@middleware
   list(
@@ -45,23 +47,33 @@ flatten_routes <- function(app) {
     path = vapply(routes, pattern, character(1)),
     handler = lapply(
       routes,
-      \(r) wrap_handler(r@handler, params(r), middleware)
+      \(r) wrap_handler(r@handler, params(r), middleware, topics)
     ),
     n_params = vapply(routes, \(r) length(params(r)), integer(1))
   )
 }
 # C calls each websocket callback as fn(server, id, ...): turn server and id
 # into the Connection the user's callback gets first
-wrap_websocket <- function(ws) {
+wrap_websocket <- function(ws, topics) {
   if (!length(ws)) {
     return(ws)
   }
   for (name in c("on_open", "on_message", "on_close")) {
-    ws[[name]] <- wrap_ws(ws[[name]])
+    ws[[name]] <- wrap_ws(ws[[name]], topics)
+  }
+  # unsubscribe a leaving client from every topic first, so a failing
+  # on_close cannot leave it in the registry (position 4 is kept for C)
+  on_close <- ws$on_close
+  ws$on_close <- function(server, id) {
+    drop_connection(topics, id)
+    on_close(server, id)
   }
   ws
 }
-wrap_ws <- function(fn) {
+wrap_ws <- function(fn, topics) {
   force(fn)
-  function(server, id, ...) fn(Connection(id = id, server = server), ...)
+  force(topics)
+  function(server, id, ...) {
+    fn(Connection(id = id, server = Server(ptr = server, topics = topics)), ...)
+  }
 }

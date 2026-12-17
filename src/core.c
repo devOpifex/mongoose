@@ -128,3 +128,19 @@ SEXP ws_send_(SEXP ptr, SEXP id, SEXP data) {
   }
   return Rf_ScalarLogical(FALSE);
 }
+
+// TRUE if `id` is an open websocket: subscribe() checks it so a client that
+// already left (its on_close cleanup has run) is never added to a topic.
+SEXP ws_open_(SEXP ptr, SEXP id) {
+  server_t *srv = get_server(ptr);
+  if (srv == NULL) {
+    return Rf_ScalarLogical(FALSE);
+  }
+  unsigned long want = (unsigned long) Rf_asReal(id);
+  for (struct mg_connection *c = srv->mgr.conns; c != NULL; c = c->next) {
+    if (c->id == want) {
+      return Rf_ScalarLogical(c->is_websocket && !c->is_closing);
+    }
+  }
+  return Rf_ScalarLogical(FALSE);
+}

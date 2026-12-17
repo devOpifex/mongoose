@@ -4,12 +4,12 @@
 \alias{Connection}
 \title{Websocket Connection}
 \usage{
-Connection(id = numeric(0), server = NULL)
+Connection(id = numeric(0), server = Server())
 }
 \arguments{
 \item{id}{\code{double} mongoose connection id}
 
-\item{server}{external pointer to the running server}
+\item{server}{\link{Server} the connection belongs to}
 }
 \description{
 Handle to one websocket client, passed to the \code{\link[=websocket]{websocket()}} callbacks.

@@ -101,7 +101,12 @@ routes <- Routes() |>
   # not a Response -> 500, server keeps running
   GET("/not-response", \(req) "plain string") |>
   # set by the middleware below
-  GET("/me", \(req) Response(req$user))
+  GET("/me", \(req) Response(req$user)) |>
+  # publish to websocket topic "chat" from HTTP
+  POST("/broadcast", \(req) {
+    n <- publish(req$server, "chat", rawToChar(req$body))
+    Response(paste("sent to", n, "\n"))
+  })
 
 app <- App(routes = routes) |>
   # /static/... is served from dev/www/static/...
@@ -121,8 +126,11 @@ app <- App(routes = routes) |>
   # async middleware
   middleware(\(req) mirai::mirai(NULL), path = "/slow") |>
   websocket(
-    on_open = \(ws, req) message("websocket ", ws@id, " open on ", req$path),
-    on_message = \(ws, msg) send(ws, msg), # echo
+    on_open = \(ws, req) {
+      message("websocket ", ws@id, " open on ", req$path)
+      subscribe(ws, "chat")
+    },
+    on_message = \(ws, msg) publish(ws, "chat", msg), # everyone in "chat"
     on_close = \(ws) message("websocket ", ws@id, " closed")
   ) |>
   on_stop(\() {
