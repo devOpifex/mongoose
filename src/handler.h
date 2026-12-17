@@ -35,6 +35,7 @@ typedef struct {
   int n_routes;
   static_t static_files;  // root_dir NULL when no static() was set
   websocket_t websocket;  // path NULL when no websocket() was set
+  size_t max_body;        // bytes, set by max_body(); 413 past it
 } app_t;
 
 typedef struct {

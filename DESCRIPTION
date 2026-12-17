@@ -33,6 +33,7 @@ Collate:
   'app.R'
   'middleware.R'
   'stop.R'
+  'max_body.R'
   'static.R'
   'response.R'
   'run.R'

@@ -178,6 +178,16 @@ app <- App(routes = routes) |>
   })
 ```
 
+## Upload limit
+
+Request bodies are limited to 3 MB by default. Larger requests get a
+`413 Content Too Large` reply. Use `max_body()` to change the limit:
+
+```r
+app <- App(routes = routes) |>
+  max_body(50 * 1024^2) # 50 MB
+```
+
 ## Static files
 
 `static()` serves files for requests under `/<target>/` that no route matched.

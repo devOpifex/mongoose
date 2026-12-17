@@ -9,7 +9,8 @@ App(
   static = list(),
   websocket = list(),
   on_stop = function() NULL,
-  middleware = list()
+  middleware = list(),
+  max_body = 3145728
 )
 }
 \arguments{
@@ -22,6 +23,8 @@ App(
 \item{on_stop}{\code{function} set by \code{\link[=on_stop]{on_stop()}}}
 
 \item{middleware}{\code{list} set by \code{\link[=middleware]{middleware()}}}
+
+\item{max_body}{\code{numeric} set by \code{\link[=max_body]{max_body()}}, defaults to 3 MB}
 }
 \description{
 Application

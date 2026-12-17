@@ -17,7 +17,8 @@ S7::method(run, App) <- function(x, host = "127.0.0.1", port = 8000L) {
     list(
       routes = flatten_routes(x, topics),
       static = x@static,
-      websocket = wrap_websocket(x@websocket, topics)
+      websocket = wrap_websocket(x@websocket, topics),
+      max_body = as.numeric(x@max_body)
     )
   )
   on.exit(.Call(stop_, mgr), add = TRUE)

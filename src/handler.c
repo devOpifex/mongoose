@@ -90,6 +90,7 @@ static const char *status_text(int status) {
   if (status == 404) return "Not Found";
   if (status == 405) return "Method Not Allowed";
   if (status == 409) return "Conflict";
+  if (status == 413) return "Content Too Large";
   if (status == 422) return "Unprocessable Content";
   if (status == 500) return "Internal Server Error";
   if (status == 503) return "Service Unavailable";
@@ -244,9 +245,38 @@ static void ws_event(server_t *srv, struct mg_connection *c, SEXP fn, int ev,
   R_ToplevelExec(handle_ws_event, &we);  // R prints the error, if any
 }
 
+// Headers and websocket frame headers sit in the receive buffer too
+#define RECV_SLACK 65536
+
 void ev_handler(struct mg_connection *c, int ev, void *ev_data) {
   server_t *srv = (server_t *) c->fn_data;
   const websocket_t *ws = &srv->app.websocket;
+
+  // Rejected (or closing) connections: drop whatever else the client sends
+  if (ev == MG_EV_READ && c->is_draining) {
+    c->recv.len = 0;
+    return;
+  }
+  // Fallback for bodies with no Content-Length (chunked) and websocket messages:
+  // mongoose's own cap is turned off at build time (MG_MAX_RECV_SIZE)
+  if (ev == MG_EV_READ && c->recv.len > srv->app.max_body + RECV_SLACK) {
+    mg_error(c, "max body size reached");
+    return;
+  }
+  // Refuse before reading the body. Emptying recv also detaches mongoose's
+  // HTTP parser from this connection, so it never fires MG_EV_HTTP_MSG.
+  if (ev == MG_EV_HTTP_HDRS) {
+    struct mg_http_message *hm = (struct mg_http_message *) ev_data;
+    struct mg_str *cl = mg_http_get_header(hm, "Content-Length");
+    uint64_t len = 0;
+    if (cl != NULL && mg_str_to_num(*cl, 10, &len, sizeof(len)) &&
+        len > srv->app.max_body) {
+      mg_http_reply(c, 413, "Connection: close\r\n", "Content too large\n");
+      c->recv.len = 0;
+      c->is_draining = 1;
+    }
+    return;
+  }
 
   // only upgraded connections get these, which needs ws->path set
   if (ev == MG_EV_WS_OPEN) {

@@ -5,6 +5,7 @@
 #' @param websocket `list` set by [websocket()]
 #' @param on_stop `function` set by [on_stop()]
 #' @param middleware `list` set by [middleware()]
+#' @param max_body `numeric` set by [max_body()], defaults to 3 MB
 #'
 #' @export
 App := S7::new_class(
@@ -14,6 +15,7 @@ App := S7::new_class(
     static = S7::class_list,
     websocket = S7::class_list,
     on_stop = S7::class_function,
-    middleware = S7::class_list
+    middleware = S7::class_list,
+    max_body = S7::new_property(S7::class_numeric, default = 3 * 1024^2)
   )
 )
