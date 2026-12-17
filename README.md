@@ -66,15 +66,13 @@ Every handler takes the request and returns a `Response`:
 Response(body = raw(), status = 200L, headers = character())
 ```
 
-- `body` is a single string, sent as UTF-8, a `raw` vector, or
-  [htmltools](https://rstudio.github.io/htmltools/) tags (see below).
+- `body` is a single string, sent as UTF-8, or a `raw` vector.
 - `status` is an HTTP status code between 100 and 599.
 - `headers` is a named `character` vector. Repeat a name to send a header more
   than once. Use `set_cookie()` for cookies, see [Cookies](#cookies).
 
 When `headers` has no `Content-Type` and `body` is not empty, it defaults to
-`text/html; charset=utf-8` for htmltools tags, `text/plain; charset=utf-8` for
-a string and `application/octet-stream` for a
+`text/plain; charset=utf-8` for a string and `application/octet-stream` for a
 `raw` vector. The server always sets `Content-Length`, so `headers` may not.
 
 ```r
@@ -88,11 +86,9 @@ A handler that errors, or returns anything other than a `Response`, gets a
 
 ### HTML
 
-`Response()` renders htmltools tags (`tags$...`, `tagList()`, `HTML()`)
-itself: do not use `as.character()`, it drops their `htmlDependencies`. A full
-document, one with an `<html>` tag, gets its dependencies in `<head>`: local
-scripts and stylesheets are inlined, remote ones linked. A fragment is
-rendered without them.
+Send HTML as a string with a `Content-Type` header, e.g. from
+[htmltools](https://rstudio.github.io/htmltools/) with `as.character()`
+(which does not include `htmlDependencies`).
 
 A form that uploads a file, read back with `parse_multipart()`
 (`parse_urlencoded()` reads a form sent without `enctype`):
@@ -100,10 +96,12 @@ A form that uploads a file, read back with `parse_multipart()`
 ```r
 library(htmltools)
 
+html <- c("Content-Type" = "text/html; charset=utf-8")
+
 routes <- Routes() |>
   GET("/form", \(req) {
     Response(
-      tags$html(
+      as.character(tags$html(
         tags$body(
           tags$form(
             action = "/upload",
@@ -114,13 +112,14 @@ routes <- Routes() |>
             tags$button(type = "submit", "Send")
           )
         )
-      )
+      )),
+      headers = html
     )
   }) |>
   POST("/upload", \(req) {
     form <- parse_multipart(req)
     # form$name is a string, form$file a list with filename and data (raw)
-    Response(tags$p("Got", form$file$filename, "from", form$name))
+    Response(paste("Got", form$file$filename, "from", form$name))
   })
 ```
 

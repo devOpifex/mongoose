@@ -13,19 +13,10 @@ routes <- Routes() |>
   GET("/quick", \(req) Response("Instant")) |>
   GET("/hello", \(req) Response("Hello from R!")) |>
   POST("/echo", \(req) Response(req$body)) |>
-  # htmltools: tags are rendered by Response(), and a full document gets its
-  # htmlDependencies in <head> (here app.css, inlined)
   GET("/form", \(req) {
-    css <- htmlDependency(
-      "app",
-      "1.0.0",
-      src = c(file = normalizePath("dev/www/static")),
-      stylesheet = "app.css"
-    )
     Response(
-      tags$html(
+      as.character(tags$html(
         tags$body(
-          css,
           tags$h1("Upload"),
           tags$form(
             action = "/multipart",
@@ -46,12 +37,13 @@ routes <- Routes() |>
             tags$button(type = "submit", "Send")
           )
         )
-      )
+      )),
+      headers = c("Content-Type" = "text/html; charset=utf-8")
     )
   }) |>
   POST("/multipart", \(req) {
     form <- parse_multipart(req)
-    Response(tags$pre(paste(capture.output(str(form)), collapse = "\n")))
+    Response(paste(capture.output(str(form)), collapse = "\n"))
   }) |>
   POST("/urlencoded", \(req) {
     Response(paste(capture.output(str(parse_urlencoded(req))), collapse = "\n"))

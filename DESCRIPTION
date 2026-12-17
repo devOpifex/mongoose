@@ -25,8 +25,7 @@ Suggests:
   later,
   promises,
   mirai,
-  coro,
-  htmltools
+  coro
 Collate:
   'aaa.R'
   'add.R'
@@ -36,7 +35,6 @@ Collate:
   'stop.R'
   'static.R'
   'response.R'
-  'html.R'
   'run.R'
   'websocket.R'
   'form.R'

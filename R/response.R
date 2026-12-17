@@ -2,17 +2,13 @@
 #'
 #' What every route handler returns, directly or as a promise.
 #'
-#' @param body `character` string, `raw` vector, or htmltools tags
-#'   ([htmltools::tags], [htmltools::tagList()], [htmltools::HTML()]). A
-#'   string is sent as UTF-8. Tags are rendered to HTML; a full document (with
-#'   an `<html>` tag) gets its `htmlDependencies` written into its `<head>`.
+#' @param body `character` string or `raw` vector. A string is sent as UTF-8.
 #' @param status `integer` HTTP status code.
 #' @param headers Named `character` vector of response headers.
 #'   `Content-Length` is set by the server. When `Content-Type` is not given
-#'   and `body` is not empty, it defaults to `text/html; charset=utf-8` for
-#'   htmltools tags, `text/plain; charset=utf-8` for a string and
-#'   `application/octet-stream` for a `raw` vector. Use [set_cookie()] to
-#'   add `Set-Cookie` headers.
+#'   and `body` is not empty, it defaults to `text/plain; charset=utf-8` for a
+#'   string and `application/octet-stream` for a `raw` vector. Use
+#'   [set_cookie()] to add `Set-Cookie` headers.
 #'
 #' @export
 Response := S7::new_class(
@@ -23,15 +19,9 @@ Response := S7::new_class(
     body = S7::class_character | S7::class_raw
   ),
   constructor = function(body = raw(), status = 200L, headers = character()) {
-    html <- is_htmltools(body)
-    if (html) {
-      body <- render_html(body)
-    }
     # default Content-Type from the body, unless one is given
     if (length(body) && !"content-type" %in% tolower(names(headers))) {
-      type <- if (html) {
-        "text/html; charset=utf-8"
-      } else if (is.character(body)) {
+      type <- if (is.character(body)) {
         "text/plain; charset=utf-8"
       } else {
         "application/octet-stream"
