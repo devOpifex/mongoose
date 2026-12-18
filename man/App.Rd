@@ -5,7 +5,7 @@
 \title{Application}
 \usage{
 App(
-  routes = Routes(),
+  routes = list(),
   static = list(),
   websocket = list(),
   on_stop = function() NULL,
@@ -16,7 +16,8 @@ App(
 )
 }
 \arguments{
-\item{routes}{\link{Routes} of routes}
+\item{routes}{\code{list} of \link{Route} objects, usually added with \code{\link[=GET]{GET()}} and
+the other \link{handlers}}
 
 \item{static}{\code{list} set by \code{\link[=static]{static()}}}
 

@@ -29,7 +29,7 @@ OPTIONS(x, path, handler, ...)
 ALL(x, path, handler, ...)
 }
 \arguments{
-\item{x}{A \link{Routes} object}
+\item{x}{An \link{App}}
 
 \item{path}{\code{character} path, see \link{Route}}
 
@@ -41,4 +41,11 @@ ALL(x, path, handler, ...)
 Add a \link{Route} for one HTTP method; \code{ALL} matches any method. Named after
 the methods, in capitals, so they do not mask base R's \code{get()}, \code{head()},
 \code{options()} or \code{all()}.
+}
+\examples{
+app <- App() |>
+  GET("/hello", \(req) Response("Hello")) |>
+  POST("/echo", \(req) Response(req@body)) |>
+  GET("/users/:id", \(req) Response(paste("User", req@params$id)))
+
 }

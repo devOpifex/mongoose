@@ -27,7 +27,7 @@
 #'   none. `set_cookie()`: `x` with the header added.
 #'
 #' @examples
-#' routes <- Routes() |>
+#' app <- App() |>
 #'   GET("/login", \(req) {
 #'     Response("logged in") |>
 #'       set_cookie("sid", "abc123", http_only = TRUE) |>

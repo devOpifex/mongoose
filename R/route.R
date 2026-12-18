@@ -59,26 +59,8 @@ pattern := S7::new_generic("x")
 S7::method(pattern, Route) <- function(x) {
   gsub("(?<=/):[^/]+", "*", x@path, perl = TRUE)
 }
-#' Routes
-#'
-#' @param routes `list` of [Route] objects
-#'
-#' @export
-Routes := S7::new_class(
-  package = "mongoose",
-  properties = list(
-    routes = S7::class_list
-  ),
-  validator = function(self) {
-    ok <- vapply(self@routes, \(x) S7::S7_inherits(x, Route), logical(1))
-    if (!base::all(ok)) {
-      return("all elements of @routes must be <Route> objects")
-    }
-    NULL
-  }
-)
-S7::method(add, list(Routes, Route)) <- function(x, route) {
-  x@routes <- append(x@routes, route)
+S7::method(add, list(App, Route)) <- function(x, route) {
+  x@routes <- append(x@routes, list(route))
   x
 }
 #' Handlers
@@ -87,10 +69,16 @@ S7::method(add, list(Routes, Route)) <- function(x, route) {
 #' the methods, in capitals, so they do not mask base R's `get()`, `head()`,
 #' `options()` or `all()`.
 #'
-#' @param x A [Routes] object
+#' @param x An [App]
 #' @param path `character` path, see [Route]
 #' @param handler `function(req)`, see [Route]
 #' @param ... Passed to methods.
+#'
+#' @examples
+#' app <- App() |>
+#'   GET("/hello", \(req) Response("Hello")) |>
+#'   POST("/echo", \(req) Response(req@body)) |>
+#'   GET("/users/:id", \(req) Response(paste("User", req@params$id)))
 #'
 #' @name handlers
 #' @export
@@ -116,27 +104,27 @@ OPTIONS := S7::new_generic("x", function(x, path, handler, ...) S7::S7_dispatch(
 #' @rdname handlers
 #' @export
 ALL := S7::new_generic("x", function(x, path, handler, ...) S7::S7_dispatch())
-S7::method(GET, Routes) <- function(x, path, handler) {
+S7::method(GET, App) <- function(x, path, handler) {
   add(x, Route(path = path, method = "GET", handler = handler))
 }
-S7::method(POST, Routes) <- function(x, path, handler) {
+S7::method(POST, App) <- function(x, path, handler) {
   add(x, Route(path = path, method = "POST", handler = handler))
 }
-S7::method(PUT, Routes) <- function(x, path, handler) {
+S7::method(PUT, App) <- function(x, path, handler) {
   add(x, Route(path = path, method = "PUT", handler = handler))
 }
-S7::method(DELETE, Routes) <- function(x, path, handler) {
+S7::method(DELETE, App) <- function(x, path, handler) {
   add(x, Route(path = path, method = "DELETE", handler = handler))
 }
-S7::method(PATCH, Routes) <- function(x, path, handler) {
+S7::method(PATCH, App) <- function(x, path, handler) {
   add(x, Route(path = path, method = "PATCH", handler = handler))
 }
-S7::method(HEAD, Routes) <- function(x, path, handler) {
+S7::method(HEAD, App) <- function(x, path, handler) {
   add(x, Route(path = path, method = "HEAD", handler = handler))
 }
-S7::method(OPTIONS, Routes) <- function(x, path, handler) {
+S7::method(OPTIONS, App) <- function(x, path, handler) {
   add(x, Route(path = path, method = "OPTIONS", handler = handler))
 }
-S7::method(ALL, Routes) <- function(x, path, handler) {
+S7::method(ALL, App) <- function(x, path, handler) {
   add(x, Route(path = path, method = "ALL", handler = handler))
 }

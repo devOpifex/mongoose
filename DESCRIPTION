@@ -29,8 +29,8 @@ Suggests:
 Collate:
   'aaa.R'
   'add.R'
-  'route.R'
   'app.R'
+  'route.R'
   'middleware.R'
   'stop.R'
   'max_body.R'

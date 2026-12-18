@@ -22,7 +22,7 @@ Bodies are held in memory while they arrive, so a large limit lets each
 client use that much memory.
 }
 \examples{
-app <- App(routes = Routes()) |>
+app <- App() |>
   max_body(50 * 1024^2)
 
 }

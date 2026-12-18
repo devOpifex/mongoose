@@ -56,7 +56,7 @@ S7::method(print, Request) <- function(x, ...) {
 #' @return `x` with the local set: return it from middleware.
 #'
 #' @examples
-#' app <- App(routes = Routes()) |>
+#' app <- App() |>
 #'   middleware(\(req) set_local(req, "user", "alice"))
 #'
 #' @export

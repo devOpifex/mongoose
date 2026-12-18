@@ -6,7 +6,8 @@ server_error <- function(req, error) {
 
 #' Application
 #'
-#' @param routes [Routes] of routes
+#' @param routes `list` of [Route] objects, usually added with [GET()] and
+#'   the other [handlers]
 #' @param static `list` set by [static()]
 #' @param websocket `list` set by [websocket()]
 #' @param on_stop `function` set by [on_stop()]
@@ -21,7 +22,7 @@ server_error <- function(req, error) {
 App := S7::new_class(
   package = "mongoose",
   properties = list(
-    routes = Routes,
+    routes = S7::class_list,
     static = S7::class_list,
     websocket = S7::class_list,
     on_stop = S7::class_function,
@@ -29,5 +30,12 @@ App := S7::new_class(
     max_body = S7::new_property(S7::class_numeric, default = 3 * 1024^2),
     not_found = S7::new_property(NULL | S7::class_function, default = NULL),
     on_error = S7::new_property(S7::class_function, default = quote(server_error))
-  )
+  ),
+  validator = function(self) {
+    ok <- vapply(self@routes, \(x) S7::S7_inherits(x, Route), logical(1))
+    if (!base::all(ok)) {
+      return("all elements of @routes must be <Route> objects")
+    }
+    NULL
+  }
 )

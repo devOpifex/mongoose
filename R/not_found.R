@@ -15,7 +15,7 @@
 #' @param ... Passed to methods.
 #'
 #' @examples
-#' app <- App(routes = Routes()) |>
+#' app <- App() |>
 #'   not_found(\(req) {
 #'     Response(
 #'       sprintf("<h1>Nothing at %s</h1>", req@path),

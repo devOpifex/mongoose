@@ -26,7 +26,7 @@ Middleware do not run for it, see \code{\link[=middleware]{middleware()}}.
 A missing file under a \code{\link[=static]{static()}} target still gets the built-in 404.
 }
 \examples{
-app <- App(routes = Routes()) |>
+app <- App() |>
   not_found(\(req) {
     Response(
       sprintf("<h1>Nothing at \%s</h1>", req@path),

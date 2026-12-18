@@ -48,7 +48,7 @@ S7::method(run, App) <- function(x, host = "127.0.0.1", port = 8000L) {
 # n_params vectors plus a list of handlers, with :params turned into
 # mongoose * patterns
 flatten_routes <- function(app, topics) {
-  routes <- app@routes@routes
+  routes <- app@routes
   middleware <- app@middleware
 
   list(

@@ -34,7 +34,7 @@ Middleware only run for requests that match a route: they skip
 static files and 404s, including a \code{\link[=not_found]{not_found()}} handler.
 }
 \examples{
-app <- App(routes = Routes()) |>
+app <- App() |>
   middleware(\(req) {
     if (is.na(req@headers["x-token"])) Response("Unauthorized", 401L)
   }, path = "/api") |>

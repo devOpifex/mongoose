@@ -23,7 +23,7 @@ Store a value on the request for later middleware and the handler, which
 read it as \verb{req@locals$<name>}. \code{value = NULL} removes it.
 }
 \examples{
-app <- App(routes = Routes()) |>
+app <- App() |>
   middleware(\(req) set_local(req, "user", "alice"))
 
 }

@@ -23,7 +23,7 @@ plain \verb{500 Internal Server Error}; the default is also used if \code{fn} it
 errors or returns anything else. Calling \code{on_error()} again replaces it.
 }
 \examples{
-app <- App(routes = Routes()) |>
+app <- App() |>
   on_error(\(req, error) {
     message(conditionMessage(error))
     Response(

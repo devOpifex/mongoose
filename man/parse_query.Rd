@@ -22,7 +22,7 @@ Parse the query string of a request, e.g. \code{"page=2&sort=name"}, decoding
 \verb{\%XX} escapes and \code{+} as a space.
 }
 \examples{
-routes <- Routes() |>
+app <- App() |>
   GET("/search", \(req) {
     q <- parse_query(req)
     Response(paste("Page", q$page))

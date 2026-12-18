@@ -43,7 +43,7 @@ none. \code{set_cookie()}: \code{x} with the header added.
 per cookie.
 }
 \examples{
-routes <- Routes() |>
+app <- App() |>
   GET("/login", \(req) {
     Response("logged in") |>
       set_cookie("sid", "abc123", http_only = TRUE) |>

@@ -20,7 +20,7 @@
 #' @param ... Passed to methods.
 #'
 #' @examples
-#' app <- App(routes = Routes()) |>
+#' app <- App() |>
 #'   middleware(\(req) {
 #'     if (is.na(req@headers["x-token"])) Response("Unauthorized", 401L)
 #'   }, path = "/api") |>

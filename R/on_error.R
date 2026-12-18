@@ -13,7 +13,7 @@
 #' @param ... Passed to methods.
 #'
 #' @examples
-#' app <- App(routes = Routes()) |>
+#' app <- App() |>
 #'   on_error(\(req, error) {
 #'     message(conditionMessage(error))
 #'     Response(

@@ -12,7 +12,7 @@
 #' @param ... Passed to methods.
 #'
 #' @examples
-#' app <- App(routes = Routes()) |>
+#' app <- App() |>
 #'   max_body(50 * 1024^2)
 #'
 #' @export

@@ -41,7 +41,7 @@ S7::method(parse_urlencoded, Request) <- function(x) {
 #'   query.
 #'
 #' @examples
-#' routes <- Routes() |>
+#' app <- App() |>
 #'   GET("/search", \(req) {
 #'     q <- parse_query(req)
 #'     Response(paste("Page", q$page))

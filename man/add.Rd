@@ -7,7 +7,7 @@
 add(x, route, ...)
 }
 \arguments{
-\item{x}{Object to add to}
+\item{x}{\link{App} to add to}
 
 \item{route}{\link{Route} to add}
 
