@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>handlers · mongoose</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../syntax.css">
+</head>
+<body class="pb-page">
+  <header class="pb-header">
+    <a class="pb-brand" href="../index.html">mongoose</a>
+    <nav class="pb-topnav" aria-label="Sections"><ul class="pb-topnav__list"><li class="pb-topnav__item"><a class="pb-topnav__link" href="../guide/index.html">Guide</a></li><li class="pb-topnav__item"><a class="pb-topnav__link" href="../examples/index.html">Examples</a></li><li class="pb-topnav__item"><a class="pb-topnav__link is-active" aria-current="true" href="../reference/index.html">Reference</a></li></ul></nav>
+    <a class="pb-repo" href="https://github.com/devOpifex/mongoose">GitHub</a>
+  </header>
+  <div class="pb-layout">
+    <aside class="pb-sidebar"><nav class="pb-nav" aria-label="Pages"><a class="pb-nav__title" href="../reference/index.html">Reference</a><ul class="pb-nav__list"><li class="pb-nav__item"><a class="pb-nav__link" href="../reference/add.html">add</a></li><li class="pb-nav__item"><a class="pb-nav__link" href="../reference/App.html">App</a></li><li class="pb-nav__item"><a class="pb-nav__link" href="../reference/Connection.html">Connection</a></li><li class="pb-nav__item"><a class="pb-nav__link" href="../reference/cookies.html">cookies</a></li><li class="pb-nav__item"><a class="pb-nav__link is-current" aria-current="page" href="../reference/handlers.html">handlers</a></li><li class="pb-nav__item"><a class="pb-nav__link" href="../reference/max_body.html">max_body</a></li><li class="pb-nav__item"><a class="pb-nav__link" href="../reference/middleware.html">middleware</a></li><li class="pb-nav__item"><a class="pb-nav__link" href="../reference/on_stop.html">on_stop</a></li><li class="pb-nav__item"><a class="pb-nav__link" href="../reference/parse_form.html">parse_form</a></li><li class="pb-nav__item"><a class="pb-nav__link" href="../reference/publish.html">publish</a></li><li class="pb-nav__item"><a class="pb-nav__link" href="../reference/Request.html">Request</a></li><li class="pb-nav__item"><a class="pb-nav__link" href="../reference/Response.html">Response</a></li><li class="pb-nav__item"><a class="pb-nav__link" href="../reference/Route.html">Route</a></li><li class="pb-nav__item"><a class="pb-nav__link" href="../reference/Routes.html">Routes</a></li><li class="pb-nav__item"><a class="pb-nav__link" href="../reference/run.html">run</a></li><li class="pb-nav__item"><a class="pb-nav__link" href="../reference/send.html">send</a></li><li class="pb-nav__item"><a class="pb-nav__link" href="../reference/Server.html">Server</a></li><li class="pb-nav__item"><a class="pb-nav__link" href="../reference/set_local.html">set_local</a></li><li class="pb-nav__item"><a class="pb-nav__link" href="../reference/static.html">static</a></li><li class="pb-nav__item"><a class="pb-nav__link" href="../reference/subscribe.html">subscribe</a></li><li class="pb-nav__item"><a class="pb-nav__link" href="../reference/unsubscribe.html">unsubscribe</a></li><li class="pb-nav__item"><a class="pb-nav__link" href="../reference/websocket.html">websocket</a></li></ul></nav></aside>
+    <main class="pb-main"><article class="pb-content">
+<div class="pb-rd">
+<h1 id="handlers">Handlers</h1>
+<section class="pb-rd__section pb-rd__section--description">
+<h2 id="description">Description</h2>
+<p>Add a <a href="../reference/Route.html">Route</a> for one HTTP method; <code>ALL</code> matches any method. Named after
+the methods, in capitals, so they do not mask base R&#39;s <code>get()</code>, <code>head()</code>,
+<code>options()</code> or <code>all()</code>.</p>
+</section>
+<section class="pb-rd__section pb-rd__section--usage">
+<h2 id="usage">Usage</h2>
+<pre class="chroma"><code class="language-r"><span class="nf">GET</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">path</span><span class="p">,</span> <span class="n">handler</span><span class="p">,</span> <span class="kc">...</span><span class="p">)</span>
+
+<span class="nf">POST</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">path</span><span class="p">,</span> <span class="n">handler</span><span class="p">,</span> <span class="kc">...</span><span class="p">)</span>
+
+<span class="nf">PUT</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">path</span><span class="p">,</span> <span class="n">handler</span><span class="p">,</span> <span class="kc">...</span><span class="p">)</span>
+
+<span class="nf">DELETE</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">path</span><span class="p">,</span> <span class="n">handler</span><span class="p">,</span> <span class="kc">...</span><span class="p">)</span>
+
+<span class="nf">PATCH</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">path</span><span class="p">,</span> <span class="n">handler</span><span class="p">,</span> <span class="kc">...</span><span class="p">)</span>
+
+<span class="nf">HEAD</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">path</span><span class="p">,</span> <span class="n">handler</span><span class="p">,</span> <span class="kc">...</span><span class="p">)</span>
+
+<span class="nf">OPTIONS</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">path</span><span class="p">,</span> <span class="n">handler</span><span class="p">,</span> <span class="kc">...</span><span class="p">)</span>
+
+<span class="nf">ALL</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">path</span><span class="p">,</span> <span class="n">handler</span><span class="p">,</span> <span class="kc">...</span><span class="p">)</span>
+</code></pre>
+</section>
+<section class="pb-rd__section pb-rd__section--arguments">
+<h2 id="arguments">Arguments</h2>
+<dl class="pb-rd__args">
+<dt>x</dt>
+<dd>A <a href="../reference/Routes.html">Routes</a> object</dd>
+<dt>path</dt>
+<dd><code>character</code> path, see <a href="../reference/Route.html">Route</a></dd>
+<dt>handler</dt>
+<dd><code>function(req)</code>, see <a href="../reference/Route.html">Route</a></dd>
+<dt>...</dt>
+<dd>Passed to methods.</dd>
+</dl>
+</section>
+</div>
+</article></main>
+  </div>
+  <footer class="pb-footer"></footer>
+</body>
+</html>

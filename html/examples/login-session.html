@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Login session · mongoose</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../syntax.css">
+</head>
+<body class="pb-page">
+  <header class="pb-header">
+    <a class="pb-brand" href="../index.html">mongoose</a>
+    <nav class="pb-topnav" aria-label="Sections"><ul class="pb-topnav__list"><li class="pb-topnav__item"><a class="pb-topnav__link" href="../guide/index.html">Guide</a></li><li class="pb-topnav__item"><a class="pb-topnav__link is-active" aria-current="true" href="../examples/index.html">Examples</a></li><li class="pb-topnav__item"><a class="pb-topnav__link" href="../reference/index.html">Reference</a></li></ul></nav>
+    <a class="pb-repo" href="https://github.com/devOpifex/mongoose">GitHub</a>
+  </header>
+  <div class="pb-layout">
+    <aside class="pb-sidebar"><nav class="pb-nav" aria-label="Pages"><a class="pb-nav__title" href="../examples/index.html">Examples</a><ul class="pb-nav__list"><li class="pb-nav__item"><a class="pb-nav__link" href="../examples/json-api.html">JSON API</a></li><li class="pb-nav__item"><a class="pb-nav__link" href="../examples/file-upload.html">File upload</a></li><li class="pb-nav__item"><a class="pb-nav__link is-current" aria-current="page" href="../examples/login-session.html">Login session</a></li><li class="pb-nav__item"><a class="pb-nav__link" href="../examples/chat.html">Chat</a></li><li class="pb-nav__item"><a class="pb-nav__link" href="../examples/background-jobs.html">Background jobs</a></li></ul></nav></aside>
+    <main class="pb-main"><article class="pb-content">
+<h1 id="login-session">Login session</h1>
+<p>A login form that starts a cookie session. Middleware guards everything
+under <code>/account</code>: it looks the session up and passes the user on with
+<code>set_local()</code>, or redirects to the login page.</p>
+<pre class="chroma"><code class="language-r"><span class="nf">library</span><span class="p">(</span><span class="n">mongoose</span><span class="p">)</span>
+
+<span class="n">sessions</span> <span class="o">&lt;-</span> <span class="nf">new.env</span><span class="p">()</span>
+
+<span class="n">html</span> <span class="o">&lt;-</span> <span class="nf">c</span><span class="p">(</span><span class="s">&#34;Content-Type&#34;</span> <span class="o">=</span> <span class="s">&#34;text/html; charset=utf-8&#34;</span><span class="p">)</span>
+
+<span class="n">login_form</span> <span class="o">&lt;-</span> <span class="s">&#39;&lt;!DOCTYPE html&gt;
+</span><span class="s">&lt;html&gt;&lt;body&gt;
+</span><span class="s">  &lt;form action=&#34;/login&#34; method=&#34;post&#34;&gt;
+</span><span class="s">    &lt;input name=&#34;user&#34; placeholder=&#34;Name&#34;&gt;
+</span><span class="s">    &lt;button type=&#34;submit&#34;&gt;Log in&lt;/button&gt;
+</span><span class="s">  &lt;/form&gt;
+</span><span class="s">&lt;/body&gt;&lt;/html&gt;&#39;</span>
+
+<span class="n">routes</span> <span class="o">&lt;-</span> <span class="nf">Routes</span><span class="p">()</span> <span class="o">|&gt;</span>
+  <span class="nf">GET</span><span class="p">(</span><span class="s">&#34;/&#34;</span><span class="p">,</span> <span class="nf">\</span><span class="p">(</span><span class="n">req</span><span class="p">)</span> <span class="nf">Response</span><span class="p">(</span><span class="n">login_form</span><span class="p">,</span> <span class="n">headers</span> <span class="o">=</span> <span class="n">html</span><span class="p">))</span> <span class="o">|&gt;</span>
+  <span class="nf">POST</span><span class="p">(</span><span class="s">&#34;/login&#34;</span><span class="p">,</span> <span class="nf">\</span><span class="p">(</span><span class="n">req</span><span class="p">)</span> <span class="p">{</span>
+    <span class="n">user</span> <span class="o">&lt;-</span> <span class="nf">parse_urlencoded</span><span class="p">(</span><span class="n">req</span><span class="p">)</span><span class="o">$</span><span class="n">user</span>
+    <span class="n">token</span> <span class="o">&lt;-</span> <span class="nf">paste</span><span class="p">(</span><span class="nf">sample</span><span class="p">(</span><span class="nf">c</span><span class="p">(</span><span class="kc">letters</span><span class="p">,</span> <span class="m">0</span><span class="o">:</span><span class="m">9</span><span class="p">),</span> <span class="m">32</span><span class="p">,</span> <span class="kc">TRUE</span><span class="p">),</span> <span class="n">collapse</span> <span class="o">=</span> <span class="s">&#34;&#34;</span><span class="p">)</span>
+    <span class="n">sessions[[token]]</span> <span class="o">&lt;-</span> <span class="n">user</span>
+    <span class="nf">Response</span><span class="p">(</span><span class="n">status</span> <span class="o">=</span> <span class="m">303L</span><span class="p">,</span> <span class="n">headers</span> <span class="o">=</span> <span class="nf">c</span><span class="p">(</span><span class="n">Location</span> <span class="o">=</span> <span class="s">&#34;/account&#34;</span><span class="p">))</span> <span class="o">|&gt;</span>
+      <span class="nf">set_cookie</span><span class="p">(</span><span class="s">&#34;session&#34;</span><span class="p">,</span> <span class="n">token</span><span class="p">,</span> <span class="n">path</span> <span class="o">=</span> <span class="s">&#34;/&#34;</span><span class="p">,</span> <span class="n">http_only</span> <span class="o">=</span> <span class="kc">TRUE</span><span class="p">)</span>
+  <span class="p">})</span> <span class="o">|&gt;</span>
+  <span class="nf">GET</span><span class="p">(</span><span class="s">&#34;/account&#34;</span><span class="p">,</span> <span class="nf">\</span><span class="p">(</span><span class="n">req</span><span class="p">)</span> <span class="p">{</span>
+    <span class="nf">Response</span><span class="p">(</span><span class="nf">paste</span><span class="p">(</span><span class="s">&#34;Hello,&#34;</span><span class="p">,</span> <span class="n">req</span><span class="o">@</span><span class="n">locals</span><span class="o">$</span><span class="n">user</span><span class="p">))</span>
+  <span class="p">})</span> <span class="o">|&gt;</span>
+  <span class="nf">GET</span><span class="p">(</span><span class="s">&#34;/account/logout&#34;</span><span class="p">,</span> <span class="nf">\</span><span class="p">(</span><span class="n">req</span><span class="p">)</span> <span class="p">{</span>
+    <span class="nf">rm</span><span class="p">(</span><span class="n">list</span> <span class="o">=</span> <span class="n">req</span><span class="o">@</span><span class="n">cookies</span><span class="o">$</span><span class="n">session</span><span class="p">,</span> <span class="n">envir</span> <span class="o">=</span> <span class="n">sessions</span><span class="p">)</span>
+    <span class="nf">Response</span><span class="p">(</span><span class="n">status</span> <span class="o">=</span> <span class="m">303L</span><span class="p">,</span> <span class="n">headers</span> <span class="o">=</span> <span class="nf">c</span><span class="p">(</span><span class="n">Location</span> <span class="o">=</span> <span class="s">&#34;/&#34;</span><span class="p">))</span> <span class="o">|&gt;</span>
+      <span class="nf">set_cookie</span><span class="p">(</span><span class="s">&#34;session&#34;</span><span class="p">,</span> <span class="n">path</span> <span class="o">=</span> <span class="s">&#34;/&#34;</span><span class="p">,</span> <span class="n">max_age</span> <span class="o">=</span> <span class="m">0</span><span class="p">)</span>
+  <span class="p">})</span>
+
+<span class="n">app</span> <span class="o">&lt;-</span> <span class="nf">App</span><span class="p">(</span><span class="n">routes</span> <span class="o">=</span> <span class="n">routes</span><span class="p">)</span> <span class="o">|&gt;</span>
+  <span class="nf">middleware</span><span class="p">(</span><span class="nf">\</span><span class="p">(</span><span class="n">req</span><span class="p">)</span> <span class="p">{</span>
+    <span class="n">token</span> <span class="o">&lt;-</span> <span class="n">req</span><span class="o">@</span><span class="n">cookies</span><span class="o">$</span><span class="n">session</span>
+    <span class="n">user</span> <span class="o">&lt;-</span> <span class="kr">if</span> <span class="p">(</span><span class="o">!</span><span class="nf">is.null</span><span class="p">(</span><span class="n">token</span><span class="p">))</span> <span class="n">sessions[[token]]</span>
+    <span class="kr">if</span> <span class="p">(</span><span class="nf">is.null</span><span class="p">(</span><span class="n">user</span><span class="p">))</span> <span class="p">{</span>
+      <span class="kr">return</span><span class="p">(</span><span class="nf">Response</span><span class="p">(</span><span class="n">status</span> <span class="o">=</span> <span class="m">303L</span><span class="p">,</span> <span class="n">headers</span> <span class="o">=</span> <span class="nf">c</span><span class="p">(</span><span class="n">Location</span> <span class="o">=</span> <span class="s">&#34;/&#34;</span><span class="p">)))</span>
+    <span class="p">}</span>
+    <span class="nf">set_local</span><span class="p">(</span><span class="n">req</span><span class="p">,</span> <span class="s">&#34;user&#34;</span><span class="p">,</span> <span class="n">user</span><span class="p">)</span>
+  <span class="p">},</span> <span class="n">path</span> <span class="o">=</span> <span class="s">&#34;/account&#34;</span><span class="p">)</span>
+
+<span class="nf">run</span><span class="p">(</span><span class="n">app</span><span class="p">,</span> <span class="n">port</span> <span class="o">=</span> <span class="m">3000L</span><span class="p">)</span>
+</code></pre>
+<h2 id="try-it">Try it</h2>
+<p>Open http://127.0.0.1:3000/account: you are sent to the login form. Log in
+and you land on <code>/account</code>. Visit <code>/account/logout</code> to end the session.</p>
+<p>With curl, keeping cookies in a jar:</p>
+<pre class="chroma"><code class="language-sh">curl -c jar -d <span class="nv">user</span><span class="o">=</span>ada http://127.0.0.1:3000/login
+curl -b jar http://127.0.0.1:3000/account
+<span class="c1"># Hello, ada</span>
+</code></pre>
+<p><code>sample()</code> is fine for a demo, not for real session tokens: use a
+cryptographic source such as <code>openssl::rand_bytes()</code>.</p>
+<p>See also: <a href="../guide/cookies.html">Cookies</a>,
+<a href="../guide/middleware.html">Middleware</a>.</p>
+</article></main>
+  </div>
+  <footer class="pb-footer"></footer>
+</body>
+</html>

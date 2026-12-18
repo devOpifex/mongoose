@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chat · mongoose</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../syntax.css">
+</head>
+<body class="pb-page">
+  <header class="pb-header">
+    <a class="pb-brand" href="../index.html">mongoose</a>
+    <nav class="pb-topnav" aria-label="Sections"><ul class="pb-topnav__list"><li class="pb-topnav__item"><a class="pb-topnav__link" href="../guide/index.html">Guide</a></li><li class="pb-topnav__item"><a class="pb-topnav__link is-active" aria-current="true" href="../examples/index.html">Examples</a></li><li class="pb-topnav__item"><a class="pb-topnav__link" href="../reference/index.html">Reference</a></li></ul></nav>
+    <a class="pb-repo" href="https://github.com/devOpifex/mongoose">GitHub</a>
+  </header>
+  <div class="pb-layout">
+    <aside class="pb-sidebar"><nav class="pb-nav" aria-label="Pages"><a class="pb-nav__title" href="../examples/index.html">Examples</a><ul class="pb-nav__list"><li class="pb-nav__item"><a class="pb-nav__link" href="../examples/json-api.html">JSON API</a></li><li class="pb-nav__item"><a class="pb-nav__link" href="../examples/file-upload.html">File upload</a></li><li class="pb-nav__item"><a class="pb-nav__link" href="../examples/login-session.html">Login session</a></li><li class="pb-nav__item"><a class="pb-nav__link is-current" aria-current="page" href="../examples/chat.html">Chat</a></li><li class="pb-nav__item"><a class="pb-nav__link" href="../examples/background-jobs.html">Background jobs</a></li></ul></nav></aside>
+    <main class="pb-main"><article class="pb-content">
+<h1 id="chat">Chat</h1>
+<p>A chat room over websockets. Every client subscribes to the <code>chat</code> topic
+and messages are published to it. A plain HTTP route broadcasts too,
+through <code>req@server</code>.</p>
+<pre class="chroma"><code class="language-r"><span class="nf">library</span><span class="p">(</span><span class="n">mongoose</span><span class="p">)</span>
+
+<span class="n">html</span> <span class="o">&lt;-</span> <span class="nf">c</span><span class="p">(</span><span class="s">&#34;Content-Type&#34;</span> <span class="o">=</span> <span class="s">&#34;text/html; charset=utf-8&#34;</span><span class="p">)</span>
+
+<span class="n">page</span> <span class="o">&lt;-</span> <span class="s">&#39;&lt;!DOCTYPE html&gt;
+</span><span class="s">&lt;html&gt;&lt;body&gt;
+</span><span class="s">  &lt;ul id=&#34;log&#34;&gt;&lt;/ul&gt;
+</span><span class="s">  &lt;input id=&#34;msg&#34; placeholder=&#34;Say something&#34;&gt;&lt;button id=&#34;send&#34;&gt;Send&lt;/button&gt;
+</span><span class="s">  &lt;script&gt;
+</span><span class="s">    const ws = new WebSocket(`ws://${location.host}/ws`);
+</span><span class="s">    const log = document.getElementById(&#34;log&#34;);
+</span><span class="s">    ws.onmessage = (e) =&gt; {
+</span><span class="s">      const li = document.createElement(&#34;li&#34;);
+</span><span class="s">      li.textContent = e.data;
+</span><span class="s">      log.appendChild(li);
+</span><span class="s">    };
+</span><span class="s">    document.getElementById(&#34;send&#34;).onclick = () =&gt; {
+</span><span class="s">      const input = document.getElementById(&#34;msg&#34;);
+</span><span class="s">      ws.send(input.value);
+</span><span class="s">      input.value = &#34;&#34;;
+</span><span class="s">    };
+</span><span class="s">  &lt;/script&gt;
+</span><span class="s">&lt;/body&gt;&lt;/html&gt;&#39;</span>
+
+<span class="n">routes</span> <span class="o">&lt;-</span> <span class="nf">Routes</span><span class="p">()</span> <span class="o">|&gt;</span>
+  <span class="nf">GET</span><span class="p">(</span><span class="s">&#34;/&#34;</span><span class="p">,</span> <span class="nf">\</span><span class="p">(</span><span class="n">req</span><span class="p">)</span> <span class="nf">Response</span><span class="p">(</span><span class="n">page</span><span class="p">,</span> <span class="n">headers</span> <span class="o">=</span> <span class="n">html</span><span class="p">))</span> <span class="o">|&gt;</span>
+  <span class="nf">POST</span><span class="p">(</span><span class="s">&#34;/announce&#34;</span><span class="p">,</span> <span class="nf">\</span><span class="p">(</span><span class="n">req</span><span class="p">)</span> <span class="p">{</span>
+    <span class="n">n</span> <span class="o">&lt;-</span> <span class="nf">publish</span><span class="p">(</span><span class="n">req</span><span class="o">@</span><span class="n">server</span><span class="p">,</span> <span class="s">&#34;chat&#34;</span><span class="p">,</span> <span class="nf">paste</span><span class="p">(</span><span class="s">&#34;[server]&#34;</span><span class="p">,</span> <span class="nf">rawToChar</span><span class="p">(</span><span class="n">req</span><span class="o">@</span><span class="n">body</span><span class="p">)))</span>
+    <span class="nf">Response</span><span class="p">(</span><span class="nf">paste</span><span class="p">(</span><span class="s">&#34;sent to&#34;</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="s">&#34;clients&#34;</span><span class="p">))</span>
+  <span class="p">})</span>
+
+<span class="n">app</span> <span class="o">&lt;-</span> <span class="nf">App</span><span class="p">(</span><span class="n">routes</span> <span class="o">=</span> <span class="n">routes</span><span class="p">)</span> <span class="o">|&gt;</span>
+  <span class="nf">websocket</span><span class="p">(</span>
+    <span class="n">on_open</span> <span class="o">=</span> <span class="nf">\</span><span class="p">(</span><span class="n">ws</span><span class="p">,</span> <span class="n">req</span><span class="p">)</span> <span class="p">{</span>
+      <span class="nf">subscribe</span><span class="p">(</span><span class="n">ws</span><span class="p">,</span> <span class="s">&#34;chat&#34;</span><span class="p">)</span>
+      <span class="nf">publish</span><span class="p">(</span><span class="n">ws</span><span class="p">,</span> <span class="s">&#34;chat&#34;</span><span class="p">,</span> <span class="nf">sprintf</span><span class="p">(</span><span class="s">&#34;client %s joined&#34;</span><span class="p">,</span> <span class="n">ws</span><span class="o">@</span><span class="n">id</span><span class="p">))</span>
+    <span class="p">},</span>
+    <span class="n">on_message</span> <span class="o">=</span> <span class="nf">\</span><span class="p">(</span><span class="n">ws</span><span class="p">,</span> <span class="n">msg</span><span class="p">)</span> <span class="nf">publish</span><span class="p">(</span><span class="n">ws</span><span class="p">,</span> <span class="s">&#34;chat&#34;</span><span class="p">,</span> <span class="nf">sprintf</span><span class="p">(</span><span class="s">&#34;%s: %s&#34;</span><span class="p">,</span> <span class="n">ws</span><span class="o">@</span><span class="n">id</span><span class="p">,</span> <span class="n">msg</span><span class="p">)),</span>
+    <span class="n">on_close</span> <span class="o">=</span> <span class="nf">\</span><span class="p">(</span><span class="n">ws</span><span class="p">)</span> <span class="nf">publish</span><span class="p">(</span><span class="n">ws</span><span class="p">,</span> <span class="s">&#34;chat&#34;</span><span class="p">,</span> <span class="nf">sprintf</span><span class="p">(</span><span class="s">&#34;client %s left&#34;</span><span class="p">,</span> <span class="n">ws</span><span class="o">@</span><span class="n">id</span><span class="p">))</span>
+  <span class="p">)</span>
+
+<span class="nf">run</span><span class="p">(</span><span class="n">app</span><span class="p">,</span> <span class="n">port</span> <span class="o">=</span> <span class="m">3000L</span><span class="p">)</span>
+</code></pre>
+<h2 id="try-it">Try it</h2>
+<p>Open http://127.0.0.1:3000 in two browser tabs and chat between them.
+Then broadcast from a terminal:</p>
+<pre class="chroma"><code class="language-sh">curl -d <span class="s1">&#39;Server restarts in 5 minutes&#39;</span> http://127.0.0.1:3000/announce
+<span class="c1"># sent to 2 clients</span>
+</code></pre>
+<p>See also: <a href="../guide/websockets.html">Websockets</a>.</p>
+</article></main>
+  </div>
+  <footer class="pb-footer"></footer>
+</body>
+</html>

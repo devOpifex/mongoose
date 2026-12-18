@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Static files · mongoose</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../syntax.css">
+</head>
+<body class="pb-page">
+  <header class="pb-header">
+    <a class="pb-brand" href="../index.html">mongoose</a>
+    <nav class="pb-topnav" aria-label="Sections"><ul class="pb-topnav__list"><li class="pb-topnav__item"><a class="pb-topnav__link is-active" aria-current="true" href="../guide/index.html">Guide</a></li><li class="pb-topnav__item"><a class="pb-topnav__link" href="../examples/index.html">Examples</a></li><li class="pb-topnav__item"><a class="pb-topnav__link" href="../reference/index.html">Reference</a></li></ul></nav>
+    <a class="pb-repo" href="https://github.com/devOpifex/mongoose">GitHub</a>
+  </header>
+  <div class="pb-layout">
+    <aside class="pb-sidebar"><nav class="pb-nav" aria-label="Pages"><a class="pb-nav__title" href="../guide/index.html">Guide</a><ul class="pb-nav__list"><li class="pb-nav__item"><a class="pb-nav__link" href="../guide/routing.html">Routing</a></li><li class="pb-nav__item"><a class="pb-nav__link" href="../guide/requests.html">Requests</a></li><li class="pb-nav__item"><a class="pb-nav__link" href="../guide/responses.html">Responses</a></li><li class="pb-nav__item"><a class="pb-nav__link" href="../guide/forms-and-uploads.html">Forms and uploads</a></li><li class="pb-nav__item"><a class="pb-nav__link" href="../guide/cookies.html">Cookies</a></li><li class="pb-nav__item"><a class="pb-nav__link" href="../guide/middleware.html">Middleware</a></li><li class="pb-nav__item"><a class="pb-nav__link is-current" aria-current="page" href="../guide/static-files.html">Static files</a></li><li class="pb-nav__item"><a class="pb-nav__link" href="../guide/websockets.html">Websockets</a></li><li class="pb-nav__item"><a class="pb-nav__link" href="../guide/async.html">Async</a></li><li class="pb-nav__item"><a class="pb-nav__link" href="../guide/server.html">Server</a></li></ul></nav></aside>
+    <main class="pb-main"><article class="pb-content">
+<h1 id="static-files">Static files</h1>
+<p><code>static()</code> serves files from a directory for requests under <code>/&lt;target&gt;/</code>.</p>
+<pre class="chroma"><code class="language-r"><span class="n">app</span> <span class="o">&lt;-</span> <span class="nf">App</span><span class="p">(</span><span class="n">routes</span> <span class="o">=</span> <span class="n">routes</span><span class="p">)</span> <span class="o">|&gt;</span>
+  <span class="nf">static</span><span class="p">(</span><span class="s">&#34;www&#34;</span><span class="p">,</span> <span class="n">target</span> <span class="o">=</span> <span class="s">&#34;static&#34;</span><span class="p">)</span>
+</code></pre>
+<h2 id="how-paths-map-to-files">How paths map to files</h2>
+<p>The full request path is looked up under the directory. With the call
+above, <code>/static/app.css</code> is read from <code>www/static/app.css</code>, not
+<code>www/app.css</code>. A typical layout:</p>
+<pre><code>www/
+  static/
+    app.css
+    app.js
+    logo.png
+</code></pre>
+<h2 id="directories">Directories</h2>
+<p>A request for a directory serves its <code>index.html</code>. Directories are never
+listed.</p>
+<h2 id="routes-first">Routes first</h2>
+<p>Static files are served only for requests that no route matched, and they
+skip middleware.</p>
+<p>See also: <a href="../reference/static.html">static</a>.</p>
+</article></main>
+  </div>
+  <footer class="pb-footer"></footer>
+</body>
+</html>

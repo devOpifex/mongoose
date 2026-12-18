@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cookies · mongoose</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../syntax.css">
+</head>
+<body class="pb-page">
+  <header class="pb-header">
+    <a class="pb-brand" href="../index.html">mongoose</a>
+    <nav class="pb-topnav" aria-label="Sections"><ul class="pb-topnav__list"><li class="pb-topnav__item"><a class="pb-topnav__link is-active" aria-current="true" href="../guide/index.html">Guide</a></li><li class="pb-topnav__item"><a class="pb-topnav__link" href="../examples/index.html">Examples</a></li><li class="pb-topnav__item"><a class="pb-topnav__link" href="../reference/index.html">Reference</a></li></ul></nav>
+    <a class="pb-repo" href="https://github.com/devOpifex/mongoose">GitHub</a>
+  </header>
+  <div class="pb-layout">
+    <aside class="pb-sidebar"><nav class="pb-nav" aria-label="Pages"><a class="pb-nav__title" href="../guide/index.html">Guide</a><ul class="pb-nav__list"><li class="pb-nav__item"><a class="pb-nav__link" href="../guide/routing.html">Routing</a></li><li class="pb-nav__item"><a class="pb-nav__link" href="../guide/requests.html">Requests</a></li><li class="pb-nav__item"><a class="pb-nav__link" href="../guide/responses.html">Responses</a></li><li class="pb-nav__item"><a class="pb-nav__link" href="../guide/forms-and-uploads.html">Forms and uploads</a></li><li class="pb-nav__item"><a class="pb-nav__link is-current" aria-current="page" href="../guide/cookies.html">Cookies</a></li><li class="pb-nav__item"><a class="pb-nav__link" href="../guide/middleware.html">Middleware</a></li><li class="pb-nav__item"><a class="pb-nav__link" href="../guide/static-files.html">Static files</a></li><li class="pb-nav__item"><a class="pb-nav__link" href="../guide/websockets.html">Websockets</a></li><li class="pb-nav__item"><a class="pb-nav__link" href="../guide/async.html">Async</a></li><li class="pb-nav__item"><a class="pb-nav__link" href="../guide/server.html">Server</a></li></ul></nav></aside>
+    <main class="pb-main"><article class="pb-content">
+<h1 id="cookies">Cookies</h1>
+<h2 id="reading">Reading</h2>
+<p><code>req@cookies</code>, or <code>parse_cookies(req)</code>, returns the cookies the request
+sent as a named <code>list</code> of strings, values percent-decoded. It is empty when
+there are none, so a missing cookie is <code>NULL</code>.</p>
+<h2 id="setting">Setting</h2>
+<p><code>set_cookie(response, name, value, ...)</code> adds a <code>Set-Cookie</code> header to a
+<code>Response</code> and returns it, so calls chain, one per cookie. The value is
+percent-encoded, so it may hold any character.</p>
+<p>Attributes:</p>
+<ul>
+<li><code>max_age</code>: lifetime in seconds; <code>0</code> deletes the cookie.</li>
+<li><code>expires</code>: a <code>POSIXct</code> or <code>Date</code>.</li>
+<li><code>path</code> and <code>domain</code>.</li>
+<li><code>secure</code> and <code>http_only</code>: <code>TRUE</code> or <code>FALSE</code>.</li>
+<li><code>same_site</code>: <code>&#34;Lax&#34;</code> (the default), <code>&#34;Strict&#34;</code> or <code>&#34;None&#34;</code>, which needs <code>secure = TRUE</code>.</li>
+</ul>
+<h2 id="example">Example</h2>
+<pre class="chroma"><code class="language-r"><span class="n">routes</span> <span class="o">&lt;-</span> <span class="nf">Routes</span><span class="p">()</span> <span class="o">|&gt;</span>
+  <span class="nf">GET</span><span class="p">(</span><span class="s">&#34;/login&#34;</span><span class="p">,</span> <span class="nf">\</span><span class="p">(</span><span class="n">req</span><span class="p">)</span> <span class="p">{</span>
+    <span class="nf">Response</span><span class="p">(</span><span class="s">&#34;Logged in&#34;</span><span class="p">)</span> <span class="o">|&gt;</span>
+      <span class="nf">set_cookie</span><span class="p">(</span><span class="s">&#34;session&#34;</span><span class="p">,</span> <span class="s">&#34;abc123&#34;</span><span class="p">,</span> <span class="n">path</span> <span class="o">=</span> <span class="s">&#34;/&#34;</span><span class="p">,</span> <span class="n">http_only</span> <span class="o">=</span> <span class="kc">TRUE</span><span class="p">)</span> <span class="o">|&gt;</span>
+      <span class="nf">set_cookie</span><span class="p">(</span><span class="s">&#34;theme&#34;</span><span class="p">,</span> <span class="s">&#34;dark&#34;</span><span class="p">,</span> <span class="n">max_age</span> <span class="o">=</span> <span class="m">60</span> <span class="o">*</span> <span class="m">60</span> <span class="o">*</span> <span class="m">24</span> <span class="o">*</span> <span class="m">30</span><span class="p">)</span>
+  <span class="p">})</span> <span class="o">|&gt;</span>
+  <span class="nf">GET</span><span class="p">(</span><span class="s">&#34;/me&#34;</span><span class="p">,</span> <span class="nf">\</span><span class="p">(</span><span class="n">req</span><span class="p">)</span> <span class="p">{</span>
+    <span class="n">cookies</span> <span class="o">&lt;-</span> <span class="n">req</span><span class="o">@</span><span class="n">cookies</span>
+    <span class="kr">if</span> <span class="p">(</span><span class="nf">is.null</span><span class="p">(</span><span class="n">cookies</span><span class="o">$</span><span class="n">session</span><span class="p">))</span> <span class="p">{</span>
+      <span class="kr">return</span><span class="p">(</span><span class="nf">Response</span><span class="p">(</span><span class="s">&#34;Not logged in&#34;</span><span class="p">,</span> <span class="m">401L</span><span class="p">))</span>
+    <span class="p">}</span>
+    <span class="nf">Response</span><span class="p">(</span><span class="nf">paste</span><span class="p">(</span><span class="s">&#34;Session&#34;</span><span class="p">,</span> <span class="n">cookies</span><span class="o">$</span><span class="n">session</span><span class="p">,</span> <span class="s">&#34;theme&#34;</span><span class="p">,</span> <span class="n">cookies</span><span class="o">$</span><span class="n">theme</span><span class="p">))</span>
+  <span class="p">})</span> <span class="o">|&gt;</span>
+  <span class="nf">GET</span><span class="p">(</span><span class="s">&#34;/logout&#34;</span><span class="p">,</span> <span class="nf">\</span><span class="p">(</span><span class="n">req</span><span class="p">)</span> <span class="p">{</span>
+    <span class="nf">Response</span><span class="p">(</span><span class="s">&#34;Logged out&#34;</span><span class="p">)</span> <span class="o">|&gt;</span>
+      <span class="nf">set_cookie</span><span class="p">(</span><span class="s">&#34;session&#34;</span><span class="p">,</span> <span class="n">path</span> <span class="o">=</span> <span class="s">&#34;/&#34;</span><span class="p">,</span> <span class="n">max_age</span> <span class="o">=</span> <span class="m">0</span><span class="p">)</span>
+  <span class="p">})</span>
+</code></pre>
+<p>See also: <a href="../reference/cookies.html">cookies</a>, and the
+<a href="../examples/login-session.html">login example</a>.</p>
+</article></main>
+  </div>
+  <footer class="pb-footer"></footer>
+</body>
+</html>

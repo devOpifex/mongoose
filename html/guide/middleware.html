@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Middleware · mongoose</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../syntax.css">
+</head>
+<body class="pb-page">
+  <header class="pb-header">
+    <a class="pb-brand" href="../index.html">mongoose</a>
+    <nav class="pb-topnav" aria-label="Sections"><ul class="pb-topnav__list"><li class="pb-topnav__item"><a class="pb-topnav__link is-active" aria-current="true" href="../guide/index.html">Guide</a></li><li class="pb-topnav__item"><a class="pb-topnav__link" href="../examples/index.html">Examples</a></li><li class="pb-topnav__item"><a class="pb-topnav__link" href="../reference/index.html">Reference</a></li></ul></nav>
+    <a class="pb-repo" href="https://github.com/devOpifex/mongoose">GitHub</a>
+  </header>
+  <div class="pb-layout">
+    <aside class="pb-sidebar"><nav class="pb-nav" aria-label="Pages"><a class="pb-nav__title" href="../guide/index.html">Guide</a><ul class="pb-nav__list"><li class="pb-nav__item"><a class="pb-nav__link" href="../guide/routing.html">Routing</a></li><li class="pb-nav__item"><a class="pb-nav__link" href="../guide/requests.html">Requests</a></li><li class="pb-nav__item"><a class="pb-nav__link" href="../guide/responses.html">Responses</a></li><li class="pb-nav__item"><a class="pb-nav__link" href="../guide/forms-and-uploads.html">Forms and uploads</a></li><li class="pb-nav__item"><a class="pb-nav__link" href="../guide/cookies.html">Cookies</a></li><li class="pb-nav__item"><a class="pb-nav__link is-current" aria-current="page" href="../guide/middleware.html">Middleware</a></li><li class="pb-nav__item"><a class="pb-nav__link" href="../guide/static-files.html">Static files</a></li><li class="pb-nav__item"><a class="pb-nav__link" href="../guide/websockets.html">Websockets</a></li><li class="pb-nav__item"><a class="pb-nav__link" href="../guide/async.html">Async</a></li><li class="pb-nav__item"><a class="pb-nav__link" href="../guide/server.html">Server</a></li></ul></nav></aside>
+    <main class="pb-main"><article class="pb-content">
+<h1 id="middleware">Middleware</h1>
+<p><code>middleware()</code> adds a function that runs before the route&#39;s handler.
+Middleware are plain handlers: they take the request, and run in the order
+added.</p>
+<h2 id="what-a-middleware-returns">What a middleware returns</h2>
+<ul>
+<li>A <code>Response</code>: it is sent at once. The handler and any later middleware do not run.</li>
+<li><code>NULL</code>: go on with the same request.</li>
+<li>The <code>Request</code>, changed, e.g. with <code>set_local()</code>: go on with that one.</li>
+<li>A promise of any of these, see <a href="../guide/async.html">Async</a>.</li>
+</ul>
+<h2 id="limit-to-a-path">Limit to a path</h2>
+<p><code>path</code> limits a middleware to a prefix. <code>path = &#34;/api&#34;</code> matches <code>/api</code> and
+<code>/api/...</code>, not <code>/apix</code>. Without <code>path</code>, it runs for every route.</p>
+<h2 id="pass-values-on">Pass values on</h2>
+<p><code>set_local(req, name, value)</code> stores a value for later middleware and the
+handler, which read it from <code>req@locals</code>. Return the request it gives back.</p>
+<h2 id="example">Example</h2>
+<pre class="chroma"><code class="language-r"><span class="n">routes</span> <span class="o">&lt;-</span> <span class="nf">Routes</span><span class="p">()</span> <span class="o">|&gt;</span>
+  <span class="nf">GET</span><span class="p">(</span><span class="s">&#34;/users/me&#34;</span><span class="p">,</span> <span class="nf">\</span><span class="p">(</span><span class="n">req</span><span class="p">)</span> <span class="nf">Response</span><span class="p">(</span><span class="n">req</span><span class="o">@</span><span class="n">locals</span><span class="o">$</span><span class="n">user</span><span class="p">))</span>
+
+<span class="n">app</span> <span class="o">&lt;-</span> <span class="nf">App</span><span class="p">(</span><span class="n">routes</span> <span class="o">=</span> <span class="n">routes</span><span class="p">)</span> <span class="o">|&gt;</span>
+  <span class="c1"># log every request</span>
+  <span class="nf">middleware</span><span class="p">(</span><span class="nf">\</span><span class="p">(</span><span class="n">req</span><span class="p">)</span> <span class="p">{</span>
+    <span class="nf">cat</span><span class="p">(</span><span class="n">req</span><span class="o">@</span><span class="n">method</span><span class="p">,</span> <span class="n">req</span><span class="o">@</span><span class="n">path</span><span class="p">,</span> <span class="s">&#34;\n&#34;</span><span class="p">)</span>
+    <span class="kc">NULL</span>
+  <span class="p">})</span> <span class="o">|&gt;</span>
+  <span class="c1"># require a token under /users</span>
+  <span class="nf">middleware</span><span class="p">(</span><span class="nf">\</span><span class="p">(</span><span class="n">req</span><span class="p">)</span> <span class="p">{</span>
+    <span class="kr">if</span> <span class="p">(</span><span class="nf">is.na</span><span class="p">(</span><span class="n">req</span><span class="o">@</span><span class="n">headers[</span><span class="s">&#34;x-token&#34;</span><span class="n">]</span><span class="p">))</span> <span class="nf">Response</span><span class="p">(</span><span class="s">&#34;Unauthorized&#34;</span><span class="p">,</span> <span class="m">401L</span><span class="p">)</span>
+  <span class="p">},</span> <span class="n">path</span> <span class="o">=</span> <span class="s">&#34;/users&#34;</span><span class="p">)</span> <span class="o">|&gt;</span>
+  <span class="c1"># look up the user</span>
+  <span class="nf">middleware</span><span class="p">(</span><span class="nf">\</span><span class="p">(</span><span class="n">req</span><span class="p">)</span> <span class="nf">set_local</span><span class="p">(</span><span class="n">req</span><span class="p">,</span> <span class="s">&#34;user&#34;</span><span class="p">,</span> <span class="s">&#34;alice&#34;</span><span class="p">))</span>
+</code></pre>
+<pre class="chroma"><code class="language-sh">curl http://127.0.0.1:3000/users/me
+<span class="c1"># Unauthorized</span>
+
+curl -H <span class="s1">&#39;x-token: 1&#39;</span> http://127.0.0.1:3000/users/me
+<span class="c1"># alice</span>
+</code></pre>
+<h2 id="when-middleware-runs">When middleware runs</h2>
+<p>Middleware only run for requests that match a route. Static files and 404s
+skip them.</p>
+<p>See also: <a href="../reference/middleware.html">middleware</a>,
+<a href="../reference/set_local.html">set_local</a>.</p>
+</article></main>
+  </div>
+  <footer class="pb-footer"></footer>
+</body>
+</html>

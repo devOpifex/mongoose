@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Background jobs · mongoose</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../syntax.css">
+</head>
+<body class="pb-page">
+  <header class="pb-header">
+    <a class="pb-brand" href="../index.html">mongoose</a>
+    <nav class="pb-topnav" aria-label="Sections"><ul class="pb-topnav__list"><li class="pb-topnav__item"><a class="pb-topnav__link" href="../guide/index.html">Guide</a></li><li class="pb-topnav__item"><a class="pb-topnav__link is-active" aria-current="true" href="../examples/index.html">Examples</a></li><li class="pb-topnav__item"><a class="pb-topnav__link" href="../reference/index.html">Reference</a></li></ul></nav>
+    <a class="pb-repo" href="https://github.com/devOpifex/mongoose">GitHub</a>
+  </header>
+  <div class="pb-layout">
+    <aside class="pb-sidebar"><nav class="pb-nav" aria-label="Pages"><a class="pb-nav__title" href="../examples/index.html">Examples</a><ul class="pb-nav__list"><li class="pb-nav__item"><a class="pb-nav__link" href="../examples/json-api.html">JSON API</a></li><li class="pb-nav__item"><a class="pb-nav__link" href="../examples/file-upload.html">File upload</a></li><li class="pb-nav__item"><a class="pb-nav__link" href="../examples/login-session.html">Login session</a></li><li class="pb-nav__item"><a class="pb-nav__link" href="../examples/chat.html">Chat</a></li><li class="pb-nav__item"><a class="pb-nav__link is-current" aria-current="page" href="../examples/background-jobs.html">Background jobs</a></li></ul></nav></aside>
+    <main class="pb-main"><article class="pb-content">
+<h1 id="background-jobs">Background jobs</h1>
+<p>A slow report computed in mirai daemons. While reports run, the server
+keeps answering <code>/health</code> at once. Install the async packages with
+<code>install.packages(c(&#34;mirai&#34;, &#34;promises&#34;, &#34;later&#34;))</code>.</p>
+<pre class="chroma"><code class="language-r"><span class="nf">library</span><span class="p">(</span><span class="n">mongoose</span><span class="p">)</span>
+<span class="nf">library</span><span class="p">(</span><span class="n">mirai</span><span class="p">)</span>
+
+<span class="nf">daemons</span><span class="p">(</span><span class="m">2</span><span class="p">)</span>
+
+<span class="c1"># Stands in for real work: a slow simulation</span>
+<span class="n">report</span> <span class="o">&lt;-</span> <span class="kr">function</span><span class="p">(</span><span class="n">n</span><span class="p">)</span> <span class="p">{</span>
+  <span class="nf">Sys.sleep</span><span class="p">(</span><span class="m">3</span><span class="p">)</span>
+  <span class="n">x</span> <span class="o">&lt;-</span> <span class="nf">rnorm</span><span class="p">(</span><span class="n">n</span><span class="p">)</span>
+  <span class="nf">sprintf</span><span class="p">(</span><span class="s">&#34;n = %d, mean = %.3f, sd = %.3f&#34;</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="nf">mean</span><span class="p">(</span><span class="n">x</span><span class="p">),</span> <span class="nf">sd</span><span class="p">(</span><span class="n">x</span><span class="p">))</span>
+<span class="p">}</span>
+
+<span class="n">routes</span> <span class="o">&lt;-</span> <span class="nf">Routes</span><span class="p">()</span> <span class="o">|&gt;</span>
+  <span class="nf">GET</span><span class="p">(</span><span class="s">&#34;/health&#34;</span><span class="p">,</span> <span class="nf">\</span><span class="p">(</span><span class="n">req</span><span class="p">)</span> <span class="nf">Response</span><span class="p">(</span><span class="s">&#34;ok&#34;</span><span class="p">))</span> <span class="o">|&gt;</span>
+  <span class="nf">GET</span><span class="p">(</span><span class="s">&#34;/report/:n&#34;</span><span class="p">,</span> <span class="nf">\</span><span class="p">(</span><span class="n">req</span><span class="p">)</span> <span class="p">{</span>
+    <span class="n">n</span> <span class="o">&lt;-</span> <span class="nf">suppressWarnings</span><span class="p">(</span><span class="nf">as.integer</span><span class="p">(</span><span class="n">req</span><span class="o">@</span><span class="n">params</span><span class="o">$</span><span class="n">n</span><span class="p">))</span>
+    <span class="kr">if</span> <span class="p">(</span><span class="nf">is.na</span><span class="p">(</span><span class="n">n</span><span class="p">)</span> <span class="o">||</span> <span class="n">n</span> <span class="o">&lt;</span> <span class="m">1L</span><span class="p">)</span> <span class="p">{</span>
+      <span class="kr">return</span><span class="p">(</span><span class="nf">Response</span><span class="p">(</span><span class="s">&#34;n must be a positive integer&#34;</span><span class="p">,</span> <span class="m">400L</span><span class="p">))</span>
+    <span class="p">}</span>
+    <span class="c1"># the daemon gets report() and n explicitly: it cannot see our globals</span>
+    <span class="n">m</span> <span class="o">&lt;-</span> <span class="nf">mirai</span><span class="p">(</span><span class="nf">report</span><span class="p">(</span><span class="n">n</span><span class="p">),</span> <span class="n">report</span> <span class="o">=</span> <span class="n">report</span><span class="p">,</span> <span class="n">n</span> <span class="o">=</span> <span class="n">n</span><span class="p">)</span>
+    <span class="n">promises</span><span class="o">::</span><span class="nf">then</span><span class="p">(</span><span class="n">m</span><span class="p">,</span> <span class="nf">\</span><span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="nf">Response</span><span class="p">(</span><span class="n">x</span><span class="p">))</span>
+  <span class="p">})</span>
+
+<span class="n">app</span> <span class="o">&lt;-</span> <span class="nf">App</span><span class="p">(</span><span class="n">routes</span> <span class="o">=</span> <span class="n">routes</span><span class="p">)</span> <span class="o">|&gt;</span>
+  <span class="nf">on_stop</span><span class="p">(</span><span class="nf">\</span><span class="p">()</span> <span class="nf">daemons</span><span class="p">(</span><span class="m">0</span><span class="p">))</span>
+
+<span class="nf">run</span><span class="p">(</span><span class="n">app</span><span class="p">,</span> <span class="n">port</span> <span class="o">=</span> <span class="m">3000L</span><span class="p">)</span>
+</code></pre>
+<h2 id="try-it">Try it</h2>
+<p>Start two reports in the background, then check health straight away:</p>
+<pre class="chroma"><code class="language-sh">curl http://127.0.0.1:3000/report/1000 <span class="p">&amp;</span>
+curl http://127.0.0.1:3000/report/5000 <span class="p">&amp;</span>
+curl http://127.0.0.1:3000/health
+<span class="c1"># ok                                   (at once)</span>
+<span class="c1"># n = 1000, mean = 0.012, sd = 0.998   (after 3 seconds)</span>
+<span class="c1"># n = 5000, mean = -0.004, sd = 1.006  (after 3 seconds)</span>
+</code></pre>
+<p>With two daemons, both reports run at the same time. A third would wait
+for a free daemon, while <code>/health</code> still answers at once. Ctrl+C stops the
+server, then <code>on_stop()</code> shuts the daemons down.</p>
+<p>See also: <a href="../guide/async.html">Async</a>, <a href="../guide/server.html">Server</a>.</p>
+</article></main>
+  </div>
+  <footer class="pb-footer"></footer>
+</body>
+</html>

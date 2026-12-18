@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>mongoose</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="syntax.css">
+</head>
+<body class="pb-page">
+  <header class="pb-header">
+    <a class="pb-brand" href="index.html">mongoose</a>
+    <nav class="pb-topnav" aria-label="Sections"><ul class="pb-topnav__list"><li class="pb-topnav__item"><a class="pb-topnav__link" href="guide/index.html">Guide</a></li><li class="pb-topnav__item"><a class="pb-topnav__link" href="examples/index.html">Examples</a></li><li class="pb-topnav__item"><a class="pb-topnav__link" href="reference/index.html">Reference</a></li></ul></nav>
+    <a class="pb-repo" href="https://github.com/devOpifex/mongoose">GitHub</a>
+  </header>
+  <div class="pb-layout">
+    <aside class="pb-sidebar"><nav class="pb-nav" aria-label="Pages"><ul class="pb-nav__list"><li class="pb-nav__item"><a class="pb-nav__link" href="get-started.html">Get started</a></li></ul></nav></aside>
+    <main class="pb-main"><article class="pb-content">
+<h1 id="mongoose">mongoose</h1>
+<p>mongoose is an HTTP and websocket server for R, built on the
+<a href="https://github.com/cesanta/mongoose">mongoose</a> C library. You declare
+routes, add middleware, static files or websockets, and <code>run()</code> it.</p>
+<h2 id="install">Install</h2>
+<pre class="chroma"><code class="language-r"><span class="c1"># install.packages(&#34;pak&#34;)</span>
+<span class="n">pak</span><span class="o">::</span><span class="nf">pak</span><span class="p">(</span><span class="s">&#34;devOpifex/mongoose&#34;</span><span class="p">)</span>
+</code></pre>
+<h2 id="a-first-server">A first server</h2>
+<pre class="chroma"><code class="language-r"><span class="nf">library</span><span class="p">(</span><span class="n">mongoose</span><span class="p">)</span>
+
+<span class="n">routes</span> <span class="o">&lt;-</span> <span class="nf">Routes</span><span class="p">()</span> <span class="o">|&gt;</span>
+  <span class="nf">GET</span><span class="p">(</span><span class="s">&#34;/&#34;</span><span class="p">,</span> <span class="nf">\</span><span class="p">(</span><span class="n">req</span><span class="p">)</span> <span class="nf">Response</span><span class="p">(</span><span class="s">&#34;Hello from R!&#34;</span><span class="p">))</span> <span class="o">|&gt;</span>
+  <span class="nf">GET</span><span class="p">(</span><span class="s">&#34;/users/:id&#34;</span><span class="p">,</span> <span class="nf">\</span><span class="p">(</span><span class="n">req</span><span class="p">)</span> <span class="nf">Response</span><span class="p">(</span><span class="nf">paste</span><span class="p">(</span><span class="s">&#34;User&#34;</span><span class="p">,</span> <span class="n">req</span><span class="o">@</span><span class="n">params</span><span class="o">$</span><span class="n">id</span><span class="p">)))</span>
+
+<span class="nf">run</span><span class="p">(</span><span class="nf">App</span><span class="p">(</span><span class="n">routes</span> <span class="o">=</span> <span class="n">routes</span><span class="p">),</span> <span class="n">port</span> <span class="o">=</span> <span class="m">3000L</span><span class="p">)</span>
+</code></pre>
+<p>Open http://127.0.0.1:3000/users/42. <code>run()</code> blocks until you press Ctrl+C.</p>
+<h2 id="next">Next</h2>
+<ul>
+<li><a href="get-started.html">Get started</a>: build and test a first app.</li>
+<li><a href="guide/index.html">Guide</a>: routing, requests, responses, middleware, websockets and more.</li>
+<li><a href="examples/index.html">Examples</a>: complete apps you can copy.</li>
+<li><a href="reference/index.html">Reference</a>: every exported function.</li>
+</ul>
+</article></main>
+  </div>
+  <footer class="pb-footer"></footer>
+</body>
+</html>

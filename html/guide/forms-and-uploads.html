@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Forms and uploads · mongoose</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../syntax.css">
+</head>
+<body class="pb-page">
+  <header class="pb-header">
+    <a class="pb-brand" href="../index.html">mongoose</a>
+    <nav class="pb-topnav" aria-label="Sections"><ul class="pb-topnav__list"><li class="pb-topnav__item"><a class="pb-topnav__link is-active" aria-current="true" href="../guide/index.html">Guide</a></li><li class="pb-topnav__item"><a class="pb-topnav__link" href="../examples/index.html">Examples</a></li><li class="pb-topnav__item"><a class="pb-topnav__link" href="../reference/index.html">Reference</a></li></ul></nav>
+    <a class="pb-repo" href="https://github.com/devOpifex/mongoose">GitHub</a>
+  </header>
+  <div class="pb-layout">
+    <aside class="pb-sidebar"><nav class="pb-nav" aria-label="Pages"><a class="pb-nav__title" href="../guide/index.html">Guide</a><ul class="pb-nav__list"><li class="pb-nav__item"><a class="pb-nav__link" href="../guide/routing.html">Routing</a></li><li class="pb-nav__item"><a class="pb-nav__link" href="../guide/requests.html">Requests</a></li><li class="pb-nav__item"><a class="pb-nav__link" href="../guide/responses.html">Responses</a></li><li class="pb-nav__item"><a class="pb-nav__link is-current" aria-current="page" href="../guide/forms-and-uploads.html">Forms and uploads</a></li><li class="pb-nav__item"><a class="pb-nav__link" href="../guide/cookies.html">Cookies</a></li><li class="pb-nav__item"><a class="pb-nav__link" href="../guide/middleware.html">Middleware</a></li><li class="pb-nav__item"><a class="pb-nav__link" href="../guide/static-files.html">Static files</a></li><li class="pb-nav__item"><a class="pb-nav__link" href="../guide/websockets.html">Websockets</a></li><li class="pb-nav__item"><a class="pb-nav__link" href="../guide/async.html">Async</a></li><li class="pb-nav__item"><a class="pb-nav__link" href="../guide/server.html">Server</a></li></ul></nav></aside>
+    <main class="pb-main"><article class="pb-content">
+<h1 id="forms-and-uploads">Forms and uploads</h1>
+<p>HTML forms send their fields in the request body, encoded one of two ways.
+mongoose parses both.</p>
+<h2 id="plain-forms">Plain forms</h2>
+<p>A form without <code>enctype</code> sends <code>application/x-www-form-urlencoded</code>. Read it
+with <code>parse_urlencoded()</code>:</p>
+<pre class="chroma"><code class="language-r"><span class="n">html</span> <span class="o">&lt;-</span> <span class="nf">c</span><span class="p">(</span><span class="s">&#34;Content-Type&#34;</span> <span class="o">=</span> <span class="s">&#34;text/html; charset=utf-8&#34;</span><span class="p">)</span>
+
+<span class="n">form</span> <span class="o">&lt;-</span> <span class="s">&#39;&lt;form action=&#34;/hello&#34; method=&#34;post&#34;&gt;
+</span><span class="s">  &lt;input name=&#34;name&#34;&gt;&lt;button type=&#34;submit&#34;&gt;Send&lt;/button&gt;
+</span><span class="s">&lt;/form&gt;&#39;</span>
+
+<span class="n">routes</span> <span class="o">&lt;-</span> <span class="nf">Routes</span><span class="p">()</span> <span class="o">|&gt;</span>
+  <span class="nf">GET</span><span class="p">(</span><span class="s">&#34;/&#34;</span><span class="p">,</span> <span class="nf">\</span><span class="p">(</span><span class="n">req</span><span class="p">)</span> <span class="nf">Response</span><span class="p">(</span><span class="n">form</span><span class="p">,</span> <span class="n">headers</span> <span class="o">=</span> <span class="n">html</span><span class="p">))</span> <span class="o">|&gt;</span>
+  <span class="nf">POST</span><span class="p">(</span><span class="s">&#34;/hello&#34;</span><span class="p">,</span> <span class="nf">\</span><span class="p">(</span><span class="n">req</span><span class="p">)</span> <span class="p">{</span>
+    <span class="n">fields</span> <span class="o">&lt;-</span> <span class="nf">parse_urlencoded</span><span class="p">(</span><span class="n">req</span><span class="p">)</span>
+    <span class="nf">Response</span><span class="p">(</span><span class="nf">paste</span><span class="p">(</span><span class="s">&#34;Hello,&#34;</span><span class="p">,</span> <span class="n">fields</span><span class="o">$</span><span class="n">name</span><span class="p">))</span>
+  <span class="p">})</span>
+</code></pre>
+<h2 id="file-uploads">File uploads</h2>
+<p>A form with <code>enctype=&#34;multipart/form-data&#34;</code> can send files. Read it with
+<code>parse_multipart()</code>:</p>
+<pre class="chroma"><code class="language-r"><span class="n">form</span> <span class="o">&lt;-</span> <span class="s">&#39;&lt;form action=&#34;/upload&#34; method=&#34;post&#34; enctype=&#34;multipart/form-data&#34;&gt;
+</span><span class="s">  &lt;input name=&#34;name&#34;&gt;&lt;input type=&#34;file&#34; name=&#34;file&#34;&gt;
+</span><span class="s">  &lt;button type=&#34;submit&#34;&gt;Send&lt;/button&gt;
+</span><span class="s">&lt;/form&gt;&#39;</span>
+
+<span class="n">routes</span> <span class="o">&lt;-</span> <span class="nf">Routes</span><span class="p">()</span> <span class="o">|&gt;</span>
+  <span class="nf">GET</span><span class="p">(</span><span class="s">&#34;/&#34;</span><span class="p">,</span> <span class="nf">\</span><span class="p">(</span><span class="n">req</span><span class="p">)</span> <span class="nf">Response</span><span class="p">(</span><span class="n">form</span><span class="p">,</span> <span class="n">headers</span> <span class="o">=</span> <span class="n">html</span><span class="p">))</span> <span class="o">|&gt;</span>
+  <span class="nf">POST</span><span class="p">(</span><span class="s">&#34;/upload&#34;</span><span class="p">,</span> <span class="nf">\</span><span class="p">(</span><span class="n">req</span><span class="p">)</span> <span class="p">{</span>
+    <span class="n">fields</span> <span class="o">&lt;-</span> <span class="nf">parse_multipart</span><span class="p">(</span><span class="n">req</span><span class="p">)</span>
+    <span class="nf">Response</span><span class="p">(</span><span class="nf">paste</span><span class="p">(</span><span class="s">&#34;Got&#34;</span><span class="p">,</span> <span class="n">fields</span><span class="o">$</span><span class="n">file</span><span class="o">$</span><span class="n">filename</span><span class="p">,</span> <span class="s">&#34;from&#34;</span><span class="p">,</span> <span class="n">fields</span><span class="o">$</span><span class="n">name</span><span class="p">))</span>
+  <span class="p">})</span>
+</code></pre>
+<h2 id="what-you-get-back">What you get back</h2>
+<p>Both return a named <code>list</code> with one entry per field, in the order sent:</p>
+<ul>
+<li>a plain field is a <code>character</code> string;</li>
+<li>an uploaded file is a <code>list</code> with <code>filename</code> and <code>data</code>, a <code>raw</code> vector;</li>
+<li>a name sent more than once appears more than once, and <code>$</code> gives the first.</li>
+</ul>
+<p>Save an upload with <code>writeBin(fields$file$data, path)</code>.</p>
+<h2 id="body-size-limit">Body size limit</h2>
+<p>Request bodies are limited to 3 MB by default. A larger request gets a
+<code>413 Content Too Large</code> reply before its body is read. Raise the limit
+with <code>max_body()</code>:</p>
+<pre class="chroma"><code class="language-r"><span class="n">app</span> <span class="o">&lt;-</span> <span class="nf">App</span><span class="p">(</span><span class="n">routes</span> <span class="o">=</span> <span class="n">routes</span><span class="p">)</span> <span class="o">|&gt;</span>
+  <span class="nf">max_body</span><span class="p">(</span><span class="m">50</span> <span class="o">*</span> <span class="m">1024</span><span class="n">^2</span><span class="p">)</span> <span class="c1"># 50 MB</span>
+</code></pre>
+<p>Bodies are held in memory while they arrive, so a large limit lets each
+client use that much memory.</p>
+<p>See also: <a href="../reference/parse_form.html">parse_form</a>,
+<a href="../reference/max_body.html">max_body</a>, and the
+<a href="../examples/file-upload.html">file upload example</a>.</p>
+</article></main>
+  </div>
+  <footer class="pb-footer"></footer>
+</body>
+</html>

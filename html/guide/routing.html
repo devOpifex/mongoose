@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Routing · mongoose</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../syntax.css">
+</head>
+<body class="pb-page">
+  <header class="pb-header">
+    <a class="pb-brand" href="../index.html">mongoose</a>
+    <nav class="pb-topnav" aria-label="Sections"><ul class="pb-topnav__list"><li class="pb-topnav__item"><a class="pb-topnav__link is-active" aria-current="true" href="../guide/index.html">Guide</a></li><li class="pb-topnav__item"><a class="pb-topnav__link" href="../examples/index.html">Examples</a></li><li class="pb-topnav__item"><a class="pb-topnav__link" href="../reference/index.html">Reference</a></li></ul></nav>
+    <a class="pb-repo" href="https://github.com/devOpifex/mongoose">GitHub</a>
+  </header>
+  <div class="pb-layout">
+    <aside class="pb-sidebar"><nav class="pb-nav" aria-label="Pages"><a class="pb-nav__title" href="../guide/index.html">Guide</a><ul class="pb-nav__list"><li class="pb-nav__item"><a class="pb-nav__link is-current" aria-current="page" href="../guide/routing.html">Routing</a></li><li class="pb-nav__item"><a class="pb-nav__link" href="../guide/requests.html">Requests</a></li><li class="pb-nav__item"><a class="pb-nav__link" href="../guide/responses.html">Responses</a></li><li class="pb-nav__item"><a class="pb-nav__link" href="../guide/forms-and-uploads.html">Forms and uploads</a></li><li class="pb-nav__item"><a class="pb-nav__link" href="../guide/cookies.html">Cookies</a></li><li class="pb-nav__item"><a class="pb-nav__link" href="../guide/middleware.html">Middleware</a></li><li class="pb-nav__item"><a class="pb-nav__link" href="../guide/static-files.html">Static files</a></li><li class="pb-nav__item"><a class="pb-nav__link" href="../guide/websockets.html">Websockets</a></li><li class="pb-nav__item"><a class="pb-nav__link" href="../guide/async.html">Async</a></li><li class="pb-nav__item"><a class="pb-nav__link" href="../guide/server.html">Server</a></li></ul></nav></aside>
+    <main class="pb-main"><article class="pb-content">
+<h1 id="routing">Routing</h1>
+<h2 id="methods">Methods</h2>
+<p>Add a route with the function named after its HTTP method:
+<code>GET()</code>, <code>POST()</code>, <code>PUT()</code>, <code>DELETE()</code>, <code>PATCH()</code>, <code>HEAD()</code> and <code>OPTIONS()</code>.
+<code>ALL()</code> matches any method. They are in capitals so they do not mask base
+R&#39;s <code>get()</code>, <code>head()</code>, <code>options()</code> or <code>all()</code>.</p>
+<pre class="chroma"><code class="language-r"><span class="n">routes</span> <span class="o">&lt;-</span> <span class="nf">Routes</span><span class="p">()</span> <span class="o">|&gt;</span>
+  <span class="nf">GET</span><span class="p">(</span><span class="s">&#34;/users&#34;</span><span class="p">,</span> <span class="nf">\</span><span class="p">(</span><span class="n">req</span><span class="p">)</span> <span class="nf">Response</span><span class="p">(</span><span class="s">&#34;list users&#34;</span><span class="p">))</span> <span class="o">|&gt;</span>
+  <span class="nf">POST</span><span class="p">(</span><span class="s">&#34;/users&#34;</span><span class="p">,</span> <span class="nf">\</span><span class="p">(</span><span class="n">req</span><span class="p">)</span> <span class="nf">Response</span><span class="p">(</span><span class="s">&#34;create a user&#34;</span><span class="p">,</span> <span class="m">201L</span><span class="p">))</span> <span class="o">|&gt;</span>
+  <span class="nf">DELETE</span><span class="p">(</span><span class="s">&#34;/users/:id&#34;</span><span class="p">,</span> <span class="nf">\</span><span class="p">(</span><span class="n">req</span><span class="p">)</span> <span class="nf">Response</span><span class="p">(</span><span class="n">status</span> <span class="o">=</span> <span class="m">204L</span><span class="p">))</span> <span class="o">|&gt;</span>
+  <span class="nf">ALL</span><span class="p">(</span><span class="s">&#34;/ping&#34;</span><span class="p">,</span> <span class="nf">\</span><span class="p">(</span><span class="n">req</span><span class="p">)</span> <span class="nf">Response</span><span class="p">(</span><span class="nf">paste</span><span class="p">(</span><span class="s">&#34;pong to a&#34;</span><span class="p">,</span> <span class="n">req</span><span class="o">@</span><span class="n">method</span><span class="p">)))</span>
+</code></pre>
+<h2 id="path-parameters">Path parameters</h2>
+<p>A path segment that starts with <code>:</code> matches any single segment. Its value
+is in <code>req@params</code>, by name:</p>
+<pre class="chroma"><code class="language-r"><span class="n">routes</span> <span class="o">&lt;-</span> <span class="nf">Routes</span><span class="p">()</span> <span class="o">|&gt;</span>
+  <span class="nf">GET</span><span class="p">(</span><span class="s">&#34;/users/:id/posts/:post&#34;</span><span class="p">,</span> <span class="nf">\</span><span class="p">(</span><span class="n">req</span><span class="p">)</span> <span class="p">{</span>
+    <span class="nf">Response</span><span class="p">(</span><span class="nf">paste</span><span class="p">(</span><span class="s">&#34;Post&#34;</span><span class="p">,</span> <span class="n">req</span><span class="o">@</span><span class="n">params</span><span class="o">$</span><span class="n">post</span><span class="p">,</span> <span class="s">&#34;by user&#34;</span><span class="p">,</span> <span class="n">req</span><span class="o">@</span><span class="n">params</span><span class="o">$</span><span class="n">id</span><span class="p">))</span>
+  <span class="p">})</span>
+</code></pre>
+<p><code>/users/7/posts/12</code> answers <code>Post 12 by user 7</code>. A parameter is always a
+string: convert it with <code>as.integer()</code> and the like.</p>
+<h2 id="path-rules">Path rules</h2>
+<p>A path must:</p>
+<ul>
+<li>start with <code>/</code>;</li>
+<li>not contain <code>*</code>, <code>#</code> or <code>?</code>;</li>
+<li>have at most 15 <code>:params</code>, with unique names.</li>
+</ul>
+<p>Anything else is an error when the route is added, not when it is requested.</p>
+<h2 id="routes-and-add">Routes and add()</h2>
+<p><code>GET()</code> and the others are shortcuts for building a <code>Route</code> and adding it
+to <code>Routes</code> with <code>add()</code>:</p>
+<pre class="chroma"><code class="language-r"><span class="n">route</span> <span class="o">&lt;-</span> <span class="nf">Route</span><span class="p">(</span><span class="n">path</span> <span class="o">=</span> <span class="s">&#34;/hello&#34;</span><span class="p">,</span> <span class="n">method</span> <span class="o">=</span> <span class="s">&#34;GET&#34;</span><span class="p">,</span> <span class="n">handler</span> <span class="o">=</span> <span class="nf">\</span><span class="p">(</span><span class="n">req</span><span class="p">)</span> <span class="nf">Response</span><span class="p">(</span><span class="s">&#34;hi&#34;</span><span class="p">))</span>
+<span class="n">routes</span> <span class="o">&lt;-</span> <span class="nf">add</span><span class="p">(</span><span class="nf">Routes</span><span class="p">(),</span> <span class="n">route</span><span class="p">)</span>
+</code></pre>
+<h2 id="no-match">No match</h2>
+<p>A request that matches no route, and no <a href="../guide/static-files.html">static directory</a>,
+gets a <code>404 Not Found</code>.</p>
+<p>See also: <a href="../reference/handlers.html">handlers</a>,
+<a href="../reference/Route.html">Route</a>, <a href="../reference/Routes.html">Routes</a>,
+<a href="../reference/add.html">add</a>.</p>
+</article></main>
+  </div>
+  <footer class="pb-footer"></footer>
+</body>
+</html>

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Responses · mongoose</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../syntax.css">
+</head>
+<body class="pb-page">
+  <header class="pb-header">
+    <a class="pb-brand" href="../index.html">mongoose</a>
+    <nav class="pb-topnav" aria-label="Sections"><ul class="pb-topnav__list"><li class="pb-topnav__item"><a class="pb-topnav__link is-active" aria-current="true" href="../guide/index.html">Guide</a></li><li class="pb-topnav__item"><a class="pb-topnav__link" href="../examples/index.html">Examples</a></li><li class="pb-topnav__item"><a class="pb-topnav__link" href="../reference/index.html">Reference</a></li></ul></nav>
+    <a class="pb-repo" href="https://github.com/devOpifex/mongoose">GitHub</a>
+  </header>
+  <div class="pb-layout">
+    <aside class="pb-sidebar"><nav class="pb-nav" aria-label="Pages"><a class="pb-nav__title" href="../guide/index.html">Guide</a><ul class="pb-nav__list"><li class="pb-nav__item"><a class="pb-nav__link" href="../guide/routing.html">Routing</a></li><li class="pb-nav__item"><a class="pb-nav__link" href="../guide/requests.html">Requests</a></li><li class="pb-nav__item"><a class="pb-nav__link is-current" aria-current="page" href="../guide/responses.html">Responses</a></li><li class="pb-nav__item"><a class="pb-nav__link" href="../guide/forms-and-uploads.html">Forms and uploads</a></li><li class="pb-nav__item"><a class="pb-nav__link" href="../guide/cookies.html">Cookies</a></li><li class="pb-nav__item"><a class="pb-nav__link" href="../guide/middleware.html">Middleware</a></li><li class="pb-nav__item"><a class="pb-nav__link" href="../guide/static-files.html">Static files</a></li><li class="pb-nav__item"><a class="pb-nav__link" href="../guide/websockets.html">Websockets</a></li><li class="pb-nav__item"><a class="pb-nav__link" href="../guide/async.html">Async</a></li><li class="pb-nav__item"><a class="pb-nav__link" href="../guide/server.html">Server</a></li></ul></nav></aside>
+    <main class="pb-main"><article class="pb-content">
+<h1 id="responses">Responses</h1>
+<p>Every handler returns a <code>Response</code>:</p>
+<pre class="chroma"><code class="language-r"><span class="nf">Response</span><span class="p">(</span><span class="n">body</span> <span class="o">=</span> <span class="nf">raw</span><span class="p">(),</span> <span class="n">status</span> <span class="o">=</span> <span class="m">200L</span><span class="p">,</span> <span class="n">headers</span> <span class="o">=</span> <span class="nf">character</span><span class="p">())</span>
+</code></pre>
+<ul>
+<li><code>body</code> is a single string, sent as UTF-8, or a <code>raw</code> vector.</li>
+<li><code>status</code> is an HTTP status code between 100 and 599.</li>
+<li><code>headers</code> is a named <code>character</code> vector. Repeat a name to send a header
+more than once.</li>
+</ul>
+<h2 id="content-type">Content type</h2>
+<p>When <code>headers</code> has no <code>Content-Type</code> and the body is not empty, it defaults
+to <code>text/plain; charset=utf-8</code> for a string and <code>application/octet-stream</code>
+for a <code>raw</code> vector. Set it yourself for anything else.</p>
+<h2 id="json">JSON</h2>
+<pre class="chroma"><code class="language-r"><span class="n">json</span> <span class="o">&lt;-</span> <span class="nf">c</span><span class="p">(</span><span class="s">&#34;Content-Type&#34;</span> <span class="o">=</span> <span class="s">&#34;application/json&#34;</span><span class="p">)</span>
+
+<span class="n">routes</span> <span class="o">&lt;-</span> <span class="nf">Routes</span><span class="p">()</span> <span class="o">|&gt;</span>
+  <span class="nf">GET</span><span class="p">(</span><span class="s">&#34;/status&#34;</span><span class="p">,</span> <span class="nf">\</span><span class="p">(</span><span class="n">req</span><span class="p">)</span> <span class="p">{</span>
+    <span class="nf">Response</span><span class="p">(</span><span class="n">jsonlite</span><span class="o">::</span><span class="nf">toJSON</span><span class="p">(</span><span class="nf">list</span><span class="p">(</span><span class="n">ok</span> <span class="o">=</span> <span class="kc">TRUE</span><span class="p">),</span> <span class="n">auto_unbox</span> <span class="o">=</span> <span class="kc">TRUE</span><span class="p">),</span> <span class="n">headers</span> <span class="o">=</span> <span class="n">json</span><span class="p">)</span>
+  <span class="p">})</span>
+</code></pre>
+<h2 id="html">HTML</h2>
+<p>Send HTML as a string with an HTML content type:</p>
+<pre class="chroma"><code class="language-r"><span class="n">html</span> <span class="o">&lt;-</span> <span class="nf">c</span><span class="p">(</span><span class="s">&#34;Content-Type&#34;</span> <span class="o">=</span> <span class="s">&#34;text/html; charset=utf-8&#34;</span><span class="p">)</span>
+
+<span class="n">routes</span> <span class="o">&lt;-</span> <span class="nf">Routes</span><span class="p">()</span> <span class="o">|&gt;</span>
+  <span class="nf">GET</span><span class="p">(</span><span class="s">&#34;/&#34;</span><span class="p">,</span> <span class="nf">\</span><span class="p">(</span><span class="n">req</span><span class="p">)</span> <span class="nf">Response</span><span class="p">(</span><span class="s">&#34;&lt;h1&gt;Hello&lt;/h1&gt;&lt;p&gt;From R.&lt;/p&gt;&#34;</span><span class="p">,</span> <span class="n">headers</span> <span class="o">=</span> <span class="n">html</span><span class="p">))</span>
+</code></pre>
+<h2 id="redirects-and-empty-replies">Redirects and empty replies</h2>
+<pre class="chroma"><code class="language-r"><span class="n">routes</span> <span class="o">&lt;-</span> <span class="nf">Routes</span><span class="p">()</span> <span class="o">|&gt;</span>
+  <span class="nf">GET</span><span class="p">(</span><span class="s">&#34;/old&#34;</span><span class="p">,</span> <span class="nf">\</span><span class="p">(</span><span class="n">req</span><span class="p">)</span> <span class="nf">Response</span><span class="p">(</span><span class="n">status</span> <span class="o">=</span> <span class="m">301L</span><span class="p">,</span> <span class="n">headers</span> <span class="o">=</span> <span class="nf">c</span><span class="p">(</span><span class="n">Location</span> <span class="o">=</span> <span class="s">&#34;/new&#34;</span><span class="p">)))</span> <span class="o">|&gt;</span>
+  <span class="nf">DELETE</span><span class="p">(</span><span class="s">&#34;/users/:id&#34;</span><span class="p">,</span> <span class="nf">\</span><span class="p">(</span><span class="n">req</span><span class="p">)</span> <span class="nf">Response</span><span class="p">(</span><span class="n">status</span> <span class="o">=</span> <span class="m">204L</span><span class="p">))</span>
+</code></pre>
+<h2 id="binary-data">Binary data</h2>
+<pre class="chroma"><code class="language-r"><span class="n">routes</span> <span class="o">&lt;-</span> <span class="nf">Routes</span><span class="p">()</span> <span class="o">|&gt;</span>
+  <span class="nf">GET</span><span class="p">(</span><span class="s">&#34;/plot.png&#34;</span><span class="p">,</span> <span class="nf">\</span><span class="p">(</span><span class="n">req</span><span class="p">)</span> <span class="p">{</span>
+    <span class="n">path</span> <span class="o">&lt;-</span> <span class="nf">tempfile</span><span class="p">(</span><span class="n">fileext</span> <span class="o">=</span> <span class="s">&#34;.png&#34;</span><span class="p">)</span>
+    <span class="nf">png</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+    <span class="nf">plot</span><span class="p">(</span><span class="n">cars</span><span class="p">)</span>
+    <span class="nf">dev.off</span><span class="p">()</span>
+    <span class="nf">Response</span><span class="p">(</span>
+      <span class="nf">readBin</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="s">&#34;raw&#34;</span><span class="p">,</span> <span class="nf">file.size</span><span class="p">(</span><span class="n">path</span><span class="p">)),</span>
+      <span class="n">headers</span> <span class="o">=</span> <span class="nf">c</span><span class="p">(</span><span class="s">&#34;Content-Type&#34;</span> <span class="o">=</span> <span class="s">&#34;image/png&#34;</span><span class="p">)</span>
+    <span class="p">)</span>
+  <span class="p">})</span>
+</code></pre>
+<h2 id="errors">Errors</h2>
+<p>A handler that errors, or returns anything other than a <code>Response</code>, gets a
+<code>500 Internal Server Error</code>. The server keeps running.</p>
+<h2 id="rules">Rules</h2>
+<ul>
+<li>The server always sets <code>Content-Length</code>, so <code>headers</code> may not.</li>
+<li>Header names and values may not contain a carriage return or a line feed.</li>
+<li>Use <code>set_cookie()</code> to add cookies, see <a href="../guide/cookies.html">Cookies</a>.</li>
+</ul>
+<p>See also: <a href="../reference/Response.html">Response</a>.</p>
+</article></main>
+  </div>
+  <footer class="pb-footer"></footer>
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Requests · mongoose</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../syntax.css">
+</head>
+<body class="pb-page">
+  <header class="pb-header">
+    <a class="pb-brand" href="../index.html">mongoose</a>
+    <nav class="pb-topnav" aria-label="Sections"><ul class="pb-topnav__list"><li class="pb-topnav__item"><a class="pb-topnav__link is-active" aria-current="true" href="../guide/index.html">Guide</a></li><li class="pb-topnav__item"><a class="pb-topnav__link" href="../examples/index.html">Examples</a></li><li class="pb-topnav__item"><a class="pb-topnav__link" href="../reference/index.html">Reference</a></li></ul></nav>
+    <a class="pb-repo" href="https://github.com/devOpifex/mongoose">GitHub</a>
+  </header>
+  <div class="pb-layout">
+    <aside class="pb-sidebar"><nav class="pb-nav" aria-label="Pages"><a class="pb-nav__title" href="../guide/index.html">Guide</a><ul class="pb-nav__list"><li class="pb-nav__item"><a class="pb-nav__link" href="../guide/routing.html">Routing</a></li><li class="pb-nav__item"><a class="pb-nav__link is-current" aria-current="page" href="../guide/requests.html">Requests</a></li><li class="pb-nav__item"><a class="pb-nav__link" href="../guide/responses.html">Responses</a></li><li class="pb-nav__item"><a class="pb-nav__link" href="../guide/forms-and-uploads.html">Forms and uploads</a></li><li class="pb-nav__item"><a class="pb-nav__link" href="../guide/cookies.html">Cookies</a></li><li class="pb-nav__item"><a class="pb-nav__link" href="../guide/middleware.html">Middleware</a></li><li class="pb-nav__item"><a class="pb-nav__link" href="../guide/static-files.html">Static files</a></li><li class="pb-nav__item"><a class="pb-nav__link" href="../guide/websockets.html">Websockets</a></li><li class="pb-nav__item"><a class="pb-nav__link" href="../guide/async.html">Async</a></li><li class="pb-nav__item"><a class="pb-nav__link" href="../guide/server.html">Server</a></li></ul></nav></aside>
+    <main class="pb-main"><article class="pb-content">
+<h1 id="requests">Requests</h1>
+<p>Every handler gets the request as a <code>Request</code>. You read its properties
+with <code>@</code>:</p>
+<ul>
+<li><code>method</code>: the HTTP method, e.g. <code>&#34;GET&#34;</code>.</li>
+<li><code>path</code>: the path, without the query string.</li>
+<li><code>query</code>: the raw query string, without the <code>?</code>, e.g. <code>&#34;page=2&amp;sort=name&#34;</code>.</li>
+<li><code>headers</code>: a named <code>character</code> vector, with names in lowercase.</li>
+<li><code>body</code>: a <code>raw</code> vector, as sent. It may be binary.</li>
+<li><code>params</code>: a <code>list</code> of the path&#39;s <code>:param</code> values, e.g. <code>req@params$id</code>.</li>
+<li><code>cookies</code>: a named <code>list</code> of the cookies sent, see <a href="../guide/cookies.html">Cookies</a>.</li>
+<li><code>locals</code>: a <code>list</code> of values that middleware stored with <code>set_local()</code>, see <a href="../guide/middleware.html">Middleware</a>.</li>
+<li><code>server</code>: the running <code>Server</code>, to <code>publish()</code> to websocket topics, see <a href="../guide/websockets.html">Websockets</a>.</li>
+</ul>
+<p>The server builds the request: you never create one yourself.</p>
+<h2 id="headers">Headers</h2>
+<p>Header names are lowercase. A header that was not sent is <code>NA</code>:</p>
+<pre class="chroma"><code class="language-r"><span class="n">routes</span> <span class="o">&lt;-</span> <span class="nf">Routes</span><span class="p">()</span> <span class="o">|&gt;</span>
+  <span class="nf">GET</span><span class="p">(</span><span class="s">&#34;/agent&#34;</span><span class="p">,</span> <span class="nf">\</span><span class="p">(</span><span class="n">req</span><span class="p">)</span> <span class="p">{</span>
+    <span class="n">agent</span> <span class="o">&lt;-</span> <span class="n">req</span><span class="o">@</span><span class="n">headers[</span><span class="s">&#34;user-agent&#34;</span><span class="n">]</span>
+    <span class="kr">if</span> <span class="p">(</span><span class="nf">is.na</span><span class="p">(</span><span class="n">agent</span><span class="p">))</span> <span class="n">agent</span> <span class="o">&lt;-</span> <span class="s">&#34;unknown&#34;</span>
+    <span class="nf">Response</span><span class="p">(</span><span class="nf">paste</span><span class="p">(</span><span class="s">&#34;You are&#34;</span><span class="p">,</span> <span class="n">agent</span><span class="p">))</span>
+  <span class="p">})</span>
+</code></pre>
+<h2 id="body">Body</h2>
+<p>The body is <code>raw</code> so binary uploads survive intact. Turn text into a string
+with <code>rawToChar()</code>, and parse JSON from there:</p>
+<pre class="chroma"><code class="language-r"><span class="n">routes</span> <span class="o">&lt;-</span> <span class="nf">Routes</span><span class="p">()</span> <span class="o">|&gt;</span>
+  <span class="nf">POST</span><span class="p">(</span><span class="s">&#34;/sum&#34;</span><span class="p">,</span> <span class="nf">\</span><span class="p">(</span><span class="n">req</span><span class="p">)</span> <span class="p">{</span>
+    <span class="n">numbers</span> <span class="o">&lt;-</span> <span class="n">jsonlite</span><span class="o">::</span><span class="nf">fromJSON</span><span class="p">(</span><span class="nf">rawToChar</span><span class="p">(</span><span class="n">req</span><span class="o">@</span><span class="n">body</span><span class="p">))</span>
+    <span class="nf">Response</span><span class="p">(</span><span class="nf">as.character</span><span class="p">(</span><span class="nf">sum</span><span class="p">(</span><span class="n">numbers</span><span class="p">)))</span>
+  <span class="p">})</span>
+</code></pre>
+<pre class="chroma"><code class="language-sh">curl -d <span class="s1">&#39;[1, 2, 3]&#39;</span> http://127.0.0.1:3000/sum
+<span class="c1"># 6</span>
+</code></pre>
+<p>For forms, use <code>parse_urlencoded()</code> or <code>parse_multipart()</code>, see
+<a href="../guide/forms-and-uploads.html">Forms and uploads</a>.</p>
+<h2 id="printing">Printing</h2>
+<p>Printing a request shows its method and path, handy while debugging:</p>
+<pre class="chroma"><code class="language-r"><span class="nf">GET</span><span class="p">(</span><span class="n">routes</span><span class="p">,</span> <span class="s">&#34;/debug&#34;</span><span class="p">,</span> <span class="nf">\</span><span class="p">(</span><span class="n">req</span><span class="p">)</span> <span class="p">{</span>
+  <span class="nf">print</span><span class="p">(</span><span class="n">req</span><span class="p">)</span>
+  <span class="c1"># &lt;mongoose::Request&gt; GET /debug</span>
+  <span class="nf">Response</span><span class="p">(</span><span class="s">&#34;ok&#34;</span><span class="p">)</span>
+<span class="p">})</span>
+</code></pre>
+<p>See also: <a href="../reference/Request.html">Request</a>.</p>
+</article></main>
+  </div>
+  <footer class="pb-footer"></footer>
+</body>
+</html>

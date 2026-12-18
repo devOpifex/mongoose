@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JSON API · mongoose</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../syntax.css">
+</head>
+<body class="pb-page">
+  <header class="pb-header">
+    <a class="pb-brand" href="../index.html">mongoose</a>
+    <nav class="pb-topnav" aria-label="Sections"><ul class="pb-topnav__list"><li class="pb-topnav__item"><a class="pb-topnav__link" href="../guide/index.html">Guide</a></li><li class="pb-topnav__item"><a class="pb-topnav__link is-active" aria-current="true" href="../examples/index.html">Examples</a></li><li class="pb-topnav__item"><a class="pb-topnav__link" href="../reference/index.html">Reference</a></li></ul></nav>
+    <a class="pb-repo" href="https://github.com/devOpifex/mongoose">GitHub</a>
+  </header>
+  <div class="pb-layout">
+    <aside class="pb-sidebar"><nav class="pb-nav" aria-label="Pages"><a class="pb-nav__title" href="../examples/index.html">Examples</a><ul class="pb-nav__list"><li class="pb-nav__item"><a class="pb-nav__link is-current" aria-current="page" href="../examples/json-api.html">JSON API</a></li><li class="pb-nav__item"><a class="pb-nav__link" href="../examples/file-upload.html">File upload</a></li><li class="pb-nav__item"><a class="pb-nav__link" href="../examples/login-session.html">Login session</a></li><li class="pb-nav__item"><a class="pb-nav__link" href="../examples/chat.html">Chat</a></li><li class="pb-nav__item"><a class="pb-nav__link" href="../examples/background-jobs.html">Background jobs</a></li></ul></nav></aside>
+    <main class="pb-main"><article class="pb-content">
+<h1 id="json-api">JSON API</h1>
+<p>A to-do list API kept in memory. It shows routes for each method, <code>:id</code>
+parameters, JSON bodies with yyjsonr, and status codes. Install
+yyjsonr with <code>install.packages(&#34;yyjsonr&#34;)</code>.</p>
+<pre class="chroma"><code class="language-r"><span class="nf">library</span><span class="p">(</span><span class="n">mongoose</span><span class="p">)</span>
+
+<span class="n">todos</span> <span class="o">&lt;-</span> <span class="nf">new.env</span><span class="p">()</span>
+<span class="n">next_id</span> <span class="o">&lt;-</span> <span class="m">0L</span>
+
+<span class="n">json</span> <span class="o">&lt;-</span> <span class="nf">c</span><span class="p">(</span><span class="s">&#34;Content-Type&#34;</span> <span class="o">=</span> <span class="s">&#34;application/json&#34;</span><span class="p">)</span>
+
+<span class="n">to_json</span> <span class="o">&lt;-</span> <span class="kr">function</span><span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="p">{</span>
+  <span class="n">yyjsonr</span><span class="o">::</span><span class="nf">write_json_str</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">opts</span> <span class="o">=</span> <span class="n">yyjsonr</span><span class="o">::</span><span class="nf">opts_write_json</span><span class="p">(</span><span class="n">auto_unbox</span> <span class="o">=</span> <span class="kc">TRUE</span><span class="p">))</span>
+<span class="p">}</span>
+
+<span class="n">routes</span> <span class="o">&lt;-</span> <span class="nf">Routes</span><span class="p">()</span> <span class="o">|&gt;</span>
+  <span class="nf">GET</span><span class="p">(</span><span class="s">&#34;/todos&#34;</span><span class="p">,</span> <span class="nf">\</span><span class="p">(</span><span class="n">req</span><span class="p">)</span> <span class="p">{</span>
+    <span class="nf">Response</span><span class="p">(</span><span class="nf">to_json</span><span class="p">(</span><span class="nf">unname</span><span class="p">(</span><span class="nf">as.list</span><span class="p">(</span><span class="n">todos</span><span class="p">))),</span> <span class="n">headers</span> <span class="o">=</span> <span class="n">json</span><span class="p">)</span>
+  <span class="p">})</span> <span class="o">|&gt;</span>
+  <span class="nf">POST</span><span class="p">(</span><span class="s">&#34;/todos&#34;</span><span class="p">,</span> <span class="nf">\</span><span class="p">(</span><span class="n">req</span><span class="p">)</span> <span class="p">{</span>
+    <span class="n">body</span> <span class="o">&lt;-</span> <span class="n">yyjsonr</span><span class="o">::</span><span class="nf">read_json_str</span><span class="p">(</span><span class="nf">rawToChar</span><span class="p">(</span><span class="n">req</span><span class="o">@</span><span class="n">body</span><span class="p">))</span>
+    <span class="kr">if</span> <span class="p">(</span><span class="nf">is.null</span><span class="p">(</span><span class="n">body</span><span class="o">$</span><span class="n">title</span><span class="p">))</span> <span class="p">{</span>
+      <span class="kr">return</span><span class="p">(</span><span class="nf">Response</span><span class="p">(</span><span class="s">&#39;{&#34;error&#34;:&#34;title is required&#34;}&#39;</span><span class="p">,</span> <span class="m">400L</span><span class="p">,</span> <span class="n">json</span><span class="p">))</span>
+    <span class="p">}</span>
+    <span class="n">next_id</span> <span class="o">&lt;&lt;-</span> <span class="n">next_id</span> <span class="o">+</span> <span class="m">1L</span>
+    <span class="n">todo</span> <span class="o">&lt;-</span> <span class="nf">list</span><span class="p">(</span><span class="n">id</span> <span class="o">=</span> <span class="n">next_id</span><span class="p">,</span> <span class="n">title</span> <span class="o">=</span> <span class="n">body</span><span class="o">$</span><span class="n">title</span><span class="p">,</span> <span class="n">done</span> <span class="o">=</span> <span class="kc">FALSE</span><span class="p">)</span>
+    <span class="n">todos[</span><span class="nf">[as.character</span><span class="p">(</span><span class="n">next_id</span><span class="p">)</span><span class="n">]]</span> <span class="o">&lt;-</span> <span class="n">todo</span>
+    <span class="nf">Response</span><span class="p">(</span><span class="nf">to_json</span><span class="p">(</span><span class="n">todo</span><span class="p">),</span> <span class="m">201L</span><span class="p">,</span> <span class="n">json</span><span class="p">)</span>
+  <span class="p">})</span> <span class="o">|&gt;</span>
+  <span class="nf">PATCH</span><span class="p">(</span><span class="s">&#34;/todos/:id&#34;</span><span class="p">,</span> <span class="nf">\</span><span class="p">(</span><span class="n">req</span><span class="p">)</span> <span class="p">{</span>
+    <span class="n">todo</span> <span class="o">&lt;-</span> <span class="n">todos[[req</span><span class="o">@</span><span class="n">params</span><span class="o">$</span><span class="n">id]]</span>
+    <span class="kr">if</span> <span class="p">(</span><span class="nf">is.null</span><span class="p">(</span><span class="n">todo</span><span class="p">))</span> <span class="p">{</span>
+      <span class="kr">return</span><span class="p">(</span><span class="nf">Response</span><span class="p">(</span><span class="s">&#39;{&#34;error&#34;:&#34;not found&#34;}&#39;</span><span class="p">,</span> <span class="m">404L</span><span class="p">,</span> <span class="n">json</span><span class="p">))</span>
+    <span class="p">}</span>
+    <span class="n">todo</span><span class="o">$</span><span class="n">done</span> <span class="o">&lt;-</span> <span class="kc">TRUE</span>
+    <span class="n">todos[[req</span><span class="o">@</span><span class="n">params</span><span class="o">$</span><span class="n">id]]</span> <span class="o">&lt;-</span> <span class="n">todo</span>
+    <span class="nf">Response</span><span class="p">(</span><span class="nf">to_json</span><span class="p">(</span><span class="n">todo</span><span class="p">),</span> <span class="n">headers</span> <span class="o">=</span> <span class="n">json</span><span class="p">)</span>
+  <span class="p">})</span> <span class="o">|&gt;</span>
+  <span class="nf">DELETE</span><span class="p">(</span><span class="s">&#34;/todos/:id&#34;</span><span class="p">,</span> <span class="nf">\</span><span class="p">(</span><span class="n">req</span><span class="p">)</span> <span class="p">{</span>
+    <span class="kr">if</span> <span class="p">(</span><span class="nf">is.null</span><span class="p">(</span><span class="n">todos[[req</span><span class="o">@</span><span class="n">params</span><span class="o">$</span><span class="n">id]]</span><span class="p">))</span> <span class="p">{</span>
+      <span class="kr">return</span><span class="p">(</span><span class="nf">Response</span><span class="p">(</span><span class="n">status</span> <span class="o">=</span> <span class="m">404L</span><span class="p">))</span>
+    <span class="p">}</span>
+    <span class="nf">rm</span><span class="p">(</span><span class="n">list</span> <span class="o">=</span> <span class="n">req</span><span class="o">@</span><span class="n">params</span><span class="o">$</span><span class="n">id</span><span class="p">,</span> <span class="n">envir</span> <span class="o">=</span> <span class="n">todos</span><span class="p">)</span>
+    <span class="nf">Response</span><span class="p">(</span><span class="n">status</span> <span class="o">=</span> <span class="m">204L</span><span class="p">)</span>
+  <span class="p">})</span>
+
+<span class="nf">run</span><span class="p">(</span><span class="nf">App</span><span class="p">(</span><span class="n">routes</span> <span class="o">=</span> <span class="n">routes</span><span class="p">),</span> <span class="n">port</span> <span class="o">=</span> <span class="m">3000L</span><span class="p">)</span>
+</code></pre>
+<h2 id="try-it">Try it</h2>
+<pre class="chroma"><code class="language-sh">curl -d <span class="s1">&#39;{&#34;title&#34;:&#34;Write docs&#34;}&#39;</span> http://127.0.0.1:3000/todos
+<span class="c1"># {&#34;id&#34;:1,&#34;title&#34;:&#34;Write docs&#34;,&#34;done&#34;:false}</span>
+
+curl http://127.0.0.1:3000/todos
+<span class="c1"># [{&#34;id&#34;:1,&#34;title&#34;:&#34;Write docs&#34;,&#34;done&#34;:false}]</span>
+
+curl -X PATCH http://127.0.0.1:3000/todos/1
+<span class="c1"># {&#34;id&#34;:1,&#34;title&#34;:&#34;Write docs&#34;,&#34;done&#34;:true}</span>
+
+curl -i -X DELETE http://127.0.0.1:3000/todos/1
+<span class="c1"># HTTP/1.1 204 No Content</span>
+
+curl -i -d <span class="s1">&#39;{}&#39;</span> http://127.0.0.1:3000/todos
+<span class="c1"># HTTP/1.1 400 Bad Request</span>
+</code></pre>
+<p>Malformed JSON makes <code>read_json_str()</code> error, which the server turns into a
+<code>500</code>. Wrap it in <code>tryCatch()</code> to answer <code>400</code> instead.</p>
+<p>See also: <a href="../guide/routing.html">Routing</a>,
+<a href="../guide/requests.html">Requests</a>, <a href="../guide/responses.html">Responses</a>.</p>
+</article></main>
+  </div>
+  <footer class="pb-footer"></footer>
+</body>
+</html>
