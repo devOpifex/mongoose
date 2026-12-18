@@ -3,6 +3,4 @@
 ^makefile$
 ^srcr$
 ^LICENSE\.md$
-^test\.R$
-^dev$
 ^docs$
