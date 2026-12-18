@@ -66,13 +66,24 @@ for a <code>raw</code> vector. Set it yourself for anything else.</p>
 <h2 id="errors">Errors</h2>
 <p>A handler that errors, or returns anything other than a <code>Response</code>, gets a
 <code>500 Internal Server Error</code>. The server keeps running.</p>
+<p>Set your own reply with <code>on_error()</code>. It gets the request and the error and
+returns a <code>Response</code>; the default logs the error to stderr and sends a plain
+500:</p>
+<pre class="chroma"><code class="language-r"><span class="n">app</span> <span class="o">&lt;-</span> <span class="nf">App</span><span class="p">(</span><span class="n">routes</span> <span class="o">=</span> <span class="n">routes</span><span class="p">)</span> <span class="o">|&gt;</span>
+  <span class="nf">on_error</span><span class="p">(</span><span class="nf">\</span><span class="p">(</span><span class="n">req</span><span class="p">,</span> <span class="n">error</span><span class="p">)</span> <span class="p">{</span>
+    <span class="nf">message</span><span class="p">(</span><span class="nf">conditionMessage</span><span class="p">(</span><span class="n">error</span><span class="p">))</span>
+    <span class="nf">Response</span><span class="p">(</span><span class="s">&#39;{&#34;error&#34;:&#34;internal&#34;}&#39;</span><span class="p">,</span> <span class="m">500L</span><span class="p">,</span> <span class="nf">c</span><span class="p">(</span><span class="s">&#34;Content-Type&#34;</span> <span class="o">=</span> <span class="s">&#34;application/json&#34;</span><span class="p">))</span>
+  <span class="p">})</span>
+</code></pre>
+<p>It covers middleware and the <code>not_found()</code> handler too.</p>
 <h2 id="rules">Rules</h2>
 <ul>
 <li>The server always sets <code>Content-Length</code>, so <code>headers</code> may not.</li>
 <li>Header names and values may not contain a carriage return or a line feed.</li>
 <li>Use <code>set_cookie()</code> to add cookies, see <a href="../guide/cookies.html">Cookies</a>.</li>
 </ul>
-<p>See also: <a href="../reference/Response.html">Response</a>.</p>
+<p>See also: <a href="../reference/Response.html">Response</a>,
+<a href="../reference/on_error.html">on_error</a>.</p>
 </article></main>
   </div>
   <footer class="pb-footer"></footer>
