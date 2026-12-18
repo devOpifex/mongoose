@@ -22,7 +22,7 @@ with <code>@</code>:</p>
 <ul>
 <li><code>method</code>: the HTTP method, e.g. <code>&#34;GET&#34;</code>.</li>
 <li><code>path</code>: the path, without the query string.</li>
-<li><code>query</code>: the raw query string, without the <code>?</code>, e.g. <code>&#34;page=2&amp;sort=name&#34;</code>.</li>
+<li><code>query</code>: the raw query string, without the <code>?</code>, e.g. <code>&#34;page=2&amp;sort=name&#34;</code>, see <a href="#query-string">Query string</a>.</li>
 <li><code>headers</code>: a named <code>character</code> vector, with names in lowercase.</li>
 <li><code>body</code>: a <code>raw</code> vector, as sent. It may be binary.</li>
 <li><code>params</code>: a <code>list</code> of the path&#39;s <code>:param</code> values, e.g. <code>req@params$id</code>.</li>
@@ -31,6 +31,18 @@ with <code>@</code>:</p>
 <li><code>server</code>: the running <code>Server</code>, to <code>publish()</code> to websocket topics, see <a href="../guide/websockets.html">Websockets</a>.</li>
 </ul>
 <p>The server builds the request: you never create one yourself.</p>
+<h2 id="query-string">Query string</h2>
+<p><code>parse_query()</code> turns the query string into a named <code>list</code>, decoding <code>%XX</code>
+escapes and <code>+</code> as a space. A field that was not sent is <code>NULL</code>:</p>
+<pre class="chroma"><code class="language-r"><span class="n">routes</span> <span class="o">&lt;-</span> <span class="nf">Routes</span><span class="p">()</span> <span class="o">|&gt;</span>
+  <span class="nf">GET</span><span class="p">(</span><span class="s">&#34;/search&#34;</span><span class="p">,</span> <span class="nf">\</span><span class="p">(</span><span class="n">req</span><span class="p">)</span> <span class="p">{</span>
+    <span class="n">q</span> <span class="o">&lt;-</span> <span class="nf">parse_query</span><span class="p">(</span><span class="n">req</span><span class="p">)</span>
+    <span class="n">page</span> <span class="o">&lt;-</span> <span class="kr">if</span> <span class="p">(</span><span class="nf">is.null</span><span class="p">(</span><span class="n">q</span><span class="o">$</span><span class="n">page</span><span class="p">))</span> <span class="m">1L</span> <span class="kr">else</span> <span class="nf">as.integer</span><span class="p">(</span><span class="n">q</span><span class="o">$</span><span class="n">page</span><span class="p">)</span>
+    <span class="nf">Response</span><span class="p">(</span><span class="nf">paste</span><span class="p">(</span><span class="s">&#34;Page&#34;</span><span class="p">,</span> <span class="n">page</span><span class="p">))</span>
+  <span class="p">})</span>
+</code></pre>
+<p>A repeated name, as in <code>?tag=a&amp;tag=b</code>, appears once per value; <code>$</code> gives the
+first, <code>q[names(q) == &#34;tag&#34;]</code> gives all of them.</p>
 <h2 id="headers">Headers</h2>
 <p>Header names are lowercase. A header that was not sent is <code>NA</code>:</p>
 <pre class="chroma"><code class="language-r"><span class="n">routes</span> <span class="o">&lt;-</span> <span class="nf">Routes</span><span class="p">()</span> <span class="o">|&gt;</span>

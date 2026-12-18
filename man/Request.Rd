@@ -20,7 +20,8 @@ Request(
 
 \item{path}{\code{character} path, without the query string.}
 
-\item{query}{\code{character} raw query string, without the \verb{?}.}
+\item{query}{\code{character} raw query string, without the \verb{?}: use
+\code{\link[=parse_query]{parse_query()}} to parse it.}
 
 \item{headers}{Named \code{character} vector, lowercase names.}
 

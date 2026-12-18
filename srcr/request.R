@@ -5,7 +5,8 @@
 #'
 #' @param method `character` HTTP method, e.g. `"GET"`.
 #' @param path `character` path, without the query string.
-#' @param query `character` raw query string, without the `?`.
+#' @param query `character` raw query string, without the `?`: use
+#'   [parse_query()] to parse it.
 #' @param headers Named `character` vector, lowercase names.
 #' @param body `raw` vector: use `rawToChar()` for text, [parse_multipart()]
 #'   or [parse_urlencoded()] for forms.

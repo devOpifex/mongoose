@@ -50,7 +50,8 @@ run(app, port = 3000L)
 
 A handler gets the request as a `Request`, whose properties are read with `@`:
 
-- `method`, `path` and `query` are strings.
+- `method`, `path` and `query` are strings; `parse_query(req)` parses the
+  query string into a named `list`.
 - `headers` is a named `character` vector, names lowercased.
 - `body` is a `raw` vector, as sent: it may be binary. Use `rawToChar()` for
   text, e.g. `jsonlite::fromJSON(rawToChar(req@body))`, or

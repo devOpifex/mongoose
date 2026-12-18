@@ -5,7 +5,7 @@ with `@`:
 
 - `method`: the HTTP method, e.g. `"GET"`.
 - `path`: the path, without the query string.
-- `query`: the raw query string, without the `?`, e.g. `"page=2&sort=name"`.
+- `query`: the raw query string, without the `?`, e.g. `"page=2&sort=name"`, see [Query string](#query-string).
 - `headers`: a named `character` vector, with names in lowercase.
 - `body`: a `raw` vector, as sent. It may be binary.
 - `params`: a `list` of the path's `:param` values, e.g. `req@params$id`.
@@ -14,6 +14,23 @@ with `@`:
 - `server`: the running `Server`, to `publish()` to websocket topics, see [Websockets](7-websockets.md).
 
 The server builds the request: you never create one yourself.
+
+## Query string
+
+`parse_query()` turns the query string into a named `list`, decoding `%XX`
+escapes and `+` as a space. A field that was not sent is `NULL`:
+
+```r
+routes <- Routes() |>
+  GET("/search", \(req) {
+    q <- parse_query(req)
+    page <- if (is.null(q$page)) 1L else as.integer(q$page)
+    Response(paste("Page", page))
+  })
+```
+
+A repeated name, as in `?tag=a&tag=b`, appears once per value; `$` gives the
+first, `q[names(q) == "tag"]` gives all of them.
 
 ## Headers
 
