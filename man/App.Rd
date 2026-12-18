@@ -11,7 +11,8 @@ App(
   on_stop = function() NULL,
   middleware = list(),
   max_body = 3145728,
-  not_found = NULL
+  not_found = NULL,
+  on_error = server_error
 )
 }
 \arguments{
@@ -29,6 +30,9 @@ App(
 
 \item{not_found}{\code{function} set by \code{\link[=not_found]{not_found()}}, or \code{NULL} for the
 built-in 404}
+
+\item{on_error}{\verb{function(req, error)} set by \code{\link[=on_error]{on_error()}}, defaults to a
+plain \verb{500 Internal Server Error}}
 }
 \description{
 Application

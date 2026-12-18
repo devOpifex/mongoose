@@ -68,10 +68,25 @@ routes <- Routes() |>
 A handler that errors, or returns anything other than a `Response`, gets a
 `500 Internal Server Error`. The server keeps running.
 
+Set your own reply with `on_error()`. It gets the request and the error and
+returns a `Response`; the default logs the error to stderr and sends a plain
+500:
+
+```r
+app <- App(routes = routes) |>
+  on_error(\(req, error) {
+    message(conditionMessage(error))
+    Response('{"error":"internal"}', 500L, c("Content-Type" = "application/json"))
+  })
+```
+
+It covers middleware and the `not_found()` handler too.
+
 ## Rules
 
 - The server always sets `Content-Length`, so `headers` may not.
 - Header names and values may not contain a carriage return or a line feed.
 - Use `set_cookie()` to add cookies, see [Cookies](4-cookies.md).
 
-See also: [Response](../reference/Response.html).
+See also: [Response](../reference/Response.html),
+[on_error](../reference/on_error.html).

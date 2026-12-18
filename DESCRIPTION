@@ -19,13 +19,13 @@ Depends:
   R (>= 4.4.0)
 Imports:
   S7,
-  stats,
   utils
 Suggests:
+  coro,
+  stats,
   later,
-  promises,
   mirai,
-  coro
+  promises
 Collate:
   'aaa.R'
   'add.R'
@@ -35,6 +35,7 @@ Collate:
   'stop.R'
   'max_body.R'
   'not_found.R'
+  'on_error.R'
   'static.R'
   'response.R'
   'run.R'

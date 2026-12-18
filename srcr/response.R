@@ -77,12 +77,14 @@ wrap_handler <- function(
   handler,
   params = character(),
   middleware = list(),
-  topics = new.env(parent = emptyenv())
+  topics = new.env(parent = emptyenv()),
+  on_error = server_error
 ) {
   force(handler)
   force(params)
   force(middleware)
   force(topics)
+  force(on_error)
 
   # Run middleware i onwards, then the handler: a Response or a promise of one
   step <- function(i, req) {
@@ -122,12 +124,19 @@ wrap_handler <- function(
   function(server, id, req) {
     # C sends a plain list; the Server lets handlers publish() to topics
     req <- as_request(req, Server(ptr = server, topics = topics), params)
-    res <- step(1L, req)
-    if (S7::S7_inherits(res, Response)) {
-      return(res)
-    }
+    res <- tryCatch(
+      {
+        res <- step(1L, req)
+        if (!S7::S7_inherits(res, Response) && !is_promising(res)) {
+          stop("handler must return a <Response> or a promise of one")
+        }
+        res
+      },
+      error = \(e) on_error(req, e)
+    )
+    # a Response (or on_error()'s reply, which C validates)
     if (!is_promising(res)) {
-      stop("handler must return a <Response> or a promise of one")
+      return(res)
     }
 
     promises::then(
@@ -140,14 +149,9 @@ wrap_handler <- function(
       }
     ) |>
       promises::catch(function(e) {
-        # we are going to need proper logging eventually
-        cat("Error in handler: ", conditionMessage(e), "\n", file = stderr())
-        .Call(
-          http_reply_,
-          server,
-          id,
-          Response("Internal server error\n", 500L)
-        )
+        # a failing on_error() must still reply, or the client hangs
+        res <- tryCatch(on_error(req, e), error = \(e2) server_error(req, e2))
+        .Call(http_reply_, server, id, res)
       })
     NULL
   }

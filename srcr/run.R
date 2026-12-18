@@ -22,7 +22,7 @@ S7::method(run, App) <- function(x, host = "127.0.0.1", port = 8000L) {
       max_body = as.numeric(x@max_body),
       # no middleware: they only run for requests that match a route
       not_found = if (!is.null(x@not_found)) {
-        wrap_handler(x@not_found, topics = topics)
+        wrap_handler(x@not_found, topics = topics, on_error = x@on_error)
       }
     )
   )
@@ -56,7 +56,7 @@ flatten_routes <- function(app, topics) {
     path = vapply(routes, pattern, character(1)),
     handler = lapply(
       routes,
-      \(r) wrap_handler(r@handler, params(r), middleware, topics)
+      \(r) wrap_handler(r@handler, params(r), middleware, topics, app@on_error)
     ),
     n_params = vapply(routes, \(r) length(params(r)), integer(1))
   )
