@@ -27,11 +27,11 @@ routes, add middleware, static files or websockets, and <code>run()</code> it.</
 <h2 id="a-first-server">A first server</h2>
 <pre class="chroma"><code class="language-r"><span class="nf">library</span><span class="p">(</span><span class="n">mongoose</span><span class="p">)</span>
 
-<span class="n">routes</span> <span class="o">&lt;-</span> <span class="nf">Routes</span><span class="p">()</span> <span class="o">|&gt;</span>
+<span class="n">app</span> <span class="o">&lt;-</span> <span class="nf">App</span><span class="p">()</span> <span class="o">|&gt;</span>
   <span class="nf">GET</span><span class="p">(</span><span class="s">&#34;/&#34;</span><span class="p">,</span> <span class="nf">\</span><span class="p">(</span><span class="n">req</span><span class="p">)</span> <span class="nf">Response</span><span class="p">(</span><span class="s">&#34;Hello from R!&#34;</span><span class="p">))</span> <span class="o">|&gt;</span>
   <span class="nf">GET</span><span class="p">(</span><span class="s">&#34;/users/:id&#34;</span><span class="p">,</span> <span class="nf">\</span><span class="p">(</span><span class="n">req</span><span class="p">)</span> <span class="nf">Response</span><span class="p">(</span><span class="nf">paste</span><span class="p">(</span><span class="s">&#34;User&#34;</span><span class="p">,</span> <span class="n">req</span><span class="o">@</span><span class="n">params</span><span class="o">$</span><span class="n">id</span><span class="p">)))</span>
 
-<span class="nf">run</span><span class="p">(</span><span class="nf">App</span><span class="p">(</span><span class="n">routes</span> <span class="o">=</span> <span class="n">routes</span><span class="p">),</span> <span class="n">port</span> <span class="o">=</span> <span class="m">3000L</span><span class="p">)</span>
+<span class="nf">run</span><span class="p">(</span><span class="n">app</span><span class="p">,</span> <span class="n">port</span> <span class="o">=</span> <span class="m">3000L</span><span class="p">)</span>
 </code></pre>
 <p>Open http://127.0.0.1:3000/users/42. <code>run()</code> blocks until you press Ctrl+C.</p>
 <h2 id="next">Next</h2>

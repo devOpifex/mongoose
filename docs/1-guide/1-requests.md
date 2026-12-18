@@ -21,7 +21,7 @@ The server builds the request: you never create one yourself.
 escapes and `+` as a space. A field that was not sent is `NULL`:
 
 ```r
-routes <- Routes() |>
+app <- App() |>
   GET("/search", \(req) {
     q <- parse_query(req)
     page <- if (is.null(q$page)) 1L else as.integer(q$page)
@@ -37,7 +37,7 @@ first, `q[names(q) == "tag"]` gives all of them.
 Header names are lowercase. A header that was not sent is `NA`:
 
 ```r
-routes <- Routes() |>
+app <- App() |>
   GET("/agent", \(req) {
     agent <- req@headers["user-agent"]
     if (is.na(agent)) agent <- "unknown"
@@ -51,7 +51,7 @@ The body is `raw` so binary uploads survive intact. Turn text into a string
 with `rawToChar()`, and parse JSON from there:
 
 ```r
-routes <- Routes() |>
+app <- App() |>
   POST("/sum", \(req) {
     numbers <- jsonlite::fromJSON(rawToChar(req@body))
     Response(as.character(sum(numbers)))
@@ -71,11 +71,12 @@ For forms, use `parse_urlencoded()` or `parse_multipart()`, see
 Printing a request shows its method and path, handy while debugging:
 
 ```r
-GET(routes, "/debug", \(req) {
-  print(req)
-  # <mongoose::Request> GET /debug
-  Response("ok")
-})
+app <- App() |>
+  GET("/debug", \(req) {
+    print(req)
+    # <mongoose::Request> GET /debug
+    Response("ok")
+  })
 ```
 
 See also: [Request](../reference/Request.html).

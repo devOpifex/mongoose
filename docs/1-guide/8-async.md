@@ -27,7 +27,7 @@ library(mirai)
 
 daemons(4)
 
-routes <- Routes() |>
+app <- App() |>
   GET("/slow", \(req) {
     # runs in a daemon; the server keeps answering other requests
     m <- mirai({
@@ -36,9 +36,7 @@ routes <- Routes() |>
     })
     promises::then(m, \(x) Response(x))
   }) |>
-  GET("/fast", \(req) Response("fast"))
-
-app <- App(routes = routes) |>
+  GET("/fast", \(req) Response("fast")) |>
   on_stop(\() daemons(0))
 
 run(app, port = 3000L)
@@ -60,13 +58,11 @@ library(coro)
 
 daemons(4)
 
-routes <- Routes() |>
+app <- App() |>
   GET("/slow", async(\(req) {
     x <- await(mirai({ Sys.sleep(2); 42 }))
     Response(paste("The answer is", x))
-  }))
-
-app <- App(routes = routes) |>
+  })) |>
   on_stop(\() daemons(0))
 
 run(app, port = 3000L)
@@ -77,6 +73,6 @@ run(app, port = 3000L)
 A promise that rejects, or resolves to anything other than a `Response`,
 gets a `500 Internal Server Error`, and the error is printed to stderr.
 
-See also: [Route](../reference/Route.html),
+See also: [handlers](../reference/handlers.html),
 [on_stop](../reference/on_stop.html), and the
 [background jobs example](../2-examples/4-background-jobs.md).

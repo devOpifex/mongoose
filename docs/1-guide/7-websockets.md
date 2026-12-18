@@ -16,7 +16,7 @@ Only `on_message` is required.
 vector a binary one. It returns `FALSE`, invisibly, if the client is gone.
 
 ```r
-app <- App(routes = routes) |>
+app <- App() |>
   websocket(
     on_open = \(ws, req) cat("client", ws@id, "connected on", req@path, "\n"),
     on_message = \(ws, msg) send(ws, msg), # echo the message back
@@ -39,13 +39,11 @@ Topics send one message to many clients.
 handler, so plain HTTP requests can broadcast too:
 
 ```r
-routes <- Routes() |>
+app <- App() |>
   POST("/announce", \(req) {
     n <- publish(req@server, "chat", rawToChar(req@body))
     Response(paste("sent to", n, "clients"))
-  })
-
-app <- App(routes = routes) |>
+  }) |>
   websocket(
     on_open = \(ws, req) subscribe(ws, "chat"),
     on_message = \(ws, msg) publish(ws, "chat", msg)

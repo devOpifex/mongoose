@@ -31,7 +31,7 @@ yyjsonr with <code>install.packages(&#34;yyjsonr&#34;)</code>.</p>
   <span class="n">yyjsonr</span><span class="o">::</span><span class="nf">write_json_str</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">opts</span> <span class="o">=</span> <span class="n">yyjsonr</span><span class="o">::</span><span class="nf">opts_write_json</span><span class="p">(</span><span class="n">auto_unbox</span> <span class="o">=</span> <span class="kc">TRUE</span><span class="p">))</span>
 <span class="p">}</span>
 
-<span class="n">routes</span> <span class="o">&lt;-</span> <span class="nf">Routes</span><span class="p">()</span> <span class="o">|&gt;</span>
+<span class="n">app</span> <span class="o">&lt;-</span> <span class="nf">App</span><span class="p">()</span> <span class="o">|&gt;</span>
   <span class="nf">GET</span><span class="p">(</span><span class="s">&#34;/todos&#34;</span><span class="p">,</span> <span class="nf">\</span><span class="p">(</span><span class="n">req</span><span class="p">)</span> <span class="p">{</span>
     <span class="nf">Response</span><span class="p">(</span><span class="nf">to_json</span><span class="p">(</span><span class="nf">unname</span><span class="p">(</span><span class="nf">as.list</span><span class="p">(</span><span class="n">todos</span><span class="p">))),</span> <span class="n">headers</span> <span class="o">=</span> <span class="n">json</span><span class="p">)</span>
   <span class="p">})</span> <span class="o">|&gt;</span>
@@ -62,7 +62,7 @@ yyjsonr with <code>install.packages(&#34;yyjsonr&#34;)</code>.</p>
     <span class="nf">Response</span><span class="p">(</span><span class="n">status</span> <span class="o">=</span> <span class="m">204L</span><span class="p">)</span>
   <span class="p">})</span>
 
-<span class="nf">run</span><span class="p">(</span><span class="nf">App</span><span class="p">(</span><span class="n">routes</span> <span class="o">=</span> <span class="n">routes</span><span class="p">),</span> <span class="n">port</span> <span class="o">=</span> <span class="m">3000L</span><span class="p">)</span>
+<span class="nf">run</span><span class="p">(</span><span class="n">app</span><span class="p">,</span> <span class="n">port</span> <span class="o">=</span> <span class="m">3000L</span><span class="p">)</span>
 </code></pre>
 <h2 id="try-it">Try it</h2>
 <pre class="chroma"><code class="language-sh">curl -d <span class="s1">&#39;{&#34;title&#34;:&#34;Write docs&#34;}&#39;</span> http://127.0.0.1:3000/todos

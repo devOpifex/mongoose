@@ -9,14 +9,15 @@ not_found(x, fn, ...)
 \arguments{
 \item{x}{\link{App}}
 
-\item{fn}{\verb{function(req)}, as for a \link{Route} handler.}
+\item{fn}{\verb{function(req)}, as for a route handler, see \link{handlers}.}
 
 \item{...}{Passed to methods.}
 }
 \description{
 Set the handler for requests that match no route and no \code{\link[=static]{static()}}
 directory. It is a plain handler, \verb{function(req)} taking a \link{Request} and
-returning a \link{Response} or a promise of one, like a \link{Route} handler.
+returning a \link{Response} or a promise of one, like a route handler
+(see \link{handlers}).
 Set the status yourself, e.g. \code{404L}: it is not forced.
 Without one, the server replies with a plain \verb{404 Not Found}.
 Calling \code{not_found()} again replaces the handler.

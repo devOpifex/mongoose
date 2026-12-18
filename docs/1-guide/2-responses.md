@@ -22,7 +22,7 @@ for a `raw` vector. Set it yourself for anything else.
 ```r
 json <- c("Content-Type" = "application/json")
 
-routes <- Routes() |>
+app <- App() |>
   GET("/status", \(req) {
     Response(jsonlite::toJSON(list(ok = TRUE), auto_unbox = TRUE), headers = json)
   })
@@ -35,14 +35,14 @@ Send HTML as a string with an HTML content type:
 ```r
 html <- c("Content-Type" = "text/html; charset=utf-8")
 
-routes <- Routes() |>
+app <- App() |>
   GET("/", \(req) Response("<h1>Hello</h1><p>From R.</p>", headers = html))
 ```
 
 ## Redirects and empty replies
 
 ```r
-routes <- Routes() |>
+app <- App() |>
   GET("/old", \(req) Response(status = 301L, headers = c(Location = "/new"))) |>
   DELETE("/users/:id", \(req) Response(status = 204L))
 ```
@@ -50,7 +50,7 @@ routes <- Routes() |>
 ## Binary data
 
 ```r
-routes <- Routes() |>
+app <- App() |>
   GET("/plot.png", \(req) {
     path <- tempfile(fileext = ".png")
     png(path)
@@ -73,7 +73,7 @@ returns a `Response`; the default logs the error to stderr and sends a plain
 500:
 
 ```r
-app <- App(routes = routes) |>
+app <- App() |>
   on_error(\(req, error) {
     message(conditionMessage(error))
     Response('{"error":"internal"}', 500L, c("Content-Type" = "application/json"))

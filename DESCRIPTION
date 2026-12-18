@@ -28,7 +28,6 @@ Suggests:
   promises
 Collate:
   'aaa.R'
-  'add.R'
   'app.R'
   'route.R'
   'middleware.R'

@@ -1,13 +1,5 @@
-#' Route
-#'
-#' @param path `character` path
-#' @param method `character` method
-#' @param handler `function` taking the request, returning a [Response] or a
-#'   promise of one: anything [promises::is.promising()] accepts, such as a
-#'   `mirai::mirai()` or a `coro::async()` function's result. The request is
-#'   a [Request], with any locals [middleware()] set.
-#'
-#' @export
+# One route: built by GET() and friends, validated here, flattened for C by
+# flatten_routes()
 Route := S7::new_class(
   package = "mongoose",
   properties = list(
@@ -64,19 +56,27 @@ S7::method(pattern, Route) <- function(x) {
   gsub("(?<=/):[^/]+", "*", x@path, perl = TRUE)
 }
 
-S7::method(add, list(App, Route)) <- function(x, route) {
-  x@routes <- append(x@routes, list(route))
+add_route <- function(x, method, path, handler) {
+  x@routes <- append(
+    x@routes,
+    list(Route(path = path, method = method, handler = handler))
+  )
   x
 }
 #' Handlers
 #'
-#' Add a [Route] for one HTTP method; `ALL` matches any method. Named after
+#' Add a route for one HTTP method; `ALL` matches any method. Named after
 #' the methods, in capitals, so they do not mask base R's `get()`, `head()`,
 #' `options()` or `all()`.
 #'
 #' @param x An [App]
-#' @param path `character` path, see [Route]
-#' @param handler `function(req)`, see [Route]
+#' @param path `character` path starting with `/`. A segment starting with
+#'   `:` is a parameter, e.g. `"/users/:id"`, read with `req@params$id`; at
+#'   most 15, with unique names. May not contain `*`, `#` or `?`.
+#' @param handler `function(req)` taking a [Request], with any locals
+#'   [middleware()] set, and returning a [Response] or a promise of one:
+#'   anything [promises::is.promising()] accepts, such as a `mirai::mirai()`
+#'   or a `coro::async()` function's result.
 #' @param ... Passed to methods.
 #'
 #' @examples
@@ -118,26 +118,26 @@ OPTIONS := S7::new_generic("x", function(x, path, handler, ...) S7::S7_dispatch(
 ALL := S7::new_generic("x", function(x, path, handler, ...) S7::S7_dispatch())
 
 S7::method(GET, App) <- function(x, path, handler) {
-  add(x, Route(path = path, method = "GET", handler = handler))
+  add_route(x, "GET", path, handler)
 }
 S7::method(POST, App) <- function(x, path, handler) {
-  add(x, Route(path = path, method = "POST", handler = handler))
+  add_route(x, "POST", path, handler)
 }
 S7::method(PUT, App) <- function(x, path, handler) {
-  add(x, Route(path = path, method = "PUT", handler = handler))
+  add_route(x, "PUT", path, handler)
 }
 S7::method(DELETE, App) <- function(x, path, handler) {
-  add(x, Route(path = path, method = "DELETE", handler = handler))
+  add_route(x, "DELETE", path, handler)
 }
 S7::method(PATCH, App) <- function(x, path, handler) {
-  add(x, Route(path = path, method = "PATCH", handler = handler))
+  add_route(x, "PATCH", path, handler)
 }
 S7::method(HEAD, App) <- function(x, path, handler) {
-  add(x, Route(path = path, method = "HEAD", handler = handler))
+  add_route(x, "HEAD", path, handler)
 }
 S7::method(OPTIONS, App) <- function(x, path, handler) {
-  add(x, Route(path = path, method = "OPTIONS", handler = handler))
+  add_route(x, "OPTIONS", path, handler)
 }
 S7::method(ALL, App) <- function(x, path, handler) {
-  add(x, Route(path = path, method = "ALL", handler = handler))
+  add_route(x, "ALL", path, handler)
 }

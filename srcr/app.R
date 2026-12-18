@@ -6,8 +6,8 @@ server_error <- function(req, error) {
 
 #' Application
 #'
-#' @param routes `list` of [Route] objects, usually added with [GET()] and
-#'   the other [handlers]
+#' @param routes `list` of routes, added with [GET()] and the other
+#'   [handlers]; not set by hand
 #' @param static `list` set by [static()]
 #' @param websocket `list` set by [websocket()]
 #' @param on_stop `function` set by [on_stop()]

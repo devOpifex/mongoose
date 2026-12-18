@@ -34,7 +34,7 @@ under <code>/account</code>: it looks the session up and passes the user on with
 </span><span class="s">  &lt;/form&gt;
 </span><span class="s">&lt;/body&gt;&lt;/html&gt;&#39;</span>
 
-<span class="n">routes</span> <span class="o">&lt;-</span> <span class="nf">Routes</span><span class="p">()</span> <span class="o">|&gt;</span>
+<span class="n">app</span> <span class="o">&lt;-</span> <span class="nf">App</span><span class="p">()</span> <span class="o">|&gt;</span>
   <span class="nf">GET</span><span class="p">(</span><span class="s">&#34;/&#34;</span><span class="p">,</span> <span class="nf">\</span><span class="p">(</span><span class="n">req</span><span class="p">)</span> <span class="nf">Response</span><span class="p">(</span><span class="n">login_form</span><span class="p">,</span> <span class="n">headers</span> <span class="o">=</span> <span class="n">html</span><span class="p">))</span> <span class="o">|&gt;</span>
   <span class="nf">POST</span><span class="p">(</span><span class="s">&#34;/login&#34;</span><span class="p">,</span> <span class="nf">\</span><span class="p">(</span><span class="n">req</span><span class="p">)</span> <span class="p">{</span>
     <span class="n">user</span> <span class="o">&lt;-</span> <span class="nf">parse_urlencoded</span><span class="p">(</span><span class="n">req</span><span class="p">)</span><span class="o">$</span><span class="n">user</span>
@@ -50,9 +50,7 @@ under <code>/account</code>: it looks the session up and passes the user on with
     <span class="nf">rm</span><span class="p">(</span><span class="n">list</span> <span class="o">=</span> <span class="n">req</span><span class="o">@</span><span class="n">cookies</span><span class="o">$</span><span class="n">session</span><span class="p">,</span> <span class="n">envir</span> <span class="o">=</span> <span class="n">sessions</span><span class="p">)</span>
     <span class="nf">Response</span><span class="p">(</span><span class="n">status</span> <span class="o">=</span> <span class="m">303L</span><span class="p">,</span> <span class="n">headers</span> <span class="o">=</span> <span class="nf">c</span><span class="p">(</span><span class="n">Location</span> <span class="o">=</span> <span class="s">&#34;/&#34;</span><span class="p">))</span> <span class="o">|&gt;</span>
       <span class="nf">set_cookie</span><span class="p">(</span><span class="s">&#34;session&#34;</span><span class="p">,</span> <span class="n">path</span> <span class="o">=</span> <span class="s">&#34;/&#34;</span><span class="p">,</span> <span class="n">max_age</span> <span class="o">=</span> <span class="m">0</span><span class="p">)</span>
-  <span class="p">})</span>
-
-<span class="n">app</span> <span class="o">&lt;-</span> <span class="nf">App</span><span class="p">(</span><span class="n">routes</span> <span class="o">=</span> <span class="n">routes</span><span class="p">)</span> <span class="o">|&gt;</span>
+  <span class="p">})</span> <span class="o">|&gt;</span>
   <span class="nf">middleware</span><span class="p">(</span><span class="nf">\</span><span class="p">(</span><span class="n">req</span><span class="p">)</span> <span class="p">{</span>
     <span class="n">token</span> <span class="o">&lt;-</span> <span class="n">req</span><span class="o">@</span><span class="n">cookies</span><span class="o">$</span><span class="n">session</span>
     <span class="n">user</span> <span class="o">&lt;-</span> <span class="kr">if</span> <span class="p">(</span><span class="o">!</span><span class="nf">is.null</span><span class="p">(</span><span class="n">token</span><span class="p">))</span> <span class="n">sessions[[token]]</span>

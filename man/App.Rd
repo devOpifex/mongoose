@@ -16,8 +16,8 @@ App(
 )
 }
 \arguments{
-\item{routes}{\code{list} of \link{Route} objects, usually added with \code{\link[=GET]{GET()}} and
-the other \link{handlers}}
+\item{routes}{\code{list} of routes, added with \code{\link[=GET]{GET()}} and the other
+\link{handlers}; not set by hand}
 
 \item{static}{\code{list} set by \code{\link[=static]{static()}}}
 

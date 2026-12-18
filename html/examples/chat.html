@@ -44,14 +44,12 @@ through <code>req@server</code>.</p>
 </span><span class="s">  &lt;/script&gt;
 </span><span class="s">&lt;/body&gt;&lt;/html&gt;&#39;</span>
 
-<span class="n">routes</span> <span class="o">&lt;-</span> <span class="nf">Routes</span><span class="p">()</span> <span class="o">|&gt;</span>
+<span class="n">app</span> <span class="o">&lt;-</span> <span class="nf">App</span><span class="p">()</span> <span class="o">|&gt;</span>
   <span class="nf">GET</span><span class="p">(</span><span class="s">&#34;/&#34;</span><span class="p">,</span> <span class="nf">\</span><span class="p">(</span><span class="n">req</span><span class="p">)</span> <span class="nf">Response</span><span class="p">(</span><span class="n">page</span><span class="p">,</span> <span class="n">headers</span> <span class="o">=</span> <span class="n">html</span><span class="p">))</span> <span class="o">|&gt;</span>
   <span class="nf">POST</span><span class="p">(</span><span class="s">&#34;/announce&#34;</span><span class="p">,</span> <span class="nf">\</span><span class="p">(</span><span class="n">req</span><span class="p">)</span> <span class="p">{</span>
     <span class="n">n</span> <span class="o">&lt;-</span> <span class="nf">publish</span><span class="p">(</span><span class="n">req</span><span class="o">@</span><span class="n">server</span><span class="p">,</span> <span class="s">&#34;chat&#34;</span><span class="p">,</span> <span class="nf">paste</span><span class="p">(</span><span class="s">&#34;[server]&#34;</span><span class="p">,</span> <span class="nf">rawToChar</span><span class="p">(</span><span class="n">req</span><span class="o">@</span><span class="n">body</span><span class="p">)))</span>
     <span class="nf">Response</span><span class="p">(</span><span class="nf">paste</span><span class="p">(</span><span class="s">&#34;sent to&#34;</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="s">&#34;clients&#34;</span><span class="p">))</span>
-  <span class="p">})</span>
-
-<span class="n">app</span> <span class="o">&lt;-</span> <span class="nf">App</span><span class="p">(</span><span class="n">routes</span> <span class="o">=</span> <span class="n">routes</span><span class="p">)</span> <span class="o">|&gt;</span>
+  <span class="p">})</span> <span class="o">|&gt;</span>
   <span class="nf">websocket</span><span class="p">(</span>
     <span class="n">on_open</span> <span class="o">=</span> <span class="nf">\</span><span class="p">(</span><span class="n">ws</span><span class="p">,</span> <span class="n">req</span><span class="p">)</span> <span class="p">{</span>
       <span class="nf">subscribe</span><span class="p">(</span><span class="n">ws</span><span class="p">,</span> <span class="s">&#34;chat&#34;</span><span class="p">)</span>

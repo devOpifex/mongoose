@@ -3,7 +3,7 @@
 `static()` serves files from a directory for requests under `/<target>/`.
 
 ```r
-app <- App(routes = routes) |>
+app <- App() |>
   static("www", target = "static")
 ```
 

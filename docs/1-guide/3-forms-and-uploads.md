@@ -15,7 +15,7 @@ form <- '<form action="/hello" method="post">
   <input name="name"><button type="submit">Send</button>
 </form>'
 
-routes <- Routes() |>
+app <- App() |>
   GET("/", \(req) Response(form, headers = html)) |>
   POST("/hello", \(req) {
     fields <- parse_urlencoded(req)
@@ -34,7 +34,7 @@ form <- '<form action="/upload" method="post" enctype="multipart/form-data">
   <button type="submit">Send</button>
 </form>'
 
-routes <- Routes() |>
+app <- App() |>
   GET("/", \(req) Response(form, headers = html)) |>
   POST("/upload", \(req) {
     fields <- parse_multipart(req)
@@ -59,7 +59,7 @@ Request bodies are limited to 3 MB by default. A larger request gets a
 with `max_body()`:
 
 ```r
-app <- App(routes = routes) |>
+app <- App() |>
   max_body(50 * 1024^2) # 50 MB
 ```
 

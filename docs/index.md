@@ -16,11 +16,11 @@ pak::pak("devOpifex/mongoose")
 ```r
 library(mongoose)
 
-routes <- Routes() |>
+app <- App() |>
   GET("/", \(req) Response("Hello from R!")) |>
   GET("/users/:id", \(req) Response(paste("User", req@params$id)))
 
-run(App(routes = routes), port = 3000L)
+run(app, port = 3000L)
 ```
 
 Open http://127.0.0.1:3000/users/42. `run()` blocks until you press Ctrl+C.

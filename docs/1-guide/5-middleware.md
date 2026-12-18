@@ -24,10 +24,8 @@ handler, which read it from `req@locals`. Return the request it gives back.
 ## Example
 
 ```r
-routes <- Routes() |>
-  GET("/users/me", \(req) Response(req@locals$user))
-
-app <- App(routes = routes) |>
+app <- App() |>
+  GET("/users/me", \(req) Response(req@locals$user)) |>
   # log every request
   middleware(\(req) {
     cat(req@method, req@path, "\n")

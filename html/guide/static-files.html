@@ -18,7 +18,7 @@
     <main class="pb-main"><article class="pb-content">
 <h1 id="static-files">Static files</h1>
 <p><code>static()</code> serves files from a directory for requests under <code>/&lt;target&gt;/</code>.</p>
-<pre class="chroma"><code class="language-r"><span class="n">app</span> <span class="o">&lt;-</span> <span class="nf">App</span><span class="p">(</span><span class="n">routes</span> <span class="o">=</span> <span class="n">routes</span><span class="p">)</span> <span class="o">|&gt;</span>
+<pre class="chroma"><code class="language-r"><span class="n">app</span> <span class="o">&lt;-</span> <span class="nf">App</span><span class="p">()</span> <span class="o">|&gt;</span>
   <span class="nf">static</span><span class="p">(</span><span class="s">&#34;www&#34;</span><span class="p">,</span> <span class="n">target</span> <span class="o">=</span> <span class="s">&#34;static&#34;</span><span class="p">)</span>
 </code></pre>
 <h2 id="how-paths-map-to-files">How paths map to files</h2>

@@ -34,7 +34,7 @@ with <code>@</code>:</p>
 <h2 id="query-string">Query string</h2>
 <p><code>parse_query()</code> turns the query string into a named <code>list</code>, decoding <code>%XX</code>
 escapes and <code>+</code> as a space. A field that was not sent is <code>NULL</code>:</p>
-<pre class="chroma"><code class="language-r"><span class="n">routes</span> <span class="o">&lt;-</span> <span class="nf">Routes</span><span class="p">()</span> <span class="o">|&gt;</span>
+<pre class="chroma"><code class="language-r"><span class="n">app</span> <span class="o">&lt;-</span> <span class="nf">App</span><span class="p">()</span> <span class="o">|&gt;</span>
   <span class="nf">GET</span><span class="p">(</span><span class="s">&#34;/search&#34;</span><span class="p">,</span> <span class="nf">\</span><span class="p">(</span><span class="n">req</span><span class="p">)</span> <span class="p">{</span>
     <span class="n">q</span> <span class="o">&lt;-</span> <span class="nf">parse_query</span><span class="p">(</span><span class="n">req</span><span class="p">)</span>
     <span class="n">page</span> <span class="o">&lt;-</span> <span class="kr">if</span> <span class="p">(</span><span class="nf">is.null</span><span class="p">(</span><span class="n">q</span><span class="o">$</span><span class="n">page</span><span class="p">))</span> <span class="m">1L</span> <span class="kr">else</span> <span class="nf">as.integer</span><span class="p">(</span><span class="n">q</span><span class="o">$</span><span class="n">page</span><span class="p">)</span>
@@ -45,7 +45,7 @@ escapes and <code>+</code> as a space. A field that was not sent is <code>NULL</
 first, <code>q[names(q) == &#34;tag&#34;]</code> gives all of them.</p>
 <h2 id="headers">Headers</h2>
 <p>Header names are lowercase. A header that was not sent is <code>NA</code>:</p>
-<pre class="chroma"><code class="language-r"><span class="n">routes</span> <span class="o">&lt;-</span> <span class="nf">Routes</span><span class="p">()</span> <span class="o">|&gt;</span>
+<pre class="chroma"><code class="language-r"><span class="n">app</span> <span class="o">&lt;-</span> <span class="nf">App</span><span class="p">()</span> <span class="o">|&gt;</span>
   <span class="nf">GET</span><span class="p">(</span><span class="s">&#34;/agent&#34;</span><span class="p">,</span> <span class="nf">\</span><span class="p">(</span><span class="n">req</span><span class="p">)</span> <span class="p">{</span>
     <span class="n">agent</span> <span class="o">&lt;-</span> <span class="n">req</span><span class="o">@</span><span class="n">headers[</span><span class="s">&#34;user-agent&#34;</span><span class="n">]</span>
     <span class="kr">if</span> <span class="p">(</span><span class="nf">is.na</span><span class="p">(</span><span class="n">agent</span><span class="p">))</span> <span class="n">agent</span> <span class="o">&lt;-</span> <span class="s">&#34;unknown&#34;</span>
@@ -55,7 +55,7 @@ first, <code>q[names(q) == &#34;tag&#34;]</code> gives all of them.</p>
 <h2 id="body">Body</h2>
 <p>The body is <code>raw</code> so binary uploads survive intact. Turn text into a string
 with <code>rawToChar()</code>, and parse JSON from there:</p>
-<pre class="chroma"><code class="language-r"><span class="n">routes</span> <span class="o">&lt;-</span> <span class="nf">Routes</span><span class="p">()</span> <span class="o">|&gt;</span>
+<pre class="chroma"><code class="language-r"><span class="n">app</span> <span class="o">&lt;-</span> <span class="nf">App</span><span class="p">()</span> <span class="o">|&gt;</span>
   <span class="nf">POST</span><span class="p">(</span><span class="s">&#34;/sum&#34;</span><span class="p">,</span> <span class="nf">\</span><span class="p">(</span><span class="n">req</span><span class="p">)</span> <span class="p">{</span>
     <span class="n">numbers</span> <span class="o">&lt;-</span> <span class="n">jsonlite</span><span class="o">::</span><span class="nf">fromJSON</span><span class="p">(</span><span class="nf">rawToChar</span><span class="p">(</span><span class="n">req</span><span class="o">@</span><span class="n">body</span><span class="p">))</span>
     <span class="nf">Response</span><span class="p">(</span><span class="nf">as.character</span><span class="p">(</span><span class="nf">sum</span><span class="p">(</span><span class="n">numbers</span><span class="p">)))</span>
@@ -68,11 +68,12 @@ with <code>rawToChar()</code>, and parse JSON from there:</p>
 <a href="../guide/forms-and-uploads.html">Forms and uploads</a>.</p>
 <h2 id="printing">Printing</h2>
 <p>Printing a request shows its method and path, handy while debugging:</p>
-<pre class="chroma"><code class="language-r"><span class="nf">GET</span><span class="p">(</span><span class="n">routes</span><span class="p">,</span> <span class="s">&#34;/debug&#34;</span><span class="p">,</span> <span class="nf">\</span><span class="p">(</span><span class="n">req</span><span class="p">)</span> <span class="p">{</span>
-  <span class="nf">print</span><span class="p">(</span><span class="n">req</span><span class="p">)</span>
-  <span class="c1"># &lt;mongoose::Request&gt; GET /debug</span>
-  <span class="nf">Response</span><span class="p">(</span><span class="s">&#34;ok&#34;</span><span class="p">)</span>
-<span class="p">})</span>
+<pre class="chroma"><code class="language-r"><span class="n">app</span> <span class="o">&lt;-</span> <span class="nf">App</span><span class="p">()</span> <span class="o">|&gt;</span>
+  <span class="nf">GET</span><span class="p">(</span><span class="s">&#34;/debug&#34;</span><span class="p">,</span> <span class="nf">\</span><span class="p">(</span><span class="n">req</span><span class="p">)</span> <span class="p">{</span>
+    <span class="nf">print</span><span class="p">(</span><span class="n">req</span><span class="p">)</span>
+    <span class="c1"># &lt;mongoose::Request&gt; GET /debug</span>
+    <span class="nf">Response</span><span class="p">(</span><span class="s">&#34;ok&#34;</span><span class="p">)</span>
+  <span class="p">})</span>
 </code></pre>
 <p>See also: <a href="../reference/Request.html">Request</a>.</p>
 </article></main>

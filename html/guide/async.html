@@ -36,7 +36,7 @@ the daemons before <code>run()</code>, and stop them in <code>on_stop()</code>.<
 
 <span class="nf">daemons</span><span class="p">(</span><span class="m">4</span><span class="p">)</span>
 
-<span class="n">routes</span> <span class="o">&lt;-</span> <span class="nf">Routes</span><span class="p">()</span> <span class="o">|&gt;</span>
+<span class="n">app</span> <span class="o">&lt;-</span> <span class="nf">App</span><span class="p">()</span> <span class="o">|&gt;</span>
   <span class="nf">GET</span><span class="p">(</span><span class="s">&#34;/slow&#34;</span><span class="p">,</span> <span class="nf">\</span><span class="p">(</span><span class="n">req</span><span class="p">)</span> <span class="p">{</span>
     <span class="c1"># runs in a daemon; the server keeps answering other requests</span>
     <span class="n">m</span> <span class="o">&lt;-</span> <span class="nf">mirai</span><span class="p">({</span>
@@ -45,9 +45,7 @@ the daemons before <code>run()</code>, and stop them in <code>on_stop()</code>.<
     <span class="p">})</span>
     <span class="n">promises</span><span class="o">::</span><span class="nf">then</span><span class="p">(</span><span class="n">m</span><span class="p">,</span> <span class="nf">\</span><span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="nf">Response</span><span class="p">(</span><span class="n">x</span><span class="p">))</span>
   <span class="p">})</span> <span class="o">|&gt;</span>
-  <span class="nf">GET</span><span class="p">(</span><span class="s">&#34;/fast&#34;</span><span class="p">,</span> <span class="nf">\</span><span class="p">(</span><span class="n">req</span><span class="p">)</span> <span class="nf">Response</span><span class="p">(</span><span class="s">&#34;fast&#34;</span><span class="p">))</span>
-
-<span class="n">app</span> <span class="o">&lt;-</span> <span class="nf">App</span><span class="p">(</span><span class="n">routes</span> <span class="o">=</span> <span class="n">routes</span><span class="p">)</span> <span class="o">|&gt;</span>
+  <span class="nf">GET</span><span class="p">(</span><span class="s">&#34;/fast&#34;</span><span class="p">,</span> <span class="nf">\</span><span class="p">(</span><span class="n">req</span><span class="p">)</span> <span class="nf">Response</span><span class="p">(</span><span class="s">&#34;fast&#34;</span><span class="p">))</span> <span class="o">|&gt;</span>
   <span class="nf">on_stop</span><span class="p">(</span><span class="nf">\</span><span class="p">()</span> <span class="nf">daemons</span><span class="p">(</span><span class="m">0</span><span class="p">))</span>
 
 <span class="nf">run</span><span class="p">(</span><span class="n">app</span><span class="p">,</span> <span class="n">port</span> <span class="o">=</span> <span class="m">3000L</span><span class="p">)</span>
@@ -64,13 +62,11 @@ variables: pass what it needs, e.g. <code>mirai(slow_sum(n), n = 10)</code>.</p>
 
 <span class="nf">daemons</span><span class="p">(</span><span class="m">4</span><span class="p">)</span>
 
-<span class="n">routes</span> <span class="o">&lt;-</span> <span class="nf">Routes</span><span class="p">()</span> <span class="o">|&gt;</span>
+<span class="n">app</span> <span class="o">&lt;-</span> <span class="nf">App</span><span class="p">()</span> <span class="o">|&gt;</span>
   <span class="nf">GET</span><span class="p">(</span><span class="s">&#34;/slow&#34;</span><span class="p">,</span> <span class="nf">async</span><span class="p">(</span><span class="nf">\</span><span class="p">(</span><span class="n">req</span><span class="p">)</span> <span class="p">{</span>
     <span class="n">x</span> <span class="o">&lt;-</span> <span class="nf">await</span><span class="p">(</span><span class="nf">mirai</span><span class="p">({</span> <span class="nf">Sys.sleep</span><span class="p">(</span><span class="m">2</span><span class="p">);</span> <span class="m">42</span> <span class="p">}))</span>
     <span class="nf">Response</span><span class="p">(</span><span class="nf">paste</span><span class="p">(</span><span class="s">&#34;The answer is&#34;</span><span class="p">,</span> <span class="n">x</span><span class="p">))</span>
-  <span class="p">}))</span>
-
-<span class="n">app</span> <span class="o">&lt;-</span> <span class="nf">App</span><span class="p">(</span><span class="n">routes</span> <span class="o">=</span> <span class="n">routes</span><span class="p">)</span> <span class="o">|&gt;</span>
+  <span class="p">}))</span> <span class="o">|&gt;</span>
   <span class="nf">on_stop</span><span class="p">(</span><span class="nf">\</span><span class="p">()</span> <span class="nf">daemons</span><span class="p">(</span><span class="m">0</span><span class="p">))</span>
 
 <span class="nf">run</span><span class="p">(</span><span class="n">app</span><span class="p">,</span> <span class="n">port</span> <span class="o">=</span> <span class="m">3000L</span><span class="p">)</span>
@@ -78,7 +74,7 @@ variables: pass what it needs, e.g. <code>mirai(slow_sum(n), n = 10)</code>.</p>
 <h2 id="errors">Errors</h2>
 <p>A promise that rejects, or resolves to anything other than a <code>Response</code>,
 gets a <code>500 Internal Server Error</code>, and the error is printed to stderr.</p>
-<p>See also: <a href="../reference/Route.html">Route</a>,
+<p>See also: <a href="../reference/handlers.html">handlers</a>,
 <a href="../reference/on_stop.html">on_stop</a>, and the
 <a href="../examples/background-jobs.html">background jobs example</a>.</p>
 </article></main>

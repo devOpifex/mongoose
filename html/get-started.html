@@ -22,20 +22,16 @@
 <pre class="chroma"><code class="language-r"><span class="c1"># install.packages(&#34;pak&#34;)</span>
 <span class="n">pak</span><span class="o">::</span><span class="nf">pak</span><span class="p">(</span><span class="s">&#34;devOpifex/mongoose&#34;</span><span class="p">)</span>
 </code></pre>
-<h2 id="declare-routes">Declare routes</h2>
-<p>Start from an empty <code>Routes()</code> and pipe it through one function per HTTP
+<h2 id="build-the-app">Build the app</h2>
+<p>Start from an empty <code>App()</code> and pipe it through one function per HTTP
 method. Each route has a path and a handler: a function that takes the
-request and returns a <code>Response</code>.</p>
+request and returns a <code>Response</code>. Everything else you add later
+(middleware, static files, a websocket) pipes onto the same <code>App</code>.</p>
 <pre class="chroma"><code class="language-r"><span class="nf">library</span><span class="p">(</span><span class="n">mongoose</span><span class="p">)</span>
 
-<span class="n">routes</span> <span class="o">&lt;-</span> <span class="nf">Routes</span><span class="p">()</span> <span class="o">|&gt;</span>
+<span class="n">app</span> <span class="o">&lt;-</span> <span class="nf">App</span><span class="p">()</span> <span class="o">|&gt;</span>
   <span class="nf">GET</span><span class="p">(</span><span class="s">&#34;/hello&#34;</span><span class="p">,</span> <span class="nf">\</span><span class="p">(</span><span class="n">req</span><span class="p">)</span> <span class="nf">Response</span><span class="p">(</span><span class="s">&#34;Hello from R!&#34;</span><span class="p">))</span> <span class="o">|&gt;</span>
   <span class="nf">POST</span><span class="p">(</span><span class="s">&#34;/echo&#34;</span><span class="p">,</span> <span class="nf">\</span><span class="p">(</span><span class="n">req</span><span class="p">)</span> <span class="nf">Response</span><span class="p">(</span><span class="n">req</span><span class="o">@</span><span class="n">body</span><span class="p">))</span>
-</code></pre>
-<h2 id="build-the-app">Build the app</h2>
-<p>An <code>App</code> holds the routes, and everything else you add later: middleware,
-static files, a websocket.</p>
-<pre class="chroma"><code class="language-r"><span class="n">app</span> <span class="o">&lt;-</span> <span class="nf">App</span><span class="p">(</span><span class="n">routes</span> <span class="o">=</span> <span class="n">routes</span><span class="p">)</span>
 </code></pre>
 <h2 id="run-it">Run it</h2>
 <pre class="chroma"><code class="language-r"><span class="nf">run</span><span class="p">(</span><span class="n">app</span><span class="p">,</span> <span class="n">port</span> <span class="o">=</span> <span class="m">3000L</span><span class="p">)</span>
@@ -56,10 +52,10 @@ curl -i http://127.0.0.1:3000/nope
 <h2 id="stop-it">Stop it</h2>
 <p>Press Ctrl+C in the R session. The server closes its connections and frees
 the port.</p>
-<h2 id="the-four-objects">The four objects</h2>
+<h2 id="the-three-objects">The three objects</h2>
 <ul>
-<li><code>Routes</code>: the list of routes, built with <code>GET()</code>, <code>POST()</code> and friends.</li>
-<li><code>App</code>: the routes plus middleware, static files, websocket and settings.</li>
+<li><code>App</code>: the routes, added with <code>GET()</code>, <code>POST()</code> and friends, plus
+middleware, static files, websocket and settings.</li>
 <li><code>Request</code>: what each handler receives, read with <code>@</code>.</li>
 <li><code>Response</code>: what each handler returns.</li>
 </ul>

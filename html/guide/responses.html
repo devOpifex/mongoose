@@ -33,7 +33,7 @@ for a <code>raw</code> vector. Set it yourself for anything else.</p>
 <h2 id="json">JSON</h2>
 <pre class="chroma"><code class="language-r"><span class="n">json</span> <span class="o">&lt;-</span> <span class="nf">c</span><span class="p">(</span><span class="s">&#34;Content-Type&#34;</span> <span class="o">=</span> <span class="s">&#34;application/json&#34;</span><span class="p">)</span>
 
-<span class="n">routes</span> <span class="o">&lt;-</span> <span class="nf">Routes</span><span class="p">()</span> <span class="o">|&gt;</span>
+<span class="n">app</span> <span class="o">&lt;-</span> <span class="nf">App</span><span class="p">()</span> <span class="o">|&gt;</span>
   <span class="nf">GET</span><span class="p">(</span><span class="s">&#34;/status&#34;</span><span class="p">,</span> <span class="nf">\</span><span class="p">(</span><span class="n">req</span><span class="p">)</span> <span class="p">{</span>
     <span class="nf">Response</span><span class="p">(</span><span class="n">jsonlite</span><span class="o">::</span><span class="nf">toJSON</span><span class="p">(</span><span class="nf">list</span><span class="p">(</span><span class="n">ok</span> <span class="o">=</span> <span class="kc">TRUE</span><span class="p">),</span> <span class="n">auto_unbox</span> <span class="o">=</span> <span class="kc">TRUE</span><span class="p">),</span> <span class="n">headers</span> <span class="o">=</span> <span class="n">json</span><span class="p">)</span>
   <span class="p">})</span>
@@ -42,16 +42,16 @@ for a <code>raw</code> vector. Set it yourself for anything else.</p>
 <p>Send HTML as a string with an HTML content type:</p>
 <pre class="chroma"><code class="language-r"><span class="n">html</span> <span class="o">&lt;-</span> <span class="nf">c</span><span class="p">(</span><span class="s">&#34;Content-Type&#34;</span> <span class="o">=</span> <span class="s">&#34;text/html; charset=utf-8&#34;</span><span class="p">)</span>
 
-<span class="n">routes</span> <span class="o">&lt;-</span> <span class="nf">Routes</span><span class="p">()</span> <span class="o">|&gt;</span>
+<span class="n">app</span> <span class="o">&lt;-</span> <span class="nf">App</span><span class="p">()</span> <span class="o">|&gt;</span>
   <span class="nf">GET</span><span class="p">(</span><span class="s">&#34;/&#34;</span><span class="p">,</span> <span class="nf">\</span><span class="p">(</span><span class="n">req</span><span class="p">)</span> <span class="nf">Response</span><span class="p">(</span><span class="s">&#34;&lt;h1&gt;Hello&lt;/h1&gt;&lt;p&gt;From R.&lt;/p&gt;&#34;</span><span class="p">,</span> <span class="n">headers</span> <span class="o">=</span> <span class="n">html</span><span class="p">))</span>
 </code></pre>
 <h2 id="redirects-and-empty-replies">Redirects and empty replies</h2>
-<pre class="chroma"><code class="language-r"><span class="n">routes</span> <span class="o">&lt;-</span> <span class="nf">Routes</span><span class="p">()</span> <span class="o">|&gt;</span>
+<pre class="chroma"><code class="language-r"><span class="n">app</span> <span class="o">&lt;-</span> <span class="nf">App</span><span class="p">()</span> <span class="o">|&gt;</span>
   <span class="nf">GET</span><span class="p">(</span><span class="s">&#34;/old&#34;</span><span class="p">,</span> <span class="nf">\</span><span class="p">(</span><span class="n">req</span><span class="p">)</span> <span class="nf">Response</span><span class="p">(</span><span class="n">status</span> <span class="o">=</span> <span class="m">301L</span><span class="p">,</span> <span class="n">headers</span> <span class="o">=</span> <span class="nf">c</span><span class="p">(</span><span class="n">Location</span> <span class="o">=</span> <span class="s">&#34;/new&#34;</span><span class="p">)))</span> <span class="o">|&gt;</span>
   <span class="nf">DELETE</span><span class="p">(</span><span class="s">&#34;/users/:id&#34;</span><span class="p">,</span> <span class="nf">\</span><span class="p">(</span><span class="n">req</span><span class="p">)</span> <span class="nf">Response</span><span class="p">(</span><span class="n">status</span> <span class="o">=</span> <span class="m">204L</span><span class="p">))</span>
 </code></pre>
 <h2 id="binary-data">Binary data</h2>
-<pre class="chroma"><code class="language-r"><span class="n">routes</span> <span class="o">&lt;-</span> <span class="nf">Routes</span><span class="p">()</span> <span class="o">|&gt;</span>
+<pre class="chroma"><code class="language-r"><span class="n">app</span> <span class="o">&lt;-</span> <span class="nf">App</span><span class="p">()</span> <span class="o">|&gt;</span>
   <span class="nf">GET</span><span class="p">(</span><span class="s">&#34;/plot.png&#34;</span><span class="p">,</span> <span class="nf">\</span><span class="p">(</span><span class="n">req</span><span class="p">)</span> <span class="p">{</span>
     <span class="n">path</span> <span class="o">&lt;-</span> <span class="nf">tempfile</span><span class="p">(</span><span class="n">fileext</span> <span class="o">=</span> <span class="s">&#34;.png&#34;</span><span class="p">)</span>
     <span class="nf">png</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
@@ -69,7 +69,7 @@ for a <code>raw</code> vector. Set it yourself for anything else.</p>
 <p>Set your own reply with <code>on_error()</code>. It gets the request and the error and
 returns a <code>Response</code>; the default logs the error to stderr and sends a plain
 500:</p>
-<pre class="chroma"><code class="language-r"><span class="n">app</span> <span class="o">&lt;-</span> <span class="nf">App</span><span class="p">(</span><span class="n">routes</span> <span class="o">=</span> <span class="n">routes</span><span class="p">)</span> <span class="o">|&gt;</span>
+<pre class="chroma"><code class="language-r"><span class="n">app</span> <span class="o">&lt;-</span> <span class="nf">App</span><span class="p">()</span> <span class="o">|&gt;</span>
   <span class="nf">on_error</span><span class="p">(</span><span class="nf">\</span><span class="p">(</span><span class="n">req</span><span class="p">,</span> <span class="n">error</span><span class="p">)</span> <span class="p">{</span>
     <span class="nf">message</span><span class="p">(</span><span class="nf">conditionMessage</span><span class="p">(</span><span class="n">error</span><span class="p">))</span>
     <span class="nf">Response</span><span class="p">(</span><span class="s">&#39;{&#34;error&#34;:&#34;internal&#34;}&#39;</span><span class="p">,</span> <span class="m">500L</span><span class="p">,</span> <span class="nf">c</span><span class="p">(</span><span class="s">&#34;Content-Type&#34;</span> <span class="o">=</span> <span class="s">&#34;application/json&#34;</span><span class="p">))</span>

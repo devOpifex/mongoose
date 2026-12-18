@@ -17,7 +17,7 @@ report <- function(n) {
   sprintf("n = %d, mean = %.3f, sd = %.3f", n, mean(x), sd(x))
 }
 
-routes <- Routes() |>
+app <- App() |>
   GET("/health", \(req) Response("ok")) |>
   GET("/report/:n", \(req) {
     n <- suppressWarnings(as.integer(req@params$n))
@@ -27,9 +27,7 @@ routes <- Routes() |>
     # the daemon gets report() and n explicitly: it cannot see our globals
     m <- mirai(report(n), report = report, n = n)
     promises::then(m, \(x) Response(x))
-  })
-
-app <- App(routes = routes) |>
+  }) |>
   on_stop(\() daemons(0))
 
 run(app, port = 3000L)

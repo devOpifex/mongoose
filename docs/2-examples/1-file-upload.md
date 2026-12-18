@@ -19,7 +19,7 @@ form <- '<!DOCTYPE html>
   </form>
 </body></html>'
 
-routes <- Routes() |>
+app <- App() |>
   GET("/", \(req) Response(form, headers = html)) |>
   POST("/upload", \(req) {
     fields <- parse_multipart(req)
@@ -33,9 +33,7 @@ routes <- Routes() |>
       "Thanks %s, saved %s (%d bytes)",
       fields$name, path, length(file$data)
     ))
-  })
-
-app <- App(routes = routes) |>
+  }) |>
   max_body(20 * 1024^2) # 20 MB
 
 run(app, port = 3000L)

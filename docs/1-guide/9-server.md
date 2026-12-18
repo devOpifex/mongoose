@@ -20,7 +20,7 @@ chunked upload or websocket message that grows past the limit has its
 connection closed.
 
 ```r
-app <- App(routes = routes) |>
+app <- App() |>
   max_body(50 * 1024^2) # 50 MB
 ```
 
@@ -35,7 +35,7 @@ function.
 ```r
 con <- DBI::dbConnect(RSQLite::SQLite(), "app.sqlite")
 
-app <- App(routes = routes) |>
+app <- App() |>
   on_stop(\() DBI::dbDisconnect(con))
 ```
 

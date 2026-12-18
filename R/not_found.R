@@ -2,7 +2,8 @@
 #'
 #' Set the handler for requests that match no route and no [static()]
 #' directory. It is a plain handler, `function(req)` taking a [Request] and
-#' returning a [Response] or a promise of one, like a [Route] handler.
+#' returning a [Response] or a promise of one, like a route handler
+#' (see [handlers]).
 #' Set the status yourself, e.g. `404L`: it is not forced.
 #' Without one, the server replies with a plain `404 Not Found`.
 #' Calling `not_found()` again replaces the handler.
@@ -11,7 +12,7 @@
 #' A missing file under a [static()] target still gets the built-in 404.
 #'
 #' @param x [App]
-#' @param fn `function(req)`, as for a [Route] handler.
+#' @param fn `function(req)`, as for a route handler, see [handlers].
 #' @param ... Passed to methods.
 #'
 #' @examples

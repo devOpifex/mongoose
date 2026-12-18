@@ -14,7 +14,7 @@
 #' static files and 404s, including a [not_found()] handler.
 #'
 #' @param x [App]
-#' @param fn `function(req)`, as for a [Route] handler.
+#' @param fn `function(req)`, as for a route handler, see [handlers].
 #' @param path `character` prefix, e.g. `"/api"`, which matches `/api` and
 #'   `/api/...`. `NULL`, the default, runs it for every route.
 #' @param ... Passed to methods.

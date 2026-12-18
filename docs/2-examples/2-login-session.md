@@ -19,7 +19,7 @@ login_form <- '<!DOCTYPE html>
   </form>
 </body></html>'
 
-routes <- Routes() |>
+app <- App() |>
   GET("/", \(req) Response(login_form, headers = html)) |>
   POST("/login", \(req) {
     user <- parse_urlencoded(req)$user
@@ -35,9 +35,7 @@ routes <- Routes() |>
     rm(list = req@cookies$session, envir = sessions)
     Response(status = 303L, headers = c(Location = "/")) |>
       set_cookie("session", path = "/", max_age = 0)
-  })
-
-app <- App(routes = routes) |>
+  }) |>
   middleware(\(req) {
     token <- req@cookies$session
     user <- if (!is.null(token)) sessions[[token]]

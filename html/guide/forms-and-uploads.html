@@ -28,7 +28,7 @@ with <code>parse_urlencoded()</code>:</p>
 </span><span class="s">  &lt;input name=&#34;name&#34;&gt;&lt;button type=&#34;submit&#34;&gt;Send&lt;/button&gt;
 </span><span class="s">&lt;/form&gt;&#39;</span>
 
-<span class="n">routes</span> <span class="o">&lt;-</span> <span class="nf">Routes</span><span class="p">()</span> <span class="o">|&gt;</span>
+<span class="n">app</span> <span class="o">&lt;-</span> <span class="nf">App</span><span class="p">()</span> <span class="o">|&gt;</span>
   <span class="nf">GET</span><span class="p">(</span><span class="s">&#34;/&#34;</span><span class="p">,</span> <span class="nf">\</span><span class="p">(</span><span class="n">req</span><span class="p">)</span> <span class="nf">Response</span><span class="p">(</span><span class="n">form</span><span class="p">,</span> <span class="n">headers</span> <span class="o">=</span> <span class="n">html</span><span class="p">))</span> <span class="o">|&gt;</span>
   <span class="nf">POST</span><span class="p">(</span><span class="s">&#34;/hello&#34;</span><span class="p">,</span> <span class="nf">\</span><span class="p">(</span><span class="n">req</span><span class="p">)</span> <span class="p">{</span>
     <span class="n">fields</span> <span class="o">&lt;-</span> <span class="nf">parse_urlencoded</span><span class="p">(</span><span class="n">req</span><span class="p">)</span>
@@ -43,7 +43,7 @@ with <code>parse_urlencoded()</code>:</p>
 </span><span class="s">  &lt;button type=&#34;submit&#34;&gt;Send&lt;/button&gt;
 </span><span class="s">&lt;/form&gt;&#39;</span>
 
-<span class="n">routes</span> <span class="o">&lt;-</span> <span class="nf">Routes</span><span class="p">()</span> <span class="o">|&gt;</span>
+<span class="n">app</span> <span class="o">&lt;-</span> <span class="nf">App</span><span class="p">()</span> <span class="o">|&gt;</span>
   <span class="nf">GET</span><span class="p">(</span><span class="s">&#34;/&#34;</span><span class="p">,</span> <span class="nf">\</span><span class="p">(</span><span class="n">req</span><span class="p">)</span> <span class="nf">Response</span><span class="p">(</span><span class="n">form</span><span class="p">,</span> <span class="n">headers</span> <span class="o">=</span> <span class="n">html</span><span class="p">))</span> <span class="o">|&gt;</span>
   <span class="nf">POST</span><span class="p">(</span><span class="s">&#34;/upload&#34;</span><span class="p">,</span> <span class="nf">\</span><span class="p">(</span><span class="n">req</span><span class="p">)</span> <span class="p">{</span>
     <span class="n">fields</span> <span class="o">&lt;-</span> <span class="nf">parse_multipart</span><span class="p">(</span><span class="n">req</span><span class="p">)</span>
@@ -62,7 +62,7 @@ with <code>parse_urlencoded()</code>:</p>
 <p>Request bodies are limited to 3 MB by default. A larger request gets a
 <code>413 Content Too Large</code> reply before its body is read. Raise the limit
 with <code>max_body()</code>:</p>
-<pre class="chroma"><code class="language-r"><span class="n">app</span> <span class="o">&lt;-</span> <span class="nf">App</span><span class="p">(</span><span class="n">routes</span> <span class="o">=</span> <span class="n">routes</span><span class="p">)</span> <span class="o">|&gt;</span>
+<pre class="chroma"><code class="language-r"><span class="n">app</span> <span class="o">&lt;-</span> <span class="nf">App</span><span class="p">()</span> <span class="o">|&gt;</span>
   <span class="nf">max_body</span><span class="p">(</span><span class="m">50</span> <span class="o">*</span> <span class="m">1024</span><span class="n">^2</span><span class="p">)</span> <span class="c1"># 50 MB</span>
 </code></pre>
 <p>Bodies are held in memory while they arrive, so a large limit lets each

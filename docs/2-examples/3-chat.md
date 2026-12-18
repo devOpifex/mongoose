@@ -29,14 +29,12 @@ page <- '<!DOCTYPE html>
   </script>
 </body></html>'
 
-routes <- Routes() |>
+app <- App() |>
   GET("/", \(req) Response(page, headers = html)) |>
   POST("/announce", \(req) {
     n <- publish(req@server, "chat", paste("[server]", rawToChar(req@body)))
     Response(paste("sent to", n, "clients"))
-  })
-
-app <- App(routes = routes) |>
+  }) |>
   websocket(
     on_open = \(ws, req) {
       subscribe(ws, "chat")

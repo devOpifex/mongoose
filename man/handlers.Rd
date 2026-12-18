@@ -31,14 +31,19 @@ ALL(x, path, handler, ...)
 \arguments{
 \item{x}{An \link{App}}
 
-\item{path}{\code{character} path, see \link{Route}}
+\item{path}{\code{character} path starting with \code{/}. A segment starting with
+\code{:} is a parameter, e.g. \code{"/users/:id"}, read with \code{req@params$id}; at
+most 15, with unique names. May not contain \code{*}, \verb{#} or \verb{?}.}
 
-\item{handler}{\verb{function(req)}, see \link{Route}}
+\item{handler}{\verb{function(req)} taking a \link{Request}, with any locals
+\code{\link[=middleware]{middleware()}} set, and returning a \link{Response} or a promise of one:
+anything \code{\link[promises:is.promising]{promises::is.promising()}} accepts, such as a \code{mirai::mirai()}
+or a \code{coro::async()} function's result.}
 
 \item{...}{Passed to methods.}
 }
 \description{
-Add a \link{Route} for one HTTP method; \code{ALL} matches any method. Named after
+Add a route for one HTTP method; \code{ALL} matches any method. Named after
 the methods, in capitals, so they do not mask base R's \code{get()}, \code{head()},
 \code{options()} or \code{all()}.
 }

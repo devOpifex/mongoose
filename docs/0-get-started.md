@@ -9,27 +9,19 @@ This page builds a small app, runs it and talks to it with `curl`.
 pak::pak("devOpifex/mongoose")
 ```
 
-## Declare routes
+## Build the app
 
-Start from an empty `Routes()` and pipe it through one function per HTTP
+Start from an empty `App()` and pipe it through one function per HTTP
 method. Each route has a path and a handler: a function that takes the
-request and returns a `Response`.
+request and returns a `Response`. Everything else you add later
+(middleware, static files, a websocket) pipes onto the same `App`.
 
 ```r
 library(mongoose)
 
-routes <- Routes() |>
+app <- App() |>
   GET("/hello", \(req) Response("Hello from R!")) |>
   POST("/echo", \(req) Response(req@body))
-```
-
-## Build the app
-
-An `App` holds the routes, and everything else you add later: middleware,
-static files, a websocket.
-
-```r
-app <- App(routes = routes)
 ```
 
 ## Run it
@@ -61,10 +53,10 @@ curl -i http://127.0.0.1:3000/nope
 Press Ctrl+C in the R session. The server closes its connections and frees
 the port.
 
-## The four objects
+## The three objects
 
-- `Routes`: the list of routes, built with `GET()`, `POST()` and friends.
-- `App`: the routes plus middleware, static files, websocket and settings.
+- `App`: the routes, added with `GET()`, `POST()` and friends, plus
+  middleware, static files, websocket and settings.
 - `Request`: what each handler receives, read with `@`.
 - `Response`: what each handler returns.
 

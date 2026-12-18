@@ -16,7 +16,7 @@ to_json <- function(x) {
   yyjsonr::write_json_str(x, opts = yyjsonr::opts_write_json(auto_unbox = TRUE))
 }
 
-routes <- Routes() |>
+app <- App() |>
   GET("/todos", \(req) {
     Response(to_json(unname(as.list(todos))), headers = json)
   }) |>
@@ -47,7 +47,7 @@ routes <- Routes() |>
     Response(status = 204L)
   })
 
-run(App(routes = routes), port = 3000L)
+run(app, port = 3000L)
 ```
 
 ## Try it

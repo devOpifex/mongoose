@@ -29,7 +29,7 @@ in a container.</p>
 larger gets a <code>413 Content Too Large</code> reply before its body is read; a
 chunked upload or websocket message that grows past the limit has its
 connection closed.</p>
-<pre class="chroma"><code class="language-r"><span class="n">app</span> <span class="o">&lt;-</span> <span class="nf">App</span><span class="p">(</span><span class="n">routes</span> <span class="o">=</span> <span class="n">routes</span><span class="p">)</span> <span class="o">|&gt;</span>
+<pre class="chroma"><code class="language-r"><span class="n">app</span> <span class="o">&lt;-</span> <span class="nf">App</span><span class="p">()</span> <span class="o">|&gt;</span>
   <span class="nf">max_body</span><span class="p">(</span><span class="m">50</span> <span class="o">*</span> <span class="m">1024</span><span class="n">^2</span><span class="p">)</span> <span class="c1"># 50 MB</span>
 </code></pre>
 <h2 id="cleaning-up">Cleaning up</h2>
@@ -40,7 +40,7 @@ ends on Ctrl+C or on an error. Calling <code>on_stop()</code> again replaces the
 function.</p>
 <pre class="chroma"><code class="language-r"><span class="n">con</span> <span class="o">&lt;-</span> <span class="n">DBI</span><span class="o">::</span><span class="nf">dbConnect</span><span class="p">(</span><span class="n">RSQLite</span><span class="o">::</span><span class="nf">SQLite</span><span class="p">(),</span> <span class="s">&#34;app.sqlite&#34;</span><span class="p">)</span>
 
-<span class="n">app</span> <span class="o">&lt;-</span> <span class="nf">App</span><span class="p">(</span><span class="n">routes</span> <span class="o">=</span> <span class="n">routes</span><span class="p">)</span> <span class="o">|&gt;</span>
+<span class="n">app</span> <span class="o">&lt;-</span> <span class="nf">App</span><span class="p">()</span> <span class="o">|&gt;</span>
   <span class="nf">on_stop</span><span class="p">(</span><span class="nf">\</span><span class="p">()</span> <span class="n">DBI</span><span class="o">::</span><span class="nf">dbDisconnect</span><span class="p">(</span><span class="n">con</span><span class="p">))</span>
 </code></pre>
 <p>See also: <a href="../reference/run.html">run</a>, <a href="../reference/max_body.html">max_body</a>,

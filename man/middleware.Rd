@@ -9,7 +9,7 @@ middleware(x, fn, path = NULL, ...)
 \arguments{
 \item{x}{\link{App}}
 
-\item{fn}{\verb{function(req)}, as for a \link{Route} handler.}
+\item{fn}{\verb{function(req)}, as for a route handler, see \link{handlers}.}
 
 \item{path}{\code{character} prefix, e.g. \code{"/api"}, which matches \verb{/api} and
 \verb{/api/...}. \code{NULL}, the default, runs it for every route.}

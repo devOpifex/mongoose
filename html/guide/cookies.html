@@ -34,7 +34,7 @@ percent-encoded, so it may hold any character.</p>
 <li><code>same_site</code>: <code>&#34;Lax&#34;</code> (the default), <code>&#34;Strict&#34;</code> or <code>&#34;None&#34;</code>, which needs <code>secure = TRUE</code>.</li>
 </ul>
 <h2 id="example">Example</h2>
-<pre class="chroma"><code class="language-r"><span class="n">routes</span> <span class="o">&lt;-</span> <span class="nf">Routes</span><span class="p">()</span> <span class="o">|&gt;</span>
+<pre class="chroma"><code class="language-r"><span class="n">app</span> <span class="o">&lt;-</span> <span class="nf">App</span><span class="p">()</span> <span class="o">|&gt;</span>
   <span class="nf">GET</span><span class="p">(</span><span class="s">&#34;/login&#34;</span><span class="p">,</span> <span class="nf">\</span><span class="p">(</span><span class="n">req</span><span class="p">)</span> <span class="p">{</span>
     <span class="nf">Response</span><span class="p">(</span><span class="s">&#34;Logged in&#34;</span><span class="p">)</span> <span class="o">|&gt;</span>
       <span class="nf">set_cookie</span><span class="p">(</span><span class="s">&#34;session&#34;</span><span class="p">,</span> <span class="s">&#34;abc123&#34;</span><span class="p">,</span> <span class="n">path</span> <span class="o">=</span> <span class="s">&#34;/&#34;</span><span class="p">,</span> <span class="n">http_only</span> <span class="o">=</span> <span class="kc">TRUE</span><span class="p">)</span> <span class="o">|&gt;</span>

@@ -34,7 +34,7 @@
 </span><span class="s">  &lt;/form&gt;
 </span><span class="s">&lt;/body&gt;&lt;/html&gt;&#39;</span>
 
-<span class="n">routes</span> <span class="o">&lt;-</span> <span class="nf">Routes</span><span class="p">()</span> <span class="o">|&gt;</span>
+<span class="n">app</span> <span class="o">&lt;-</span> <span class="nf">App</span><span class="p">()</span> <span class="o">|&gt;</span>
   <span class="nf">GET</span><span class="p">(</span><span class="s">&#34;/&#34;</span><span class="p">,</span> <span class="nf">\</span><span class="p">(</span><span class="n">req</span><span class="p">)</span> <span class="nf">Response</span><span class="p">(</span><span class="n">form</span><span class="p">,</span> <span class="n">headers</span> <span class="o">=</span> <span class="n">html</span><span class="p">))</span> <span class="o">|&gt;</span>
   <span class="nf">POST</span><span class="p">(</span><span class="s">&#34;/upload&#34;</span><span class="p">,</span> <span class="nf">\</span><span class="p">(</span><span class="n">req</span><span class="p">)</span> <span class="p">{</span>
     <span class="n">fields</span> <span class="o">&lt;-</span> <span class="nf">parse_multipart</span><span class="p">(</span><span class="n">req</span><span class="p">)</span>
@@ -48,9 +48,7 @@
       <span class="s">&#34;Thanks %s, saved %s (%d bytes)&#34;</span><span class="p">,</span>
       <span class="n">fields</span><span class="o">$</span><span class="n">name</span><span class="p">,</span> <span class="n">path</span><span class="p">,</span> <span class="nf">length</span><span class="p">(</span><span class="n">file</span><span class="o">$</span><span class="n">data</span><span class="p">)</span>
     <span class="p">))</span>
-  <span class="p">})</span>
-
-<span class="n">app</span> <span class="o">&lt;-</span> <span class="nf">App</span><span class="p">(</span><span class="n">routes</span> <span class="o">=</span> <span class="n">routes</span><span class="p">)</span> <span class="o">|&gt;</span>
+  <span class="p">})</span> <span class="o">|&gt;</span>
   <span class="nf">max_body</span><span class="p">(</span><span class="m">20</span> <span class="o">*</span> <span class="m">1024</span><span class="n">^2</span><span class="p">)</span> <span class="c1"># 20 MB</span>
 
 <span class="nf">run</span><span class="p">(</span><span class="n">app</span><span class="p">,</span> <span class="n">port</span> <span class="o">=</span> <span class="m">3000L</span><span class="p">)</span>

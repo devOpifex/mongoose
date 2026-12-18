@@ -22,7 +22,7 @@ A small web server with a few routes:
 ```r
 library(mongoose)
 
-routes <- Routes() |>
+app <- App() |>
   GET("/hello", \(req) Response("Hello from R!")) |>
   POST("/echo", \(req) Response(req@body)) |>
   GET("/whoami", \(req) {
@@ -38,8 +38,6 @@ routes <- Routes() |>
   GET("/bytes", \(req) Response(as.raw(c(0x48, 0x69, 0x0a)))) |>
   GET("/users/:id", \(req) Response(paste("User", req@params$id))) |>
   GET("/error", \(req) stop("boom"))
-
-app <- App(routes = routes)
 
 run(app, port = 3000L)
 ```
@@ -79,7 +77,7 @@ When `headers` has no `Content-Type` and `body` is not empty, it defaults to
 `raw` vector. The server always sets `Content-Length`, so `headers` may not.
 
 ```r
-routes <- Routes() |>
+app <- App() |>
   GET("/old", \(req) Response(status = 301L, headers = c(Location = "/new"))) |>
   DELETE("/users/:id", \(req) Response(status = 204L))
 ```
@@ -101,7 +99,7 @@ library(htmltools)
 
 html <- c("Content-Type" = "text/html; charset=utf-8")
 
-routes <- Routes() |>
+app <- App() |>
   GET("/form", \(req) {
     Response(
       as.character(tags$html(
@@ -140,7 +138,7 @@ percent-encoded, so it may hold any character. Attributes are `max_age`
 `"Strict"` or `"None"`, which needs `secure = TRUE`).
 
 ```r
-routes <- Routes() |>
+app <- App() |>
   GET("/login", \(req) {
     Response("Logged in") |>
       set_cookie("session", "abc123", path = "/", http_only = TRUE) |>
@@ -171,10 +169,8 @@ that match a route, not static files or 404s.
 handler, which read it from `req@locals`.
 
 ```r
-routes <- Routes() |>
-  GET("/users/me", \(req) Response(req@locals$user))
-
-app <- App(routes = routes) |>
+app <- App() |>
+  GET("/users/me", \(req) Response(req@locals$user)) |>
   middleware(\(req) {
     cat(req@method, req@path, "\n")
     NULL
@@ -191,7 +187,7 @@ Request bodies are limited to 3 MB by default. Larger requests get a
 `413 Content Too Large` reply. Use `max_body()` to change the limit:
 
 ```r
-app <- App(routes = routes) |>
+app <- App() |>
   max_body(50 * 1024^2) # 50 MB
 ```
 
@@ -202,7 +198,7 @@ The full request path is looked up under the directory, so
 `/static/app.css` is read from `www/static/app.css`:
 
 ```r
-app <- App(routes = routes) |>
+app <- App() |>
   static("www", target = "static")
 ```
 
@@ -220,7 +216,7 @@ and a `raw` vector for binary ones, and `on_close(ws)` when the client leaves.
 one. It returns `FALSE` if the client is gone.
 
 ```r
-app <- App(routes = routes) |>
+app <- App() |>
   websocket(
     on_open = \(ws, req) cat("client", ws@id, "connected on", req@path, "\n"),
     on_message = \(ws, msg) send(ws, msg), # echo the message back
@@ -237,13 +233,11 @@ the sender included, and returns how many clients it reached. `x` can be a
 `Connection`, or `req@server` in a route handler:
 
 ```r
-routes <- Routes() |>
+app <- App() |>
   POST("/announce", \(req) {
     n <- publish(req@server, "chat", rawToChar(req@body))
     Response(paste("sent to", n, "clients"))
-  })
-
-app <- App(routes = routes) |>
+  }) |>
   websocket(
     on_open = \(ws, req) subscribe(ws, "chat"),
     on_message = \(ws, msg) publish(ws, "chat", msg)

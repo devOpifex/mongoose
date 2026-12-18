@@ -34,10 +34,8 @@ added.</p>
 <p><code>set_local(req, name, value)</code> stores a value for later middleware and the
 handler, which read it from <code>req@locals</code>. Return the request it gives back.</p>
 <h2 id="example">Example</h2>
-<pre class="chroma"><code class="language-r"><span class="n">routes</span> <span class="o">&lt;-</span> <span class="nf">Routes</span><span class="p">()</span> <span class="o">|&gt;</span>
-  <span class="nf">GET</span><span class="p">(</span><span class="s">&#34;/users/me&#34;</span><span class="p">,</span> <span class="nf">\</span><span class="p">(</span><span class="n">req</span><span class="p">)</span> <span class="nf">Response</span><span class="p">(</span><span class="n">req</span><span class="o">@</span><span class="n">locals</span><span class="o">$</span><span class="n">user</span><span class="p">))</span>
-
-<span class="n">app</span> <span class="o">&lt;-</span> <span class="nf">App</span><span class="p">(</span><span class="n">routes</span> <span class="o">=</span> <span class="n">routes</span><span class="p">)</span> <span class="o">|&gt;</span>
+<pre class="chroma"><code class="language-r"><span class="n">app</span> <span class="o">&lt;-</span> <span class="nf">App</span><span class="p">()</span> <span class="o">|&gt;</span>
+  <span class="nf">GET</span><span class="p">(</span><span class="s">&#34;/users/me&#34;</span><span class="p">,</span> <span class="nf">\</span><span class="p">(</span><span class="n">req</span><span class="p">)</span> <span class="nf">Response</span><span class="p">(</span><span class="n">req</span><span class="o">@</span><span class="n">locals</span><span class="o">$</span><span class="n">user</span><span class="p">))</span> <span class="o">|&gt;</span>
   <span class="c1"># log every request</span>
   <span class="nf">middleware</span><span class="p">(</span><span class="nf">\</span><span class="p">(</span><span class="n">req</span><span class="p">)</span> <span class="p">{</span>
     <span class="nf">cat</span><span class="p">(</span><span class="n">req</span><span class="o">@</span><span class="n">method</span><span class="p">,</span> <span class="n">req</span><span class="o">@</span><span class="n">path</span><span class="p">,</span> <span class="s">&#34;\n&#34;</span><span class="p">)</span>

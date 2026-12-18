@@ -23,7 +23,7 @@ Attributes:
 ## Example
 
 ```r
-routes <- Routes() |>
+app <- App() |>
   GET("/login", \(req) {
     Response("Logged in") |>
       set_cookie("session", "abc123", path = "/", http_only = TRUE) |>
