@@ -34,6 +34,7 @@ Collate:
   'middleware.R'
   'stop.R'
   'max_body.R'
+  'not_found.R'
   'static.R'
   'response.R'
   'run.R'

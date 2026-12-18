@@ -57,8 +57,8 @@ curl -H <span class="s1">&#39;x-token: 1&#39;</span> http://127.0.0.1:3000/users
 <span class="c1"># alice</span>
 </code></pre>
 <h2 id="when-middleware-runs">When middleware runs</h2>
-<p>Middleware only run for requests that match a route. Static files and 404s
-skip them.</p>
+<p>Middleware only run for requests that match a route. Static files and 404s,
+including a <a href="../guide/routing.html#no-match"><code>not_found()</code></a> handler, skip them.</p>
 <p>See also: <a href="../reference/middleware.html">middleware</a>,
 <a href="../reference/set_local.html">set_local</a>.</p>
 </article></main>

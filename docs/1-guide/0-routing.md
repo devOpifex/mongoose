@@ -55,6 +55,16 @@ routes <- add(Routes(), route)
 A request that matches no route, and no [static directory](6-static-files.md),
 gets a `404 Not Found`.
 
+Set your own reply with `not_found()`. It takes a handler, like a route's,
+and you choose the status:
+
+```r
+app <- App(routes = routes) |>
+  not_found(\(req) Response(paste("Nothing at", req@path), 404L))
+```
+
+Middleware do not run for it.
+
 See also: [handlers](../reference/handlers.html),
 [Route](../reference/Route.html), [Routes](../reference/Routes.html),
-[add](../reference/add.html).
+[add](../reference/add.html), [not_found](../reference/not_found.html).

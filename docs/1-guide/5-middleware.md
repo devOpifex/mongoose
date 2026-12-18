@@ -51,8 +51,8 @@ curl -H 'x-token: 1' http://127.0.0.1:3000/users/me
 
 ## When middleware runs
 
-Middleware only run for requests that match a route. Static files and 404s
-skip them.
+Middleware only run for requests that match a route. Static files and 404s,
+including a [`not_found()`](0-routing.md#no-match) handler, skip them.
 
 See also: [middleware](../reference/middleware.html),
 [set_local](../reference/set_local.html).

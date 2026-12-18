@@ -19,7 +19,11 @@ S7::method(run, App) <- function(x, host = "127.0.0.1", port = 8000L) {
       routes = flatten_routes(x, topics),
       static = x@static,
       websocket = wrap_websocket(x@websocket, topics),
-      max_body = as.numeric(x@max_body)
+      max_body = as.numeric(x@max_body),
+      # no middleware: they only run for requests that match a route
+      not_found = if (!is.null(x@not_found)) {
+        wrap_handler(x@not_found, topics = topics)
+      }
     )
   )
   on.exit(.Call(stop_, mgr), add = TRUE)

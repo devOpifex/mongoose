@@ -55,9 +55,15 @@ to <code>Routes</code> with <code>add()</code>:</p>
 <h2 id="no-match">No match</h2>
 <p>A request that matches no route, and no <a href="../guide/static-files.html">static directory</a>,
 gets a <code>404 Not Found</code>.</p>
+<p>Set your own reply with <code>not_found()</code>. It takes a handler, like a route&#39;s,
+and you choose the status:</p>
+<pre class="chroma"><code class="language-r"><span class="n">app</span> <span class="o">&lt;-</span> <span class="nf">App</span><span class="p">(</span><span class="n">routes</span> <span class="o">=</span> <span class="n">routes</span><span class="p">)</span> <span class="o">|&gt;</span>
+  <span class="nf">not_found</span><span class="p">(</span><span class="nf">\</span><span class="p">(</span><span class="n">req</span><span class="p">)</span> <span class="nf">Response</span><span class="p">(</span><span class="nf">paste</span><span class="p">(</span><span class="s">&#34;Nothing at&#34;</span><span class="p">,</span> <span class="n">req</span><span class="o">@</span><span class="n">path</span><span class="p">),</span> <span class="m">404L</span><span class="p">))</span>
+</code></pre>
+<p>Middleware do not run for it.</p>
 <p>See also: <a href="../reference/handlers.html">handlers</a>,
 <a href="../reference/Route.html">Route</a>, <a href="../reference/Routes.html">Routes</a>,
-<a href="../reference/add.html">add</a>.</p>
+<a href="../reference/add.html">add</a>, <a href="../reference/not_found.html">not_found</a>.</p>
 </article></main>
   </div>
   <footer class="pb-footer"></footer>

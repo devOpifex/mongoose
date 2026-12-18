@@ -10,7 +10,8 @@ App(
   websocket = list(),
   on_stop = function() NULL,
   middleware = list(),
-  max_body = 3145728
+  max_body = 3145728,
+  not_found = NULL
 )
 }
 \arguments{
@@ -25,6 +26,9 @@ App(
 \item{middleware}{\code{list} set by \code{\link[=middleware]{middleware()}}}
 
 \item{max_body}{\code{numeric} set by \code{\link[=max_body]{max_body()}}, defaults to 3 MB}
+
+\item{not_found}{\code{function} set by \code{\link[=not_found]{not_found()}}, or \code{NULL} for the
+built-in 404}
 }
 \description{
 Application

@@ -6,6 +6,8 @@
 #' @param on_stop `function` set by [on_stop()]
 #' @param middleware `list` set by [middleware()]
 #' @param max_body `numeric` set by [max_body()], defaults to 3 MB
+#' @param not_found `function` set by [not_found()], or `NULL` for the
+#'   built-in 404
 #'
 #' @export
 App := S7::new_class(
@@ -16,6 +18,7 @@ App := S7::new_class(
     websocket = S7::class_list,
     on_stop = S7::class_function,
     middleware = S7::class_list,
-    max_body = S7::new_property(S7::class_numeric, default = 3 * 1024^2)
+    max_body = S7::new_property(S7::class_numeric, default = 3 * 1024^2),
+    not_found = S7::new_property(NULL | S7::class_function, default = NULL)
   )
 )

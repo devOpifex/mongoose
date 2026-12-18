@@ -308,6 +308,8 @@ void ev_handler(struct mg_connection *c, int ev, void *ev_data) {
   // mg_match writes one entry per * plus a terminator
   struct mg_str caps[MAX_PARAMS + 1];
   const route_t *route = find_route(&srv->app, hm, caps);
+  // the not_found() handler runs like a route without :params
+  route_t fallback = {"ALL", "", 0, srv->app.not_found};
   if (route == NULL) {
     const static_t *st = &srv->app.static_files;
     if (st->root_dir != NULL && mg_match(hm->uri, mg_str(st->target), NULL)) {
@@ -315,8 +317,11 @@ void ev_handler(struct mg_connection *c, int ev, void *ev_data) {
       mg_http_serve_dir(c, hm, &opts);
       return;
     }
-    mg_http_reply(c, 404, "", "Not found\n");
-    return;
+    if (Rf_isNull(srv->app.not_found)) {
+      mg_http_reply(c, 404, "", "Not found\n");
+      return;
+    }
+    route = &fallback;
   }
 
   request_t rq = {srv, c, hm, route, caps};

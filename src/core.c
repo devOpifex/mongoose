@@ -2,7 +2,8 @@
 #include "handler.h"
 #include <R.h>
 
-// built in run() from the R S7 object: list(routes, static, websocket, max_body)
+// built in run() from the R S7 object:
+// list(routes, static, websocket, max_body, not_found)
 static app_t app_from_sexp(SEXP x) {
   SEXP routes = VECTOR_ELT(x, 0);
   SEXP statics = VECTOR_ELT(x, 1);
@@ -15,6 +16,7 @@ static app_t app_from_sexp(SEXP x) {
   app_t app = {
     .n_routes = Rf_length(methods),
     .max_body = (size_t) Rf_asReal(VECTOR_ELT(x, 3)),
+    .not_found = VECTOR_ELT(x, 4),
   };
   app.routes = calloc(app.n_routes > 0 ? app.n_routes : 1, sizeof(route_t));
   for (int i = 0; i < app.n_routes; i++) {

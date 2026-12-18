@@ -11,7 +11,7 @@
 #' - a promise of one of the above.
 #'
 #' Middleware only run for requests that match a route: they skip
-#' static files and 404s.
+#' static files and 404s, including a [not_found()] handler.
 #'
 #' @param x [App]
 #' @param fn `function(req)`, as for a [Route] handler.

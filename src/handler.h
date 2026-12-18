@@ -36,6 +36,7 @@ typedef struct {
   static_t static_files;  // root_dir NULL when no static() was set
   websocket_t websocket;  // path NULL when no websocket() was set
   size_t max_body;        // bytes, set by max_body(); 413 past it
+  SEXP not_found;         // wrapped handler, R_NilValue for the built-in 404
 } app_t;
 
 typedef struct {

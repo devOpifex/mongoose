@@ -31,7 +31,7 @@ middleware do not run;
 }
 
 Middleware only run for requests that match a route: they skip
-static files and 404s.
+static files and 404s, including a \code{\link[=not_found]{not_found()}} handler.
 }
 \examples{
 app <- App(routes = Routes()) |>
