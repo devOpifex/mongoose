@@ -64,7 +64,8 @@ wrap_websocket <- function(ws, topics) {
   if (!length(ws)) {
     return(ws)
   }
-  for (name in c("on_open", "on_message", "on_close")) {
+  ws$on_open <- wrap_ws_open(ws$on_open, topics)
+  for (name in c("on_message", "on_close")) {
     ws[[name]] <- wrap_ws(ws[[name]], topics)
   }
   # unsubscribe a leaving client from every topic first, so a failing
@@ -82,5 +83,15 @@ wrap_ws <- function(fn, topics) {
   force(topics)
   function(server, id, ...) {
     fn(Connection(id = id, server = Server(ptr = server, topics = topics)), ...)
+  }
+}
+
+# on_open's argument is the upgrade request: hand it over as a Request
+wrap_ws_open <- function(fn, topics) {
+  force(fn)
+  force(topics)
+  function(server, id, req) {
+    srv <- Server(ptr = server, topics = topics)
+    fn(Connection(id = id, server = srv), as_request(req, srv))
   }
 }

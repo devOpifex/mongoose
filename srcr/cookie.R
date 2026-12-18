@@ -1,16 +1,17 @@
 #' Cookies
 #'
-#' `parse_cookies()` reads the cookies a request sent in its `Cookie` header.
+#' `parse_cookies()` reads the cookies a [Request] sent in its `Cookie` header;
+#' `req@cookies` gives the same.
 #' `set_cookie()` adds a `Set-Cookie` header to a [Response]; call it once
 #' per cookie.
 #'
-#' @param req The request a [Route] handler receives.
-#' @param x A [Response].
+#' @param x A [Request] (`parse_cookies()`) or a [Response] (`set_cookie()`).
 #' @param name `character` cookie name: letters, digits and
 #'   ``!#$%&'*+-.^_`|~``.
 #' @param value `character` value, percent-encoded (`parse_cookies()`
 #'   decodes it).
-#' @param ... Options of the [Response] method:
+#' @param ... Passed to methods; for `set_cookie()`, options of the
+#'   [Response] method:
 #'   \describe{
 #'     \item{`max_age`}{Seconds until the cookie expires; `0` deletes it.}
 #'     \item{`expires`}{`POSIXct` or `Date` when the cookie expires.}
@@ -32,13 +33,15 @@
 #'       set_cookie("sid", "abc123", http_only = TRUE) |>
 #'       set_cookie("theme", "dark", max_age = 86400)
 #'   }) |>
-#'   GET("/me", \(req) Response(paste("session", parse_cookies(req)$sid)))
+#'   GET("/me", \(req) Response(paste("session", req@cookies$sid)))
 #'
 #' @name cookies
 #' @export
-parse_cookies <- function(req) {
+parse_cookies := S7::new_generic("x", function(x, ...) S7::S7_dispatch())
+
+S7::method(parse_cookies, Request) <- function(x) {
   out <- stats::setNames(list(), character())
-  header <- unname(req$headers["cookie"])
+  header <- unname(x@headers["cookie"])
   if (!length(header) || is.na(header) || !nzchar(header)) {
     return(out)
   }
@@ -76,7 +79,7 @@ cookie_decode <- function(x) {
 
 #' @rdname cookies
 #' @export
-set_cookie :=S7::new_generic(
+set_cookie := S7::new_generic(
   "x",
   function(x, name, value = "", ...) S7::S7_dispatch()
 )

@@ -24,9 +24,9 @@ library(mongoose)
 
 routes <- Routes() |>
   GET("/hello", \(req) Response("Hello from R!")) |>
-  POST("/echo", \(req) Response(req$body)) |>
+  POST("/echo", \(req) Response(req@body)) |>
   GET("/whoami", \(req) {
-    Response(paste("You sent", req$method, req$path, "with query", req$query))
+    Response(paste("You sent", req@method, req@path, "with query", req@query))
   }) |>
   GET("/json", \(req) {
     Response(
@@ -36,7 +36,7 @@ routes <- Routes() |>
     )
   }) |>
   GET("/bytes", \(req) Response(as.raw(c(0x48, 0x69, 0x0a)))) |>
-  GET("/users/:id", \(req) Response(paste("User", req$params$id))) |>
+  GET("/users/:id", \(req) Response(paste("User", req@params$id))) |>
   GET("/error", \(req) stop("boom"))
 
 app <- App(routes = routes)
@@ -48,15 +48,17 @@ run(app, port = 3000L)
 
 ## Requests
 
-A handler gets the request as a `list`:
+A handler gets the request as a `Request`, whose properties are read with `@`:
 
 - `method`, `path` and `query` are strings.
 - `headers` is a named `character` vector, names lowercased.
 - `body` is a `raw` vector, as sent: it may be binary. Use `rawToChar()` for
-  text, e.g. `jsonlite::fromJSON(rawToChar(req$body))`.
-- `params` is a `list` of the path's `:param` values, e.g. `req$params$id`.
-
-`parse_cookies(req)` reads the `Cookie` header, see [Cookies](#cookies).
+  text, e.g. `jsonlite::fromJSON(rawToChar(req@body))`, or
+  `parse_multipart(req)` / `parse_urlencoded(req)` for forms.
+- `params` is a `list` of the path's `:param` values, e.g. `req@params$id`.
+- `cookies` is a named `list` of the cookies sent, see [Cookies](#cookies).
+- `locals` is a `list` of values middleware stored with `set_local()`.
+- `server` is the running `Server`, to `publish()` to websocket topics.
 
 ## Responses
 
@@ -125,8 +127,9 @@ routes <- Routes() |>
 
 ## Cookies
 
-`parse_cookies(req)` returns the cookies the request sent as a named `list` of
-strings (empty when there are none), values percent-decoded.
+`req@cookies`, or `parse_cookies(req)`, returns the cookies the request sent
+as a named `list` of strings (empty when there are none), values
+percent-decoded.
 
 `set_cookie(response, name, value, ...)` adds a `Set-Cookie` header to a
 `Response` and returns it, so calls chain, one per cookie. The value is
@@ -143,7 +146,7 @@ routes <- Routes() |>
       set_cookie("theme", "dark", max_age = 60 * 60 * 24 * 30)
   }) |>
   GET("/me", \(req) {
-    cookies <- parse_cookies(req)
+    cookies <- req@cookies
     if (is.null(cookies$session)) {
       return(Response("Not logged in", 401L))
     }
@@ -163,19 +166,22 @@ request like any handler and returns a `Response` to answer right away,
 any of these). `path` limits it to a prefix. Middleware only run for requests
 that match a route, not static files or 404s.
 
+`set_local(req, name, value)` stores a value for later middleware and the
+handler, which read it from `req@locals`.
+
 ```r
+routes <- Routes() |>
+  GET("/users/me", \(req) Response(req@locals$user))
+
 app <- App(routes = routes) |>
   middleware(\(req) {
-    cat(req$method, req$path, "\n")
+    cat(req@method, req@path, "\n")
     NULL
   }) |>
   middleware(\(req) {
-    if (is.na(req$headers["x-token"])) Response("Unauthorized", 401L)
+    if (is.na(req@headers["x-token"])) Response("Unauthorized", 401L)
   }, path = "/users") |>
-  middleware(\(req) {
-    req$user <- "alice"
-    req
-  })
+  middleware(\(req) set_local(req, "user", "alice"))
 ```
 
 ## Upload limit
@@ -215,7 +221,7 @@ one. It returns `FALSE` if the client is gone.
 ```r
 app <- App(routes = routes) |>
   websocket(
-    on_open = \(ws, req) cat("client", ws@id, "connected on", req$path, "\n"),
+    on_open = \(ws, req) cat("client", ws@id, "connected on", req@path, "\n"),
     on_message = \(ws, msg) send(ws, msg), # echo the message back
     on_close = \(ws) cat("client", ws@id, "disconnected\n")
   )
@@ -227,12 +233,12 @@ app <- App(routes = routes) |>
 `unsubscribe(ws, topic)` removes it. Clients are removed from all topics
 when they disconnect. `publish(x, topic, msg)` sends to every subscriber,
 the sender included, and returns how many clients it reached. `x` can be a
-`Connection`, or `req$server` in a route handler:
+`Connection`, or `req@server` in a route handler:
 
 ```r
 routes <- Routes() |>
   POST("/announce", \(req) {
-    n <- publish(req$server, "chat", rawToChar(req$body))
+    n <- publish(req@server, "chat", rawToChar(req@body))
     Response(paste("sent to", n, "clients"))
   })
 

@@ -12,7 +12,7 @@ routes <- Routes() |>
   }) |>
   GET("/quick", \(req) Response("Instant")) |>
   GET("/hello", \(req) Response("Hello from R!")) |>
-  POST("/echo", \(req) Response(req$body)) |>
+  POST("/echo", \(req) Response(req@body)) |>
   GET("/form", \(req) {
     Response(
       as.character(tags$html(
@@ -49,7 +49,7 @@ routes <- Routes() |>
     Response(paste(capture.output(str(parse_urlencoded(req))), collapse = "\n"))
   }) |>
   GET("/whoami", \(req) {
-    Response(paste("You sent", req$method, req$path, "with query", req$query))
+    Response(paste("You sent", req@method, req@path, "with query", req@query))
   }) |>
   GET("/json", \(req) {
     Response(
@@ -61,7 +61,7 @@ routes <- Routes() |>
   # step 5: raw body
   GET("/bytes", \(req) Response(as.raw(c(0x48, 0x69, 0x0a)))) |>
   # step 6: path parameters
-  GET("/users/:id", \(req) Response(paste("User", req$params$id))) |>
+  GET("/users/:id", \(req) Response(paste("User", req@params$id))) |>
   # cookies: set_cookie() adds one Set-Cookie header per call
   GET("/cookies", \(req) {
     Response("cookies set") |>
@@ -74,7 +74,7 @@ routes <- Routes() |>
   }) |>
   # a counter kept in the browser: reload to see it go up
   GET("/visits", \(req) {
-    n <- as.integer(parse_cookies(req)$visits %||% "0") + 1L
+    n <- as.integer(req@cookies$visits %||% "0") + 1L
     Response(paste("Visit number", n)) |>
       set_cookie("visits", as.character(n), path = "/", max_age = 86400)
   }) |>
@@ -93,10 +93,10 @@ routes <- Routes() |>
   # not a Response -> 500, server keeps running
   GET("/not-response", \(req) "plain string") |>
   # set by the middleware below
-  GET("/me", \(req) Response(req$user)) |>
+  GET("/me", \(req) Response(req@locals$user)) |>
   # publish to websocket topic "chat" from HTTP
   POST("/broadcast", \(req) {
-    n <- publish(req$server, "chat", rawToChar(req$body))
+    n <- publish(req@server, "chat", rawToChar(req@body))
     Response(paste("sent to", n, "\n"))
   })
 
@@ -105,21 +105,18 @@ app <- App(routes = routes) |>
   static("dev/www") |>
   # middleware: run before matched routes, in order
   middleware(\(req) {
-    cat(req$method, req$path, "\n")
+    cat(req@method, req@path, "\n")
     NULL
   }) |>
   middleware(\(req) {
-    if (is.na(req$headers["x-token"])) Response("Unauthorized", 401L)
+    if (is.na(req@headers["x-token"])) Response("Unauthorized", 401L)
   }, path = "/users") |>
-  middleware(\(req) {
-    req$user <- "alice"
-    req
-  }) |>
+  middleware(\(req) set_local(req, "user", "alice")) |>
   # async middleware
   middleware(\(req) mirai::mirai(NULL), path = "/slow") |>
   websocket(
     on_open = \(ws, req) {
-      message("websocket ", ws@id, " open on ", req$path)
+      message("websocket ", ws@id, " open on ", req@path)
       subscribe(ws, "chat")
     },
     on_message = \(ws, msg) publish(ws, "chat", msg), # everyone in "chat"

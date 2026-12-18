@@ -6,12 +6,14 @@
 \alias{parse_urlencoded}
 \title{Parse a form body}
 \usage{
-parse_multipart(req)
+parse_multipart(x, ...)
 
-parse_urlencoded(req)
+parse_urlencoded(x, ...)
 }
 \arguments{
-\item{req}{The request a \link{Route} handler receives.}
+\item{x}{A \link{Request}.}
+
+\item{...}{Passed to methods.}
 }
 \value{
 A named \code{list}, one entry per field in the order sent; a repeated

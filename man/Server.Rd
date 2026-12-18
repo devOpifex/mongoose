@@ -14,5 +14,5 @@ connection ids, see \code{\link[=subscribe]{subscribe()}}}
 }
 \description{
 Handle to the running server. Websocket callbacks get it as \code{ws@server}
-and route handlers get it as \code{req$server}. Pass it to \code{\link[=publish]{publish()}}.
+and route handlers get it as \code{req@server}. Pass it to \code{\link[=publish]{publish()}}.
 }

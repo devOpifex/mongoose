@@ -7,7 +7,7 @@
 publish(x, topic, message, ...)
 }
 \arguments{
-\item{x}{\link{Server} (\code{req$server} in a route handler) or \link{Connection}}
+\item{x}{\link{Server} (\code{req@server} in a route handler) or \link{Connection}}
 
 \item{topic}{\code{character} single topic name}
 

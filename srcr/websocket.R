@@ -6,8 +6,8 @@
 #' @param x [App]
 #' @param on_message `function(ws, msg)` called with each message: a
 #'   `character` string for text frames, a `raw` vector for binary frames.
-#' @param on_open `function(ws, req)` called with the upgrade request: a `list`
-#'   with `method`, `path`, `query`, `headers` (names as sent) and `body` (`raw`).
+#' @param on_open `function(ws, req)` called with the upgrade request, a
+#'   [Request].
 #' @param on_close `function(ws)` called when the client disconnects. Not
 #'   called when the server itself stops.
 #' @param path `character` path to upgrade, e.g. `"/ws"`.
@@ -63,7 +63,7 @@ noop <- function(ws, ...) NULL
 #' Server
 #'
 #' Handle to the running server. Websocket callbacks get it as `ws@server`
-#' and route handlers get it as `req$server`. Pass it to [publish()].
+#' and route handlers get it as `req@server`. Pass it to [publish()].
 #'
 #' @param ptr external pointer to the running server
 #' @param topics `environment` mapping each topic to the subscribed
@@ -192,7 +192,7 @@ S7::method(unsubscribe, Connection) <- function(x, topic) {
 #' Send a message to every client subscribed to `topic`, the sender
 #' included.
 #'
-#' @param x [Server] (`req$server` in a route handler) or [Connection]
+#' @param x [Server] (`req@server` in a route handler) or [Connection]
 #' @param topic `character` single topic name
 #' @param message `character` string (text frame) or `raw` vector (binary frame)
 #' @param ... Passed to methods.

@@ -18,7 +18,7 @@ middleware(x, fn, path = NULL, ...)
 }
 \description{
 Run a handler before the routes. Middleware are plain handlers,
-\verb{function(req)}, run in the order added and before the route's handler.
+\verb{function(req)} taking a \link{Request}, run in the order added and before the route's handler.
 A middleware returns either:
 }
 \details{
@@ -26,7 +26,7 @@ A middleware returns either:
 \item a \link{Response}, which is sent at once: the handler and any later
 middleware do not run;
 \item \code{NULL}, to go on with the same request;
-\item the request (a \code{list}), changed, to go on with it;
+\item the \link{Request}, changed (e.g. with \code{\link[=set_local]{set_local()}}), to go on with it;
 \item a promise of one of the above.
 }
 
@@ -36,11 +36,8 @@ static files and 404s.
 \examples{
 app <- App(routes = Routes()) |>
   middleware(\(req) {
-    if (is.na(req$headers["x-token"])) Response("Unauthorized", 401L)
+    if (is.na(req@headers["x-token"])) Response("Unauthorized", 401L)
   }, path = "/api") |>
-  middleware(\(req) {
-    req$user <- "alice"
-    req
-  })
+  middleware(\(req) set_local(req, "user", "alice"))
 
 }

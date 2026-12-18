@@ -38,6 +38,7 @@ Collate:
   'response.R'
   'run.R'
   'websocket.R'
+  'request.R'
   'form.R'
   'cookie.R'
 Config/roxygen2/version: 8.1.1

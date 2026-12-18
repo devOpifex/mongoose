@@ -1,13 +1,13 @@
 #' Middleware
 #'
 #' Run a handler before the routes. Middleware are plain handlers,
-#' `function(req)`, run in the order added and before the route's handler.
+#' `function(req)` taking a [Request], run in the order added and before the route's handler.
 #' A middleware returns either:
 #'
 #' - a [Response], which is sent at once: the handler and any later
 #'   middleware do not run;
 #' - `NULL`, to go on with the same request;
-#' - the request (a `list`), changed, to go on with it;
+#' - the [Request], changed (e.g. with [set_local()]), to go on with it;
 #' - a promise of one of the above.
 #'
 #' Middleware only run for requests that match a route: they skip
@@ -22,12 +22,9 @@
 #' @examples
 #' app <- App(routes = Routes()) |>
 #'   middleware(\(req) {
-#'     if (is.na(req$headers["x-token"])) Response("Unauthorized", 401L)
+#'     if (is.na(req@headers["x-token"])) Response("Unauthorized", 401L)
 #'   }, path = "/api") |>
-#'   middleware(\(req) {
-#'     req$user <- "alice"
-#'     req
-#'   })
+#'   middleware(\(req) set_local(req, "user", "alice"))
 #'
 #' @export
 middleware := S7::new_generic(

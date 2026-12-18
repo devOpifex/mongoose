@@ -88,7 +88,7 @@ wrap_handler <- function(
   step <- function(i, req) {
     while (i <= length(middleware)) {
       mw <- middleware[[i]]
-      if (matches_prefix(req$path, mw$path)) {
+      if (matches_prefix(req@path, mw$path)) {
         return(proceed(mw$fn(req), i, req))
       }
       i <- i + 1L
@@ -110,22 +110,18 @@ wrap_handler <- function(
         onFulfilled = function(o) proceed(o, i, req)
       ))
     }
-    if (is.list(out)) {
+    if (S7::S7_inherits(out, Request)) {
       return(step(i + 1L, out))
     }
     stop(
-      "middleware must return a <Response>, NULL, the request ",
+      "middleware must return a <Response>, NULL, a <Request> ",
       "or a promise of one"
     )
   }
 
   function(server, id, req) {
-    names(req$headers) <- tolower(names(req$headers))
-    # C sends the :param values in path order; name them, e.g. req$params$id
-    names(req$params) <- params
-    req$params <- as.list(req$params)
-    # so handlers (and middleware) can publish() to websocket topics
-    req$server <- Server(ptr = server, topics = topics)
+    # C sends a plain list; the Server lets handlers publish() to topics
+    req <- as_request(req, Server(ptr = server, topics = topics), params)
     res <- step(1L, req)
     if (S7::S7_inherits(res, Response)) {
       return(res)

@@ -6,22 +6,15 @@
 \alias{set_cookie}
 \title{Cookies}
 \usage{
-parse_cookies(req)
+parse_cookies(x, ...)
 
 set_cookie(x, name, value = "", ...)
 }
 \arguments{
-\item{req}{The request a \link{Route} handler receives.}
+\item{x}{A \link{Request} (\code{parse_cookies()}) or a \link{Response} (\code{set_cookie()}).}
 
-\item{x}{A \link{Response}.}
-
-\item{name}{\code{character} cookie name: letters, digits and
-\verb{!#$\%&'*+-.^_`|~}.}
-
-\item{value}{\code{character} value, percent-encoded (\code{parse_cookies()}
-decodes it).}
-
-\item{...}{Options of the \link{Response} method:
+\item{...}{Passed to methods; for \code{set_cookie()}, options of the
+\link{Response} method:
 \describe{
 \item{\code{max_age}}{Seconds until the cookie expires; \code{0} deletes it.}
 \item{\code{expires}}{\code{POSIXct} or \code{Date} when the cookie expires.}
@@ -31,6 +24,12 @@ decodes it).}
 \item{\code{same_site}}{One of \code{"Lax"} (default), \code{"Strict"} or \code{"None"}
 (requires \code{secure = TRUE}).}
 }}
+
+\item{name}{\code{character} cookie name: letters, digits and
+\verb{!#$\%&'*+-.^_`|~}.}
+
+\item{value}{\code{character} value, percent-encoded (\code{parse_cookies()}
+decodes it).}
 }
 \value{
 \code{parse_cookies()}: a named \code{list} of strings, one per cookie in the
@@ -38,7 +37,8 @@ order sent (\code{$} gives the first of a repeated name), empty when there are
 none. \code{set_cookie()}: \code{x} with the header added.
 }
 \description{
-\code{parse_cookies()} reads the cookies a request sent in its \code{Cookie} header.
+\code{parse_cookies()} reads the cookies a \link{Request} sent in its \code{Cookie} header;
+\code{req@cookies} gives the same.
 \code{set_cookie()} adds a \code{Set-Cookie} header to a \link{Response}; call it once
 per cookie.
 }
@@ -49,6 +49,6 @@ routes <- Routes() |>
       set_cookie("sid", "abc123", http_only = TRUE) |>
       set_cookie("theme", "dark", max_age = 86400)
   }) |>
-  GET("/me", \(req) Response(paste("session", parse_cookies(req)$sid)))
+  GET("/me", \(req) Response(paste("session", req@cookies$sid)))
 
 }
