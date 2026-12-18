@@ -5,7 +5,8 @@
 #' its promise rejects. `fn(req, error)` gets the [Request] and the condition
 #' and must return a [Response] (not a promise); set the status yourself,
 #' e.g. `500L`. The default logs the error to stderr and replies with a
-#' plain `500 Internal Server Error`. Calling `on_error()` again replaces it.
+#' plain `500 Internal Server Error`; the default is also used if `fn` itself
+#' errors or returns anything else. Calling `on_error()` again replaces it.
 #'
 #' @param x [App]
 #' @param fn `function(req, error)`.

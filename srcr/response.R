@@ -98,6 +98,19 @@ wrap_handler <- function(
     handler(req)
   }
 
+  # on_error()'s reply; falls back to server_error() if it errors or does not
+  # return a Response (NULL or a promise would leave the client hanging)
+  reply_error <- function(req, e) {
+    res <- tryCatch(on_error(req, e), error = \(e2) server_error(req, e2))
+    if (!S7::S7_inherits(res, Response)) {
+      res <- server_error(
+        req,
+        simpleError("on_error() must return a <Response>")
+      )
+    }
+    res
+  }
+
   # What middleware i returned decides what runs next
   proceed <- function(out, i, req) {
     if (S7::S7_inherits(out, Response)) {
@@ -132,9 +145,9 @@ wrap_handler <- function(
         }
         res
       },
-      error = \(e) on_error(req, e)
+      error = \(e) reply_error(req, e)
     )
-    # a Response (or on_error()'s reply, which C validates)
+    # a Response, or a promise of one
     if (!is_promising(res)) {
       return(res)
     }
@@ -149,9 +162,7 @@ wrap_handler <- function(
       }
     ) |>
       promises::catch(function(e) {
-        # a failing on_error() must still reply, or the client hangs
-        res <- tryCatch(on_error(req, e), error = \(e2) server_error(req, e2))
-        .Call(http_reply_, server, id, res)
+        .Call(http_reply_, server, id, reply_error(req, e))
       })
     NULL
   }

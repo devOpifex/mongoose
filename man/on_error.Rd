@@ -19,7 +19,8 @@ handler fails: it errors, returns something other than a \link{Response}, or
 its promise rejects. \code{fn(req, error)} gets the \link{Request} and the condition
 and must return a \link{Response} (not a promise); set the status yourself,
 e.g. \code{500L}. The default logs the error to stderr and replies with a
-plain \verb{500 Internal Server Error}. Calling \code{on_error()} again replaces it.
+plain \verb{500 Internal Server Error}; the default is also used if \code{fn} itself
+errors or returns anything else. Calling \code{on_error()} again replaces it.
 }
 \examples{
 app <- App(routes = Routes()) |>
