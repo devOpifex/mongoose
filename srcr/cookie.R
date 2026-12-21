@@ -60,7 +60,10 @@ S7::method(parse_cookies, Request) <- function(x) {
   # RFC 6265 allows a value in double quotes
   vals <- sub('^"(.*)"$', "\\1", vals)
 
-  stats::setNames(as.list(vapply(vals, cookie_decode, "", USE.NAMES = FALSE)), nms)
+  stats::setNames(
+    as.list(vapply(vals, cookie_decode, "", USE.NAMES = FALSE)),
+    nms
+  )
 }
 
 # Percent-decode, '+' kept as is. Cookies may be set by other software:
@@ -125,8 +128,12 @@ S7::method(set_cookie, Response) <- function(
   if (!is.null(domain)) {
     out <- c(out, paste0("Domain=", check_attr(domain, "domain")))
   }
-  if (isTRUE(secure)) out <- c(out, "Secure")
-  if (isTRUE(http_only)) out <- c(out, "HttpOnly")
+  if (isTRUE(secure)) {
+    out <- c(out, "Secure")
+  }
+  if (isTRUE(http_only)) {
+    out <- c(out, "HttpOnly")
+  }
   out <- c(out, paste0("SameSite=", same_site))
 
   x@headers <- c(x@headers, "Set-Cookie" = paste(out, collapse = "; "))
@@ -140,7 +147,9 @@ is_string <- function(x) is.character(x) && length(x) == 1L && !is.na(x)
 check_attr <- function(x, arg) {
   if (!is_string(x) || grepl("[;[:cntrl:]]", x)) {
     stop(
-      "`", arg, "` must be a single string without ';' or control characters"
+      "`",
+      arg,
+      "` must be a single string without ';' or control characters"
     )
   }
   x
@@ -155,12 +164,27 @@ http_date <- function(x) {
   x <- as.POSIXlt(as.POSIXct(x), tz = "GMT")
   days <- c("Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat")
   months <- c(
-    "Jan", "Feb", "Mar", "Apr", "May", "Jun",
-    "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
+    "Jan",
+    "Feb",
+    "Mar",
+    "Apr",
+    "May",
+    "Jun",
+    "Jul",
+    "Aug",
+    "Sep",
+    "Oct",
+    "Nov",
+    "Dec"
   )
   sprintf(
     "%s, %02d %s %04d %02d:%02d:%02d GMT",
-    days[x$wday + 1L], x$mday, months[x$mon + 1L], x$year + 1900L,
-    x$hour, x$min, as.integer(x$sec)
+    days[x$wday + 1L],
+    x$mday,
+    months[x$mon + 1L],
+    x$year + 1900L,
+    x$hour,
+    x$min,
+    as.integer(x$sec)
   )
 }

@@ -99,7 +99,9 @@ PUT := S7::new_generic("x", function(x, path, handler, ...) S7::S7_dispatch())
 
 #' @rdname handlers
 #' @export
-DELETE := S7::new_generic("x", function(x, path, handler, ...) S7::S7_dispatch())
+DELETE := S7::new_generic("x", function(x, path, handler, ...) {
+  S7::S7_dispatch()
+})
 
 #' @rdname handlers
 #' @export
@@ -111,7 +113,9 @@ HEAD := S7::new_generic("x", function(x, path, handler, ...) S7::S7_dispatch())
 
 #' @rdname handlers
 #' @export
-OPTIONS := S7::new_generic("x", function(x, path, handler, ...) S7::S7_dispatch())
+OPTIONS := S7::new_generic("x", function(x, path, handler, ...) {
+  S7::S7_dispatch()
+})
 
 #' @rdname handlers
 #' @export

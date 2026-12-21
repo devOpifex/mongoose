@@ -33,7 +33,8 @@ typedef struct {
 typedef struct {
   route_t *routes;
   int n_routes;
-  static_t static_files;  // root_dir NULL when no static() was set
+  static_t *statics;      // longest target first; n_statics 0 when no static()
+  int n_statics;
   websocket_t websocket;  // path NULL when no websocket() was set
   size_t max_body;        // bytes, set by max_body(); 413 past it
   SEXP not_found;         // wrapped handler, R_NilValue for the built-in 404

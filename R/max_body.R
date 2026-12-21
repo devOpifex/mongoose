@@ -18,7 +18,9 @@
 #' @export
 max_body := S7::new_generic("x", function(x, bytes, ...) S7::S7_dispatch())
 S7::method(max_body, App) <- function(x, bytes) {
-  if (!is.numeric(bytes) || length(bytes) != 1L || !is.finite(bytes) || bytes <= 0) {
+  if (
+    !is.numeric(bytes) || length(bytes) != 1L || !is.finite(bytes) || bytes <= 0
+  ) {
     stop("`bytes` must be a single positive number")
   }
   x@max_body <- as.numeric(bytes)

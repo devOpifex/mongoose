@@ -162,7 +162,9 @@ S7::method(subscribe, Connection) <- function(x, topic) {
   if (!.Call(ws_open_, x@server@ptr, x@id)) {
     return(invisible(x))
   }
-  for (t in topic) topic_add(x@server@topics, t, x@id)
+  for (t in topic) {
+    topic_add(x@server@topics, t, x@id)
+  }
   invisible(x)
 }
 
@@ -183,7 +185,9 @@ unsubscribe := S7::new_generic(
 
 S7::method(unsubscribe, Connection) <- function(x, topic) {
   check_topic(topic)
-  for (t in topic) topic_remove(x@server@topics, t, x@id)
+  for (t in topic) {
+    topic_remove(x@server@topics, t, x@id)
+  }
   invisible(x)
 }
 
@@ -211,7 +215,9 @@ S7::method(publish, Server) <- function(x, topic, message) {
   ids <- x@topics[[topic]]
   sent <- vapply(ids, \(id) .Call(ws_send_, x@ptr, id, message), logical(1))
   # FALSE: the client is gone; on_close normally cleans up first, so this is a fallback
-  for (id in ids[!sent]) topic_remove(x@topics, topic, id)
+  for (id in ids[!sent]) {
+    topic_remove(x@topics, topic, id)
+  }
   invisible(sum(sent))
 }
 
@@ -220,8 +226,10 @@ S7::method(publish, Connection) <- function(x, topic, message) {
 }
 
 check_topic <- function(topic, single = FALSE) {
-  ok <- is.character(topic) && length(topic) > 0L &&
-    !anyNA(topic) && all(nzchar(topic))
+  ok <- is.character(topic) &&
+    length(topic) > 0L &&
+    !anyNA(topic) &&
+    all(nzchar(topic))
   if (single && length(topic) != 1L) {
     ok <- FALSE
   }

@@ -3,6 +3,10 @@
 #' Requests under `/<target>/` are served from `directory`, using the full
 #' request path: `/static/app.css` is read from `<directory>/static/app.css`.
 #'
+#' Call it once per directory to serve several. Calling it again with a
+#' `target` already set replaces that target's directory. When targets are
+#' nested, e.g. `"assets"` and `"assets/img"`, the longer one is matched first.
+#'
 #' @param x [App]
 #' @param directory `character` path to an existing directory
 #' @param target `character` URL segment to serve, e.g. `"static"`
@@ -17,9 +21,31 @@ S7::method(static, App) <- function(x, directory, target = "static") {
   if (!dir.exists(directory)) {
     stop("`directory` must be an existing directory")
   }
-  x@static <- list(
+  target <- gsub("^/+|/+$", "", target)
+  if (!nzchar(target)) {
+    stop("`target` must not be empty")
+  }
+  # keyed by target: setting one again replaces its directory
+  statics <- x@static
+  statics[[target]] <- list(
     root_dir = normalizePath(directory, winslash = "/"),
-    target = paste0("/", gsub("^/+|/+$", "", target), "/#")
+    target = paste0("/", target, "/#")
   )
+  x@static <- statics
   invisible(x)
+}
+# Turn the App's static mounts into the plain list C reads: parallel
+# root_dir and target vectors, longest target first so a nested one
+# matches before its parent
+flatten_static <- function(app) {
+  statics <- app@static[order(-nchar(names(app@static)))]
+  list(
+    root_dir = vapply(
+      statics,
+      \(s) s$root_dir,
+      character(1),
+      USE.NAMES = FALSE
+    ),
+    target = vapply(statics, \(s) s$target, character(1), USE.NAMES = FALSE)
+  )
 }

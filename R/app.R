@@ -7,7 +7,7 @@ server_error <- function(req, error) {
 #'
 #' @param routes `list` of routes, added with [GET()] and the other
 #'   [handlers]; not set by hand
-#' @param static `list` set by [static()]
+#' @param static `list` of directories set by [static()], keyed by target
 #' @param websocket `list` set by [websocket()]
 #' @param on_stop `function` set by [on_stop()]
 #' @param middleware `list` set by [middleware()]
@@ -28,7 +28,10 @@ App := S7::new_class(
     middleware = S7::class_list,
     max_body = S7::new_property(S7::class_numeric, default = 3 * 1024^2),
     not_found = S7::new_property(NULL | S7::class_function, default = NULL),
-    on_error = S7::new_property(S7::class_function, default = quote(server_error))
+    on_error = S7::new_property(
+      S7::class_function,
+      default = quote(server_error)
+    )
   ),
   validator = function(self) {
     ok <- vapply(self@routes, \(x) S7::S7_inherits(x, Route), logical(1))

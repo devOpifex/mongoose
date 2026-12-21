@@ -25,9 +25,14 @@ static app_t app_from_sexp(SEXP x) {
     app.routes[i].handler = VECTOR_ELT(handlers, i);
     app.routes[i].n_params = INTEGER(n_params)[i];
   }
-  if (Rf_length(statics) == 2) {
-    app.static_files.root_dir = CHAR(STRING_ELT(VECTOR_ELT(statics, 0), 0));
-    app.static_files.target = CHAR(STRING_ELT(VECTOR_ELT(statics, 1), 0));
+  // list(root_dir = chr, target = chr), parallel, built by flatten_static()
+  SEXP roots = VECTOR_ELT(statics, 0);
+  SEXP targets = VECTOR_ELT(statics, 1);
+  app.n_statics = Rf_length(roots);
+  app.statics = calloc(app.n_statics > 0 ? app.n_statics : 1, sizeof(static_t));
+  for (int i = 0; i < app.n_statics; i++) {
+    app.statics[i].root_dir = CHAR(STRING_ELT(roots, i));
+    app.statics[i].target = CHAR(STRING_ELT(targets, i));
   }
   // list(path, on_open, on_message, on_close); kept alive by the extptr's protected app
   if (Rf_length(ws) == 4) {
@@ -43,6 +48,7 @@ static void free_server(server_t *srv) {
   srv->stopping = 1;       // mg_mgr_free fires MG_EV_CLOSE: skip on_close
   mg_mgr_free(&srv->mgr);  // closes sockets: frees the port
   free(srv->app.routes);
+  free(srv->app.statics);
   free(srv);
 }
 

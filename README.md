@@ -202,6 +202,18 @@ app <- App() |>
   static("www", target = "static")
 ```
 
+Call `static()` once per directory to serve several:
+
+```r
+app <- App() |>
+  static("www", target = "static") |>
+  static("uploads", target = "uploads")
+```
+
+Calling it again with the same `target` replaces that target's directory.
+When targets are nested, e.g. `"assets"` and `"assets/img"`, the longer one
+is matched first.
+
 A request for a directory serves its `index.html`. Directories are never listed.
 
 

@@ -17,7 +17,7 @@ S7::method(run, App) <- function(x, host = "127.0.0.1", port = 8000L) {
     url,
     list(
       routes = flatten_routes(x, topics),
-      static = x@static,
+      static = flatten_static(x),
       websocket = wrap_websocket(x@websocket, topics),
       max_body = as.numeric(x@max_body),
       # no middleware: they only run for requests that match a route

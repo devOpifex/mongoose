@@ -311,11 +311,13 @@ void ev_handler(struct mg_connection *c, int ev, void *ev_data) {
   // the not_found() handler runs like a route without :params
   route_t fallback = {"ALL", "", 0, srv->app.not_found};
   if (route == NULL) {
-    const static_t *st = &srv->app.static_files;
-    if (st->root_dir != NULL && mg_match(hm->uri, mg_str(st->target), NULL)) {
-      struct mg_http_serve_opts opts = {.root_dir = st->root_dir};
-      mg_http_serve_dir(c, hm, &opts);
-      return;
+    for (int i = 0; i < srv->app.n_statics; i++) {
+      const static_t *st = &srv->app.statics[i];
+      if (mg_match(hm->uri, mg_str(st->target), NULL)) {
+        struct mg_http_serve_opts opts = {.root_dir = st->root_dir};
+        mg_http_serve_dir(c, hm, &opts);
+        return;
+      }
     }
     if (Rf_isNull(srv->app.not_found)) {
       mg_http_reply(c, 404, "", "Not found\n");

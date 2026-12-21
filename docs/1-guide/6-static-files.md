@@ -7,6 +7,20 @@ app <- App() |>
   static("www", target = "static")
 ```
 
+## Several directories
+
+Call `static()` once per directory to serve several:
+
+```r
+app <- App() |>
+  static("www", target = "static") |>
+  static("uploads", target = "uploads")
+```
+
+Calling it again with the same `target` replaces that target's directory.
+When targets are nested, e.g. `"assets"` and `"assets/img"`, the longer one
+is matched first.
+
 ## How paths map to files
 
 The full request path is looked up under the directory. With the call

@@ -19,3 +19,8 @@ static(x, directory, target = "static", ...)
 Requests under \verb{/<target>/} are served from \code{directory}, using the full
 request path: \verb{/static/app.css} is read from \verb{<directory>/static/app.css}.
 }
+\details{
+Call it once per directory to serve several. Calling it again with a
+\code{target} already set replaces that target's directory. When targets are
+nested, e.g. \code{"assets"} and \code{"assets/img"}, the longer one is matched first.
+}

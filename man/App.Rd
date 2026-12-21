@@ -19,7 +19,7 @@ App(
 \item{routes}{\code{list} of routes, added with \code{\link[=GET]{GET()}} and the other
 \link{handlers}; not set by hand}
 
-\item{static}{\code{list} set by \code{\link[=static]{static()}}}
+\item{static}{\code{list} of directories set by \code{\link[=static]{static()}}, keyed by target}
 
 \item{websocket}{\code{list} set by \code{\link[=websocket]{websocket()}}}
 
