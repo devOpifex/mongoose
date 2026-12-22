@@ -75,7 +75,8 @@ returns a <code>Response</code>; the default logs the error to stderr and sends 
     <span class="nf">Response</span><span class="p">(</span><span class="s">&#39;{&#34;error&#34;:&#34;internal&#34;}&#39;</span><span class="p">,</span> <span class="m">500L</span><span class="p">,</span> <span class="nf">c</span><span class="p">(</span><span class="s">&#34;Content-Type&#34;</span> <span class="o">=</span> <span class="s">&#34;application/json&#34;</span><span class="p">))</span>
   <span class="p">})</span>
 </code></pre>
-<p>It covers middleware and the <code>not_found()</code> handler too.</p>
+<p>It covers middleware and the <code>not_found()</code> handler too. The request is as
+middleware left it, so values stored with <code>set_local()</code> are in <code>req@locals</code>.</p>
 <p>Pass <code>on_error</code> when adding a route, e.g. <code>GET(path, handler, on_error = fn)</code>,
 to use another one for that route only.</p>
 <h2 id="rules">Rules</h2>

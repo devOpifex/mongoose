@@ -80,7 +80,8 @@ app <- App() |>
   })
 ```
 
-It covers middleware and the `not_found()` handler too.
+It covers middleware and the `not_found()` handler too. The request is as
+middleware left it, so values stored with `set_local()` are in `req@locals`.
 
 Pass `on_error` when adding a route, e.g. `GET(path, handler, on_error = fn)`,
 to use another one for that route only.

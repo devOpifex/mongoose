@@ -22,10 +22,11 @@
 <h2 id="description">Description</h2>
 <p>Set the reply sent when a handler, a middleware or the <code><a href="../reference/not_found.html">not_found()</a></code>
 handler fails: it errors, returns something other than a <a href="../reference/Response.html">Response</a>, or
-its promise rejects. <code>fn(req, error)</code> gets the <a href="../reference/Request.html">Request</a> and the condition
-and must return a <a href="../reference/Response.html">Response</a> (not a promise); set the status yourself,
-e.g. <code>500L</code>. The default logs the error to stderr and replies with a
-plain <code>500 Internal Server Error</code>; the default is also used if <code>fn</code> itself
+its promise rejects. <code>fn(req, error)</code> gets the <a href="../reference/Request.html">Request</a> as middleware left
+it, with any <code><a href="../reference/set_local.html">set_local()</a></code> values, and the condition, and must return a
+<a href="../reference/Response.html">Response</a> (not a promise); set the status yourself, e.g. <code>500L</code>. The
+default logs the error to stderr and replies with a plain
+<code>500 Internal Server Error</code>; the default is also used if <code>fn</code> itself
 errors or returns anything else. Calling <code>on_error()</code> again replaces it.</p>
 </section>
 <section class="pb-rd__section pb-rd__section--usage">

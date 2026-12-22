@@ -86,18 +86,6 @@ wrap_handler <- function(
   force(topics)
   force(on_error)
 
-  # Run middleware i onwards, then the handler: a Response or a promise of one
-  step <- function(i, req) {
-    while (i <= length(middleware)) {
-      mw <- middleware[[i]]
-      if (matches_prefix(req@path, mw$path)) {
-        return(proceed(mw$fn(req), i, req))
-      }
-      i <- i + 1L
-    }
-    handler(req)
-  }
-
   # on_error()'s reply; falls back to server_error() if it errors or does not
   # return a Response (NULL or a promise would leave the client hanging)
   reply_error <- function(req, e) {
@@ -111,35 +99,52 @@ wrap_handler <- function(
     res
   }
 
-  # What middleware i returned decides what runs next
-  proceed <- function(out, i, req) {
-    if (S7::S7_inherits(out, Response)) {
-      return(out)
-    }
-    if (is.null(out)) {
-      return(step(i + 1L, req))
-    }
-    if (is_promising(out)) {
-      return(promises::then(
-        promises::as.promise(out),
-        onFulfilled = function(o) proceed(o, i, req)
-      ))
-    }
-    if (S7::S7_inherits(out, Request)) {
-      return(step(i + 1L, out))
-    }
-    stop(
-      "middleware must return a <Response>, NULL, a <Request> ",
-      "or a promise of one"
-    )
-  }
-
   function(server, id, req) {
     # C sends a plain list; the Server lets handlers publish() to topics
     req <- as_request(req, Server(ptr = server, topics = topics), params)
+
+    # step() and proceed() live here, per request: they share `req`, which
+    # middleware may replace, so reply_error() gets it as middleware left it
+
+    # Run middleware i onwards, then the handler: a Response or a promise of one
+    step <- function(i) {
+      while (i <= length(middleware)) {
+        mw <- middleware[[i]]
+        if (matches_prefix(req@path, mw$path)) {
+          return(proceed(mw$fn(req), i))
+        }
+        i <- i + 1L
+      }
+      handler(req)
+    }
+
+    # What middleware i returned decides what runs next
+    proceed <- function(out, i) {
+      if (S7::S7_inherits(out, Response)) {
+        return(out)
+      }
+      if (is.null(out)) {
+        return(step(i + 1L))
+      }
+      if (is_promising(out)) {
+        return(promises::then(
+          promises::as.promise(out),
+          onFulfilled = function(o) proceed(o, i)
+        ))
+      }
+      if (S7::S7_inherits(out, Request)) {
+        req <<- out
+        return(step(i + 1L))
+      }
+      stop(
+        "middleware must return a <Response>, NULL, a <Request> ",
+        "or a promise of one"
+      )
+    }
+
     res <- tryCatch(
       {
-        res <- step(1L, req)
+        res <- step(1L)
         if (!S7::S7_inherits(res, Response) && !is_promising(res)) {
           stop("handler must return a <Response> or a promise of one")
         }

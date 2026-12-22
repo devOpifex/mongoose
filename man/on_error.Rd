@@ -16,10 +16,11 @@ on_error(x, fn, ...)
 \description{
 Set the reply sent when a handler, a middleware or the \code{\link[=not_found]{not_found()}}
 handler fails: it errors, returns something other than a \link{Response}, or
-its promise rejects. \code{fn(req, error)} gets the \link{Request} and the condition
-and must return a \link{Response} (not a promise); set the status yourself,
-e.g. \code{500L}. The default logs the error to stderr and replies with a
-plain \verb{500 Internal Server Error}; the default is also used if \code{fn} itself
+its promise rejects. \code{fn(req, error)} gets the \link{Request} as middleware left
+it, with any \code{\link[=set_local]{set_local()}} values, and the condition, and must return a
+\link{Response} (not a promise); set the status yourself, e.g. \code{500L}. The
+default logs the error to stderr and replies with a plain
+\verb{500 Internal Server Error}; the default is also used if \code{fn} itself
 errors or returns anything else. Calling \code{on_error()} again replaces it.
 }
 \examples{
