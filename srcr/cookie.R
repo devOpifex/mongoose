@@ -111,8 +111,13 @@ S7::method(set_cookie, Response) <- function(
   }
 
   # reserved = TRUE also encodes ';', ',', ' ' and '"': a value cannot add
-  # attributes
-  out <- paste0(name, "=", utils::URLencode(enc2utf8(value), reserved = TRUE))
+  # attributes. repeated = TRUE: otherwise a value that already contains a
+  # "%20" is left as is
+  out <- paste0(
+    name,
+    "=",
+    utils::URLencode(enc2utf8(value), reserved = TRUE, repeated = TRUE)
+  )
   if (!is.null(max_age)) {
     if (!is.numeric(max_age) || length(max_age) != 1L || is.na(max_age)) {
       stop("`max_age` must be a single number of seconds")
