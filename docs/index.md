@@ -4,6 +4,8 @@ mongoose is an HTTP and websocket server for R, built on the
 [mongoose](https://github.com/cesanta/mongoose) C library. You declare
 routes, add middleware, static files or websockets, and `run()` it.
 
+<a class="pb-button" href="0-get-started.md">Get started</a>
+
 ## Install
 
 ```r
