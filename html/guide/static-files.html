@@ -21,15 +21,23 @@
 <pre class="chroma"><code class="language-r"><span class="n">app</span> <span class="o">&lt;-</span> <span class="nf">App</span><span class="p">()</span> <span class="o">|&gt;</span>
   <span class="nf">static</span><span class="p">(</span><span class="s">&#34;www&#34;</span><span class="p">,</span> <span class="n">target</span> <span class="o">=</span> <span class="s">&#34;static&#34;</span><span class="p">)</span>
 </code></pre>
+<h2 id="several-directories">Several directories</h2>
+<p>Call <code>static()</code> once per directory to serve several:</p>
+<pre class="chroma"><code class="language-r"><span class="n">app</span> <span class="o">&lt;-</span> <span class="nf">App</span><span class="p">()</span> <span class="o">|&gt;</span>
+  <span class="nf">static</span><span class="p">(</span><span class="s">&#34;www&#34;</span><span class="p">,</span> <span class="n">target</span> <span class="o">=</span> <span class="s">&#34;static&#34;</span><span class="p">)</span> <span class="o">|&gt;</span>
+  <span class="nf">static</span><span class="p">(</span><span class="s">&#34;uploads&#34;</span><span class="p">,</span> <span class="n">target</span> <span class="o">=</span> <span class="s">&#34;uploads&#34;</span><span class="p">)</span>
+</code></pre>
+<p>Calling it again with the same <code>target</code> replaces that target&#39;s directory.
+When targets are nested, e.g. <code>&#34;assets&#34;</code> and <code>&#34;assets/img&#34;</code>, the longer one
+is matched first.</p>
 <h2 id="how-paths-map-to-files">How paths map to files</h2>
-<p>The full request path is looked up under the directory. With the call
-above, <code>/static/app.css</code> is read from <code>www/static/app.css</code>, not
-<code>www/app.css</code>. A typical layout:</p>
+<p>The target is removed from the request path, and the rest is looked up under
+the directory. With <code>static(&#34;www&#34;, target = &#34;static&#34;)</code>, <code>/static/app.css</code> is
+read from <code>www/app.css</code>. A typical layout:</p>
 <pre><code>www/
-  static/
-    app.css
-    app.js
-    logo.png
+  app.css
+  app.js
+  logo.png
 </code></pre>
 <h2 id="directories">Directories</h2>
 <p>A request for a directory serves its <code>index.html</code>. Directories are never

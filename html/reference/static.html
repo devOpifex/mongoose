@@ -20,8 +20,9 @@
 <h1 id="serve-static-files">Serve Static Files</h1>
 <section class="pb-rd__section pb-rd__section--description">
 <h2 id="description">Description</h2>
-<p>Requests under <code>/&lt;target&gt;/</code> are served from <code>directory</code>, using the full
-request path: <code>/static/app.css</code> is read from <code>&lt;directory&gt;/static/app.css</code>.</p>
+<p>Requests under <code>/&lt;target&gt;/</code> are served from <code>directory</code>, without the target:
+with <code>static(&#34;www&#34;, target = &#34;static&#34;)</code>, <code>/static/app.css</code> is read from
+<code>www/app.css</code>.</p>
 </section>
 <section class="pb-rd__section pb-rd__section--usage">
 <h2 id="usage">Usage</h2>
@@ -34,12 +35,20 @@ request path: <code>/static/app.css</code> is read from <code>&lt;directory&gt;/
 <dt>x</dt>
 <dd><a href="../reference/App.html">App</a></dd>
 <dt>directory</dt>
-<dd><code>character</code> path to an existing directory</dd>
+<dd><code>character</code> path to an existing directory, its full path
+must not contain a comma</dd>
 <dt>target</dt>
-<dd><code>character</code> URL segment to serve, e.g. <code>&#34;static&#34;</code></dd>
+<dd><code>character</code> URL segment to serve, e.g. <code>&#34;static&#34;</code>, must not
+contain any of <code>*</code>, <code>?</code>, <code>#</code>, <code>,</code> or <code>=</code></dd>
 <dt>...</dt>
 <dd>Passed to methods.</dd>
 </dl>
+</section>
+<section class="pb-rd__section pb-rd__section--details">
+<h2 id="details">Details</h2>
+<p>Call it once per directory to serve several. Calling it again with a
+<code>target</code> already set replaces that target&#39;s directory. When targets are
+nested, e.g. <code>&#34;assets&#34;</code> and <code>&#34;assets/img&#34;</code>, the longer one is matched first.</p>
 </section>
 </div>
 </article></main>

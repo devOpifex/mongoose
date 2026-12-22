@@ -23,16 +23,15 @@ is matched first.
 
 ## How paths map to files
 
-The full request path is looked up under the directory. With the call
-above, `/static/app.css` is read from `www/static/app.css`, not
-`www/app.css`. A typical layout:
+The target is removed from the request path, and the rest is looked up under
+the directory. With `static("www", target = "static")`, `/static/app.css` is
+read from `www/app.css`. A typical layout:
 
 ```
 www/
-  static/
-    app.css
-    app.js
-    logo.png
+  app.css
+  app.js
+  logo.png
 ```
 
 ## Directories

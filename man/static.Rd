@@ -9,15 +9,18 @@ static(x, directory, target = "static", ...)
 \arguments{
 \item{x}{\link{App}}
 
-\item{directory}{\code{character} path to an existing directory}
+\item{directory}{\code{character} path to an existing directory, its full path
+must not contain a comma}
 
-\item{target}{\code{character} URL segment to serve, e.g. \code{"static"}}
+\item{target}{\code{character} URL segment to serve, e.g. \code{"static"}, must not
+contain any of \code{*}, \verb{?}, \verb{#}, \verb{,} or \code{=}}
 
 \item{...}{Passed to methods.}
 }
 \description{
-Requests under \verb{/<target>/} are served from \code{directory}, using the full
-request path: \verb{/static/app.css} is read from \verb{<directory>/static/app.css}.
+Requests under \verb{/<target>/} are served from \code{directory}, without the target:
+with \code{static("www", target = "static")}, \verb{/static/app.css} is read from
+\code{www/app.css}.
 }
 \details{
 Call it once per directory to serve several. Calling it again with a

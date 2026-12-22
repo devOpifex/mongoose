@@ -18,7 +18,7 @@ typedef struct {
 } route_t;
 
 typedef struct {
-  const char *root_dir;  // directory, passed to mg_http_serve_dir
+  const char *root_dir;  // "/target=directory", for mg_http_serve_dir
   const char *target;    // mg_match pattern, e.g. "/static/#"
 } static_t;
 

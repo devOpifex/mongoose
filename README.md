@@ -194,8 +194,8 @@ app <- App() |>
 ## Static files
 
 `static()` serves files for requests under `/<target>/` that no route matched.
-The full request path is looked up under the directory, so
-`/static/app.css` is read from `www/static/app.css`:
+The target is removed from the request path, so `/static/app.css` is read
+from `www/app.css`:
 
 ```r
 app <- App() |>
