@@ -30,6 +30,16 @@ added.</p>
 <h2 id="limit-to-a-path">Limit to a path</h2>
 <p><code>path</code> limits a middleware to a prefix. <code>path = &#34;/api&#34;</code> matches <code>/api</code> and
 <code>/api/...</code>, not <code>/apix</code>. Without <code>path</code>, it runs for every route.</p>
+<h2 id="limit-to-a-route">Limit to a route</h2>
+<p>Pass <code>middleware</code>, a list of functions, when adding the route. They run after
+the app&#39;s middleware:</p>
+<pre class="chroma"><code class="language-r"><span class="n">auth</span> <span class="o">&lt;-</span> <span class="nf">\</span><span class="p">(</span><span class="n">req</span><span class="p">)</span> <span class="p">{</span>
+  <span class="kr">if</span> <span class="p">(</span><span class="nf">is.na</span><span class="p">(</span><span class="n">req</span><span class="o">@</span><span class="n">headers[</span><span class="s">&#34;x-token&#34;</span><span class="n">]</span><span class="p">))</span> <span class="nf">Response</span><span class="p">(</span><span class="s">&#34;Unauthorized&#34;</span><span class="p">,</span> <span class="m">401L</span><span class="p">)</span>
+<span class="p">}</span>
+
+<span class="n">app</span> <span class="o">&lt;-</span> <span class="nf">App</span><span class="p">()</span> <span class="o">|&gt;</span>
+  <span class="nf">GET</span><span class="p">(</span><span class="s">&#34;/admin&#34;</span><span class="p">,</span> <span class="nf">\</span><span class="p">(</span><span class="n">req</span><span class="p">)</span> <span class="nf">Response</span><span class="p">(</span><span class="s">&#34;Admin&#34;</span><span class="p">),</span> <span class="n">middleware</span> <span class="o">=</span> <span class="nf">list</span><span class="p">(</span><span class="n">auth</span><span class="p">))</span>
+</code></pre>
 <h2 id="pass-values-on">Pass values on</h2>
 <p><code>set_local(req, name, value)</code> stores a value for later middleware and the
 handler, which read it from <code>req@locals</code>. Return the request it gives back.</p>

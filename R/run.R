@@ -52,7 +52,15 @@ flatten_routes <- function(app, topics) {
     path = vapply(routes, pattern, character(1)),
     handler = lapply(
       routes,
-      \(r) wrap_handler(r@handler, params(r), middleware, topics, app@on_error)
+      \(r) {
+        wrap_handler(
+          r@handler,
+          params(r),
+          c(middleware, r@middleware),
+          topics,
+          r@on_error %||% app@on_error
+        )
+      }
     ),
     n_params = vapply(routes, \(r) length(params(r)), integer(1))
   )

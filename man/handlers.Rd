@@ -40,7 +40,13 @@ most 15, with unique names. May not contain \code{*}, \verb{#} or \verb{?}.}
 anything \code{\link[promises:is.promising]{promises::is.promising()}} accepts, such as a \code{mirai::mirai()}
 or a \code{coro::async()} function's result.}
 
-\item{...}{Passed to methods.}
+\item{...}{Passed to methods. For an \link{App}:
+\itemize{
+\item \code{middleware}: \code{list} of \verb{function(req)} run for this route only, after
+the app's \code{\link[=middleware]{middleware()}};
+\item \code{on_error}: \verb{function(req, error)} used for this route instead of the
+app's \code{\link[=on_error]{on_error()}}.
+}}
 }
 \description{
 Add a route for one HTTP method; \code{ALL} matches any method. Named after
@@ -52,5 +58,17 @@ app <- App() |>
   GET("/hello", \(req) Response("Hello")) |>
   POST("/echo", \(req) Response(req@body)) |>
   GET("/users/:id", \(req) Response(paste("User", req@params$id)))
+
+# middleware and error handler for one route
+auth <- \(req) {
+  if (is.na(req@headers["x-token"])) Response("Unauthorized", 401L)
+}
+app <- App() |>
+  GET(
+    "/admin",
+    \(req) Response("Admin"),
+    middleware = list(auth),
+    on_error = \(req, error) Response("Admin failed", 500L)
+  )
 
 }

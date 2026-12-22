@@ -166,6 +166,9 @@ request like any handler and returns a `Response` to answer right away,
 any of these). `path` limits it to a prefix. Middleware only run for requests
 that match a route, not static files or 404s.
 
+For a single route, pass a list of them when adding it, e.g.
+`GET(path, handler, middleware = list(auth))`: they run after the app's.
+
 `set_local(req, name, value)` stores a value for later middleware and the
 handler, which read it from `req@locals`.
 

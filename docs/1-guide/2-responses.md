@@ -82,6 +82,9 @@ app <- App() |>
 
 It covers middleware and the `not_found()` handler too.
 
+Pass `on_error` when adding a route, e.g. `GET(path, handler, on_error = fn)`,
+to use another one for that route only.
+
 ## Rules
 
 - The server always sets `Content-Length`, so `headers` may not.

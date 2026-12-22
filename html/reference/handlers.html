@@ -58,7 +58,13 @@ most 15, with unique names. May not contain <code>*</code>, <code>#</code> or <c
 anything <code>promises::is.promising()</code> accepts, such as a <code>mirai::mirai()</code>
 or a <code>coro::async()</code> function&#39;s result.</dd>
 <dt>...</dt>
-<dd>Passed to methods.</dd>
+<dd><p>Passed to methods. For an <a href="../reference/App.html">App</a>:</p>
+<ul>
+<li><code>middleware</code>: <code>list</code> of <code>function(req)</code> run for this route only, after
+the app&#39;s <code><a href="../reference/middleware.html">middleware()</a></code>;</li>
+<li><code>on_error</code>: <code>function(req, error)</code> used for this route instead of the
+app&#39;s <code><a href="../reference/on_error.html">on_error()</a></code>.</li>
+</ul></dd>
 </dl>
 </section>
 <section class="pb-rd__section pb-rd__section--examples">
@@ -67,6 +73,18 @@ or a <code>coro::async()</code> function&#39;s result.</dd>
   <span class="nf">GET</span><span class="p">(</span><span class="s">&#34;/hello&#34;</span><span class="p">,</span> <span class="nf">\</span><span class="p">(</span><span class="n">req</span><span class="p">)</span> <span class="nf">Response</span><span class="p">(</span><span class="s">&#34;Hello&#34;</span><span class="p">))</span> <span class="o">|&gt;</span>
   <span class="nf">POST</span><span class="p">(</span><span class="s">&#34;/echo&#34;</span><span class="p">,</span> <span class="nf">\</span><span class="p">(</span><span class="n">req</span><span class="p">)</span> <span class="nf">Response</span><span class="p">(</span><span class="n">req</span><span class="o">@</span><span class="n">body</span><span class="p">))</span> <span class="o">|&gt;</span>
   <span class="nf">GET</span><span class="p">(</span><span class="s">&#34;/users/:id&#34;</span><span class="p">,</span> <span class="nf">\</span><span class="p">(</span><span class="n">req</span><span class="p">)</span> <span class="nf">Response</span><span class="p">(</span><span class="nf">paste</span><span class="p">(</span><span class="s">&#34;User&#34;</span><span class="p">,</span> <span class="n">req</span><span class="o">@</span><span class="n">params</span><span class="o">$</span><span class="n">id</span><span class="p">)))</span>
+
+<span class="c1"># middleware and error handler for one route</span>
+<span class="n">auth</span> <span class="o">&lt;-</span> <span class="nf">\</span><span class="p">(</span><span class="n">req</span><span class="p">)</span> <span class="p">{</span>
+  <span class="kr">if</span> <span class="p">(</span><span class="nf">is.na</span><span class="p">(</span><span class="n">req</span><span class="o">@</span><span class="n">headers[</span><span class="s">&#34;x-token&#34;</span><span class="n">]</span><span class="p">))</span> <span class="nf">Response</span><span class="p">(</span><span class="s">&#34;Unauthorized&#34;</span><span class="p">,</span> <span class="m">401L</span><span class="p">)</span>
+<span class="p">}</span>
+<span class="n">app</span> <span class="o">&lt;-</span> <span class="nf">App</span><span class="p">()</span> <span class="o">|&gt;</span>
+  <span class="nf">GET</span><span class="p">(</span>
+    <span class="s">&#34;/admin&#34;</span><span class="p">,</span>
+    <span class="nf">\</span><span class="p">(</span><span class="n">req</span><span class="p">)</span> <span class="nf">Response</span><span class="p">(</span><span class="s">&#34;Admin&#34;</span><span class="p">),</span>
+    <span class="n">middleware</span> <span class="o">=</span> <span class="nf">list</span><span class="p">(</span><span class="n">auth</span><span class="p">),</span>
+    <span class="n">on_error</span> <span class="o">=</span> <span class="nf">\</span><span class="p">(</span><span class="n">req</span><span class="p">,</span> <span class="n">error</span><span class="p">)</span> <span class="nf">Response</span><span class="p">(</span><span class="s">&#34;Admin failed&#34;</span><span class="p">,</span> <span class="m">500L</span><span class="p">)</span>
+  <span class="p">)</span>
 </code></pre>
 </section>
 </div>

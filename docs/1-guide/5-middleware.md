@@ -16,6 +16,20 @@ added.
 `path` limits a middleware to a prefix. `path = "/api"` matches `/api` and
 `/api/...`, not `/apix`. Without `path`, it runs for every route.
 
+## Limit to a route
+
+Pass `middleware`, a list of functions, when adding the route. They run after
+the app's middleware:
+
+```r
+auth <- \(req) {
+  if (is.na(req@headers["x-token"])) Response("Unauthorized", 401L)
+}
+
+app <- App() |>
+  GET("/admin", \(req) Response("Admin"), middleware = list(auth))
+```
+
 ## Pass values on
 
 `set_local(req, name, value)` stores a value for later middleware and the

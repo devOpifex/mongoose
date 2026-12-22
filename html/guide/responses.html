@@ -76,6 +76,8 @@ returns a <code>Response</code>; the default logs the error to stderr and sends 
   <span class="p">})</span>
 </code></pre>
 <p>It covers middleware and the <code>not_found()</code> handler too.</p>
+<p>Pass <code>on_error</code> when adding a route, e.g. <code>GET(path, handler, on_error = fn)</code>,
+to use another one for that route only.</p>
 <h2 id="rules">Rules</h2>
 <ul>
 <li>The server always sets <code>Content-Length</code>, so <code>headers</code> may not.</li>
