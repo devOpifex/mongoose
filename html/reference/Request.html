@@ -32,6 +32,8 @@ of a websocket <code>on_open</code> callback. Built by the server, not by you.</
   <span class="n">headers</span> <span class="o">=</span> <span class="nf">character</span><span class="p">(</span><span class="m">0</span><span class="p">),</span>
   <span class="n">body</span> <span class="o">=</span> <span class="nf">raw</span><span class="p">(</span><span class="m">0</span><span class="p">),</span>
   <span class="n">params</span> <span class="o">=</span> <span class="nf">list</span><span class="p">(),</span>
+  <span class="n">remote_addr</span> <span class="o">=</span> <span class="nf">character</span><span class="p">(</span><span class="m">0</span><span class="p">),</span>
+  <span class="n">remote_port</span> <span class="o">=</span> <span class="nf">integer</span><span class="p">(</span><span class="m">0</span><span class="p">),</span>
   <span class="n">server</span> <span class="o">=</span> <span class="nf">Server</span><span class="p">(),</span>
   <span class="n">locals</span> <span class="o">=</span> <span class="nf">list</span><span class="p">()</span>
 <span class="p">)</span>
@@ -54,6 +56,11 @@ of a websocket <code>on_open</code> callback. Built by the server, not by you.</
 or <code><a href="../reference/parse_form.html">parse_urlencoded()</a></code> for forms.</dd>
 <dt>params</dt>
 <dd><code>list</code> of the path&#39;s <code>:param</code> values, e.g. <code>req@params$id</code>.</dd>
+<dt>remote_addr</dt>
+<dd><code>character</code> IP address of the client, e.g.
+<code>&#34;127.0.0.1&#34;</code>. Behind a reverse proxy, this is the proxy&#39;s address.</dd>
+<dt>remote_port</dt>
+<dd><code>integer</code> port of the client.</dd>
 <dt>server</dt>
 <dd><a href="../reference/Server.html">Server</a>, to <code><a href="../reference/publish.html">publish()</a></code> to websocket topics.</dd>
 <dt>locals</dt>

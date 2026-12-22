@@ -26,6 +26,8 @@ with <code>@</code>:</p>
 <li><code>headers</code>: a named <code>character</code> vector, with names in lowercase.</li>
 <li><code>body</code>: a <code>raw</code> vector, as sent. It may be binary.</li>
 <li><code>params</code>: a <code>list</code> of the path&#39;s <code>:param</code> values, e.g. <code>req@params$id</code>.</li>
+<li><code>remote_addr</code>: the client&#39;s IP address, e.g. <code>&#34;127.0.0.1&#34;</code>, see <a href="#client-address">Client address</a>.</li>
+<li><code>remote_port</code>: the client&#39;s port, an <code>integer</code>.</li>
 <li><code>cookies</code>: a named <code>list</code> of the cookies sent, see <a href="../guide/cookies.html">Cookies</a>.</li>
 <li><code>locals</code>: a <code>list</code> of values that middleware stored with <code>set_local()</code>, see <a href="../guide/middleware.html">Middleware</a>.</li>
 <li><code>server</code>: the running <code>Server</code>, to <code>publish()</code> to websocket topics, see <a href="../guide/websockets.html">Websockets</a>.</li>
@@ -66,6 +68,12 @@ with <code>rawToChar()</code>, and parse JSON from there:</p>
 </code></pre>
 <p>For forms, use <code>parse_urlencoded()</code> or <code>parse_multipart()</code>, see
 <a href="../guide/forms-and-uploads.html">Forms and uploads</a>.</p>
+<h2 id="client-address">Client address</h2>
+<p><code>remote_addr</code> and <code>remote_port</code> identify the other end of the connection.
+Behind a reverse proxy that is the proxy, not the visitor: read the header
+your proxy sets, e.g. <code>req@headers[&#34;x-forwarded-for&#34;]</code>. Only trust it if every
+request goes through the proxy, as clients can send that header themselves.</p>
+<p>See <a href="../guide/middleware.html#rate-limiting">Rate limiting</a> for an example.</p>
 <h2 id="printing">Printing</h2>
 <p>Printing a request shows its method and path, handy while debugging:</p>
 <pre class="chroma"><code class="language-r"><span class="n">app</span> <span class="o">&lt;-</span> <span class="nf">App</span><span class="p">()</span> <span class="o">|&gt;</span>

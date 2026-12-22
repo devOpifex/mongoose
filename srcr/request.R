@@ -11,6 +11,9 @@
 #' @param body `raw` vector: use `rawToChar()` for text, [parse_multipart()]
 #'   or [parse_urlencoded()] for forms.
 #' @param params `list` of the path's `:param` values, e.g. `req@params$id`.
+#' @param remote_addr `character` IP address of the client, e.g.
+#'   `"127.0.0.1"`. Behind a reverse proxy, this is the proxy's address.
+#' @param remote_port `integer` port of the client.
 #' @param server [Server], to [publish()] to websocket topics.
 #' @param locals `list` of values set by [set_local()], e.g. by [middleware()].
 #'
@@ -28,6 +31,8 @@ Request := S7::new_class(
     headers = S7::class_character,
     body = S7::class_raw,
     params = S7::class_list,
+    remote_addr = S7::class_character,
+    remote_port = S7::class_integer,
     # defined in websocket.R: Collate loads it first
     server = Server,
     locals = S7::class_list,
@@ -87,6 +92,8 @@ as_request <- function(req, server, params = character()) {
     headers = headers,
     body = req$body,
     params = as.list(values),
+    remote_addr = req$remote_addr,
+    remote_port = req$remote_port,
     server = server
   )
 }

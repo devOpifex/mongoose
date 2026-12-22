@@ -47,6 +47,32 @@ curl -H 'x-token: 1' http://127.0.0.1:3000/users/me
 # alice
 ```
 
+## Rate limiting
+
+Count requests per client address, and refuse those over the limit. This one
+allows `max` requests per window of `seconds`:
+
+```r
+rate_limit <- function(max, seconds) {
+  window <- 0
+  counts <- list()
+  function(req) {
+    now <- as.numeric(Sys.time()) %/% seconds
+    if (now != window) {
+      window <<- now
+      counts <<- list()
+    }
+    n <- sum(counts[[req@remote_addr]], 1)
+    counts[[req@remote_addr]] <<- n
+    if (n > max) Response("Too many requests", 429L)
+  }
+}
+
+app <- App() |>
+  GET("/", \(req) Response("Hello")) |>
+  middleware(rate_limit(max = 100, seconds = 60))
+```
+
 ## When middleware runs
 
 Middleware only run for requests that match a route. Static files and 404s,

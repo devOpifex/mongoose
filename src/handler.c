@@ -37,12 +37,14 @@ SEXP mkstr(struct mg_str s) {
   return out;
 }
 
-// req = list(method, path, query, headers = named chr, body = raw, params = chr);
+// req = list(method, path, query, headers = named chr, body = raw, params = chr,
+// remote_addr = chr, remote_port = int);
 // params are unnamed here, wrap_handler names them in R
 // body is raw, not a string: it may hold NUL bytes (which mkCharLenCE errors
 // on) or bytes that are not UTF-8 (uploads, protobuf, gzip, ...)
-static SEXP build_request(struct mg_http_message *hm, const struct mg_str *caps,
-                          int n_params) {
+// remote_* is the socket's peer: the proxy, when behind one
+static SEXP build_request(struct mg_connection *c, struct mg_http_message *hm,
+                          const struct mg_str *caps, int n_params) {
   SEXP params = PROTECT(Rf_allocVector(STRSXP, n_params));
   for (int i = 0; i < n_params; i++) {
     SET_STRING_ELT(params, i, Rf_mkCharLenCE(caps[i].buf, (int) caps[i].len, CE_UTF8));
@@ -62,7 +64,8 @@ static SEXP build_request(struct mg_http_message *hm, const struct mg_str *caps,
   }
   Rf_setAttrib(hvals, R_NamesSymbol, hnames);
 
-  const char *names[] = {"method", "path", "query", "headers", "body", "params", ""};
+  const char *names[] = {"method", "path", "query", "headers", "body", "params",
+                         "remote_addr", "remote_port", ""};
   SEXP req = PROTECT(Rf_mkNamed(VECSXP, names));
   SET_VECTOR_ELT(req, 0, mkstr(hm->method));
   SET_VECTOR_ELT(req, 1, mkstr(hm->uri));
@@ -73,6 +76,11 @@ static SEXP build_request(struct mg_http_message *hm, const struct mg_str *caps,
   SET_VECTOR_ELT(req, 4, body);
   UNPROTECT(1);
   SET_VECTOR_ELT(req, 5, params);
+  char addr[64];
+  mg_snprintf(addr, sizeof(addr), "%M", mg_print_ip, &c->rem);
+  SET_VECTOR_ELT(req, 6, Rf_mkString(addr));
+  // the port is in network byte order
+  SET_VECTOR_ELT(req, 7, Rf_ScalarInteger((int) mg_ntohs(c->rem.port)));
   UNPROTECT(4);
   return req;
 }
@@ -161,7 +169,7 @@ static void handle_request(void *data) {
   request_t *rq = (request_t *) data;
   struct mg_connection *c = rq->c;
 
-  SEXP req = PROTECT(build_request(rq->hm, rq->caps, rq->route->n_params));
+  SEXP req = PROTECT(build_request(c, rq->hm, rq->caps, rq->route->n_params));
   SEXP id = PROTECT(Rf_ScalarReal((double) c->id));
   SEXP call = PROTECT(Rf_lang4(rq->route->handler, rq->srv->self, id, req));
   SEXP res = PROTECT(Rf_eval(call, R_GlobalEnv));
@@ -224,7 +232,7 @@ static void handle_ws_event(void *data) {
   SEXP id = PROTECT(Rf_ScalarReal((double) we->c->id));
   SEXP arg = R_NilValue;
   if (we->ev == MG_EV_WS_OPEN) {
-    arg = build_request((struct mg_http_message *) we->data, NULL, 0);
+    arg = build_request(we->c, (struct mg_http_message *) we->data, NULL, 0);
   } else if (we->ev == MG_EV_WS_MSG) {
     struct mg_ws_message *wm = (struct mg_ws_message *) we->data;
     if ((wm->flags & 15) == WEBSOCKET_OP_TEXT) {

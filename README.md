@@ -55,6 +55,7 @@ A handler gets the request as a `Request`, whose properties are read with `@`:
   text, e.g. `jsonlite::fromJSON(rawToChar(req@body))`, or
   `parse_multipart(req)` / `parse_urlencoded(req)` for forms.
 - `params` is a `list` of the path's `:param` values, e.g. `req@params$id`.
+- `remote_addr` and `remote_port` are the client's IP address and port.
 - `cookies` is a named `list` of the cookies sent, see [Cookies](#cookies).
 - `locals` is a `list` of values middleware stored with `set_local()`.
 - `server` is the running `Server`, to `publish()` to websocket topics.

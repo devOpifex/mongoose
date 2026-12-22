@@ -11,6 +11,8 @@ Request(
   headers = character(0),
   body = raw(0),
   params = list(),
+  remote_addr = character(0),
+  remote_port = integer(0),
   server = Server(),
   locals = list()
 )
@@ -29,6 +31,11 @@ Request(
 or \code{\link[=parse_urlencoded]{parse_urlencoded()}} for forms.}
 
 \item{params}{\code{list} of the path's \verb{:param} values, e.g. \code{req@params$id}.}
+
+\item{remote_addr}{\code{character} IP address of the client, e.g.
+\code{"127.0.0.1"}. Behind a reverse proxy, this is the proxy's address.}
+
+\item{remote_port}{\code{integer} port of the client.}
 
 \item{server}{\link{Server}, to \code{\link[=publish]{publish()}} to websocket topics.}
 

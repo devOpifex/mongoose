@@ -9,6 +9,8 @@ with `@`:
 - `headers`: a named `character` vector, with names in lowercase.
 - `body`: a `raw` vector, as sent. It may be binary.
 - `params`: a `list` of the path's `:param` values, e.g. `req@params$id`.
+- `remote_addr`: the client's IP address, e.g. `"127.0.0.1"`, see [Client address](#client-address).
+- `remote_port`: the client's port, an `integer`.
 - `cookies`: a named `list` of the cookies sent, see [Cookies](4-cookies.md).
 - `locals`: a `list` of values that middleware stored with `set_local()`, see [Middleware](5-middleware.md).
 - `server`: the running `Server`, to `publish()` to websocket topics, see [Websockets](7-websockets.md).
@@ -65,6 +67,15 @@ curl -d '[1, 2, 3]' http://127.0.0.1:3000/sum
 
 For forms, use `parse_urlencoded()` or `parse_multipart()`, see
 [Forms and uploads](3-forms-and-uploads.md).
+
+## Client address
+
+`remote_addr` and `remote_port` identify the other end of the connection.
+Behind a reverse proxy that is the proxy, not the visitor: read the header
+your proxy sets, e.g. `req@headers["x-forwarded-for"]`. Only trust it if every
+request goes through the proxy, as clients can send that header themselves.
+
+See [Rate limiting](5-middleware.md#rate-limiting) for an example.
 
 ## Printing
 

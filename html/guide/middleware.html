@@ -54,6 +54,28 @@ handler, which read it from <code>req@locals</code>. Return the request it gives
 curl -H <span class="s1">&#39;x-token: 1&#39;</span> http://127.0.0.1:3000/users/me
 <span class="c1"># alice</span>
 </code></pre>
+<h2 id="rate-limiting">Rate limiting</h2>
+<p>Count requests per client address, and refuse those over the limit. This one
+allows <code>max</code> requests per window of <code>seconds</code>:</p>
+<pre class="chroma"><code class="language-r"><span class="n">rate_limit</span> <span class="o">&lt;-</span> <span class="kr">function</span><span class="p">(</span><span class="n">max</span><span class="p">,</span> <span class="n">seconds</span><span class="p">)</span> <span class="p">{</span>
+  <span class="n">window</span> <span class="o">&lt;-</span> <span class="m">0</span>
+  <span class="n">counts</span> <span class="o">&lt;-</span> <span class="nf">list</span><span class="p">()</span>
+  <span class="kr">function</span><span class="p">(</span><span class="n">req</span><span class="p">)</span> <span class="p">{</span>
+    <span class="n">now</span> <span class="o">&lt;-</span> <span class="nf">as.numeric</span><span class="p">(</span><span class="nf">Sys.time</span><span class="p">())</span> <span class="o">%/%</span> <span class="n">seconds</span>
+    <span class="kr">if</span> <span class="p">(</span><span class="n">now</span> <span class="o">!=</span> <span class="n">window</span><span class="p">)</span> <span class="p">{</span>
+      <span class="n">window</span> <span class="o">&lt;&lt;-</span> <span class="n">now</span>
+      <span class="n">counts</span> <span class="o">&lt;&lt;-</span> <span class="nf">list</span><span class="p">()</span>
+    <span class="p">}</span>
+    <span class="n">n</span> <span class="o">&lt;-</span> <span class="nf">sum</span><span class="p">(</span><span class="n">counts[[req</span><span class="o">@</span><span class="n">remote_addr]]</span><span class="p">,</span> <span class="m">1</span><span class="p">)</span>
+    <span class="n">counts[[req</span><span class="o">@</span><span class="n">remote_addr]]</span> <span class="o">&lt;&lt;-</span> <span class="n">n</span>
+    <span class="kr">if</span> <span class="p">(</span><span class="n">n</span> <span class="o">&gt;</span> <span class="n">max</span><span class="p">)</span> <span class="nf">Response</span><span class="p">(</span><span class="s">&#34;Too many requests&#34;</span><span class="p">,</span> <span class="m">429L</span><span class="p">)</span>
+  <span class="p">}</span>
+<span class="p">}</span>
+
+<span class="n">app</span> <span class="o">&lt;-</span> <span class="nf">App</span><span class="p">()</span> <span class="o">|&gt;</span>
+  <span class="nf">GET</span><span class="p">(</span><span class="s">&#34;/&#34;</span><span class="p">,</span> <span class="nf">\</span><span class="p">(</span><span class="n">req</span><span class="p">)</span> <span class="nf">Response</span><span class="p">(</span><span class="s">&#34;Hello&#34;</span><span class="p">))</span> <span class="o">|&gt;</span>
+  <span class="nf">middleware</span><span class="p">(</span><span class="nf">rate_limit</span><span class="p">(</span><span class="n">max</span> <span class="o">=</span> <span class="m">100</span><span class="p">,</span> <span class="n">seconds</span> <span class="o">=</span> <span class="m">60</span><span class="p">))</span>
+</code></pre>
 <h2 id="when-middleware-runs">When middleware runs</h2>
 <p>Middleware only run for requests that match a route. Static files and 404s,
 including a <a href="../guide/routing.html#no-match"><code>not_found()</code></a> handler, skip them.</p>
