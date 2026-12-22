@@ -1,11 +1,14 @@
 #include <string.h>
 #include "handler.h"
 
-// A :param must capture something: /users/ does not match /users/:id.
+// A :param must capture exactly one segment: /users/ does not match
+// /users/:id, and /orgs/a/b/info does not match /orgs/:org/info (mg_match
+// lets a * run past a / when more pattern follows it).
 // This depends on the request, so it can't be checked in R up front.
 static int params_ok(const route_t *r, const struct mg_str *caps) {
   for (int i = 0; i < r->n_params; i++) {
     if (caps[i].len == 0) return 0;
+    if (memchr(caps[i].buf, '/', caps[i].len) != NULL) return 0;
   }
   return 1;
 }
